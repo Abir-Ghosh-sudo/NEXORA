@@ -99,7 +99,25 @@ int main()
     assert(validEnabled.hasValue());
     assert(validEnabled.value());
 
-    // Test 11: Validate all required fields.
+    // Test 11: Validate array and object values.
+    const auto addTags = schema.addField("app.tags", ConfigType::Array);
+    const auto addMetadata = schema.addField("app.metadata", ConfigType::Object);
+    assert(addTags.hasValue() && addTags.value());
+    assert(addMetadata.hasValue() && addMetadata.value());
+
+    ConfigValue::Array tags{ConfigValue("developer"), ConfigValue("platform")};
+    auto validTags = schema.validateField("app.tags", ConfigValue(std::move(tags)));
+    assert(validTags.hasValue() && validTags.value());
+
+    ConfigValue::Object metadata{{"edition", ConfigValue("community")}};
+    auto validMetadata = schema.validateField("app.metadata", ConfigValue(std::move(metadata)));
+    assert(validMetadata.hasValue() && validMetadata.value());
+
+    auto invalidArray = schema.validateField("app.tags", ConfigValue("not-an-array"));
+    assert(!invalidArray.hasValue());
+    assert(invalidArray.error().code() == ConfigErrorCode::InvalidType);
+
+    // Test 12: Validate all required fields.
     std::vector<std::string> availableFields = {
         "app.name",
         "app.version"
@@ -110,7 +128,7 @@ int main()
     assert(requiredResult.hasValue());
     assert(requiredResult.value());
 
-    // Test 12: Detect missing required field.
+    // Test 13: Detect missing required field.
     std::vector<std::string> missingRequired = {
         "app.name"
     };
@@ -123,20 +141,20 @@ int main()
         ConfigErrorCode::MissingRequiredField
     );
 
-    // Test 13: Remove optional field.
+    // Test 14: Remove optional field.
     const bool removed = schema.removeField("app.enabled");
 
     assert(removed);
     assert(!schema.hasField("app.enabled"));
-    assert(schema.fieldCount() == 2);
+    assert(schema.fieldCount() == 4);
 
-    // Test 14: Remove a non-existing field.
+    // Test 15: Remove a non-existing field.
     const bool removedMissing = schema.removeField("missing.field");
 
     assert(!removedMissing);
-    assert(schema.fieldCount() == 2);
+    assert(schema.fieldCount() == 4);
 
-    // Test 15: Clear schema.
+    // Test 16: Clear schema.
     schema.clear();
 
     assert(schema.empty());
