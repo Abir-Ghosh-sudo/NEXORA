@@ -160,8 +160,10 @@ private:
                 return value.isString();
 
             case ConfigType::Array:
+                return value.isArray();
+
             case ConfigType::Object:
-                return false;
+                return value.isObject();
         }
 
         return false;

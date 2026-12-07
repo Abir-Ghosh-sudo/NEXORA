@@ -113,6 +113,15 @@ int main()
     );
 
     assert(validFeatures.hasValue());
+    assert(validFeatures.value());
+
+    // Reject a non-array value for an array rule.
+    auto invalidFeatures = validator.validate(
+        "app.features",
+        ConfigValue("AI,IDE")
+    );
+    assert(!invalidFeatures.hasValue());
+    assert(invalidFeatures.error().code() == ConfigErrorCode::InvalidType);
 
     // 13. Validate object
     ConfigValue::Object settings{
@@ -125,6 +134,15 @@ int main()
     );
 
     assert(validSettings.hasValue());
+    assert(validSettings.value());
+
+    // Reject a non-object value for an object rule.
+    auto invalidSettings = validator.validate(
+        "app.settings",
+        ConfigValue("theme=dark")
+    );
+    assert(!invalidSettings.hasValue());
+    assert(invalidSettings.error().code() == ConfigErrorCode::InvalidType);
 
     // 14. Validate floating-point
     auto validRatio = validator.validate(
