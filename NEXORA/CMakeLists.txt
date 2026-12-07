@@ -218,6 +218,7 @@ add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/logging)
 add_subdirectory(core/cpp/diagnostics)
 add_subdirectory(core/cpp/configuration)
+add_subdirectory(core/cpp/events)
 
 # ============================================================
 # Future Components
