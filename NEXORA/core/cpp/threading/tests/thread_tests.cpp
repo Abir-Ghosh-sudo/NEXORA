@@ -2,14 +2,12 @@
 
 #include <atomic>
 #include <cassert>
-#include <chrono>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <thread>
 
 using nexora::threading::Thread;
-using namespace std::chrono_literals;
-
 int main() {
     // Default state and basic callable invocation.
     Thread basic;

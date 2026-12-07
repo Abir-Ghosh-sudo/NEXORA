@@ -1,3 +1,5 @@
+find_package(Threads REQUIRED)
+
 add_library(nexora_threading INTERFACE)
 add_library(NEXORA::Threading ALIAS nexora_threading)
 
@@ -7,7 +9,7 @@ target_include_directories(nexora_threading
 )
 
 target_compile_features(nexora_threading INTERFACE cxx_std_20)
-target_link_libraries(nexora_threading INTERFACE NEXORA::BuildOptions)
+target_link_libraries(nexora_threading INTERFACE NEXORA::BuildOptions Threads::Threads)
 
 if(NEXORA_BUILD_TESTS)
     add_executable(nexora_thread_tests tests/thread_tests.cpp)
