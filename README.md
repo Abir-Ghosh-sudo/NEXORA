@@ -93,7 +93,7 @@ ctest --test-dir NEXORA/build -C Debug --output-on-failure
 
 If your installed Visual Studio generator has a different name, list available generators with `cmake --help` and use the matching one.
 
-## Current foundation
+## Architecture\n\nThe architecture baseline is locked and documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). New modules and features must follow its technology decisions, dependency boundaries, security rules, and change-control process. Decisions that remain open must be recorded in an Architecture Decision Record before implementation is coupled to a specific choice.\n\n## Current foundation
 
 The C++ core is being developed as small, independently testable modules. Current repository modules include:
 
