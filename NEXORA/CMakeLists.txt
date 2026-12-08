@@ -220,6 +220,7 @@ add_subdirectory(core/cpp/diagnostics)
 add_subdirectory(core/cpp/configuration)
 add_subdirectory(core/cpp/events)
 add_subdirectory(core/cpp/threading)
+add_subdirectory(core/cpp/task_scheduler)
 
 # ============================================================
 # Future Components
