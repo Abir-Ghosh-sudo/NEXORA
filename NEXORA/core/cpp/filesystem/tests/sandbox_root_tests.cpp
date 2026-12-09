@@ -59,6 +59,9 @@ int main()
     const auto valid = sandbox.readFile("nested/inside.bin");
     assert(valid.hasValue());
     assert(valid.value() == expected);
+    assert(sandbox.readFile("nested").hasError());
+    assert(sandbox.writeFile("nested", expected).hasError());
+    assert(sandbox.removeFile("nested").hasError());
 
     const std::vector<std::uint8_t> written{0xdeU, 0xadU, 0xbeU, 0xefU};
     std::vector<std::uint8_t> oversized((64U * 1024U * 1024U) + 1U, 0x5aU);
