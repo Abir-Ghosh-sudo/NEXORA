@@ -378,7 +378,7 @@ runtime::Result<bool> SandboxRoot::writeFile(
     }
 
     struct stat info {};
-    if (::fstat(file, &info) != 0 || !S_ISREG(info.st_mode) ||
+    if (::fstat(file, &info) != 0 || !S_ISREG(info.st_mode) || info.st_nlink > 1 ||
         ::fchmod(file, S_IRUSR | S_IWUSR) != 0 ||
         ::ftruncate(file, 0) != 0) {
         (void)::close(file);
