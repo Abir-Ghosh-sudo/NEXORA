@@ -75,6 +75,16 @@ int main()
 
     const auto outsideSecret = outsidePath / "secret.bin";
     assert(std::filesystem::exists(outsideSecret));
+    const auto hardLink = rootPath / "nested" / "outside-hardlink";
+    std::filesystem::create_hard_link(outsideSecret, hardLink, error);
+    if (!error) {
+        assert(sandbox.writeFile("nested/outside-hardlink", written).hasError());
+        std::ifstream unchanged(outsideSecret, std::ios::binary);
+        std::string outsideContents;
+        unchanged >> outsideContents;
+        assert(outsideContents == "outside");
+        std::filesystem::remove(hardLink, error);
+    }
     assert(sandbox.removeFile("nested/new.bin").hasValue());
     assert(!std::filesystem::exists(rootPath / "nested" / "new.bin"));
     assert(sandbox.removeFile("nested/inside.bin").hasValue());
