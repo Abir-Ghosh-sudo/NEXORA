@@ -222,6 +222,7 @@ add_subdirectory(core/cpp/events)
 add_subdirectory(core/cpp/threading)
 add_subdirectory(core/cpp/task_scheduler)
 add_subdirectory(core/cpp/memory)
+add_subdirectory(core/cpp/ipc)
 
 # ============================================================
 # Future Components

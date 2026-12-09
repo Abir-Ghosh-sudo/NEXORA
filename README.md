@@ -105,6 +105,7 @@ The C++ core is being developed as small, independently testable modules. Curren
 - Threading
 - Task Scheduler
 - Memory Management
+- IPC (versioned frame protocol foundation)
 
 The configuration module provides typed values, storage, defaults, validation, parsing/serialization interfaces, file utilities, environment access, loading, watching, schema support, and snapshots. Its JSON parser/serializer and other capabilities should be treated according to their current implementation and test coverage.
 
