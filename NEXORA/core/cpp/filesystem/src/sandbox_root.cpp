@@ -304,19 +304,31 @@ runtime::Result<std::vector<std::uint8_t>> SandboxRoot::readFile(
         );
     }
 
-    std::vector<std::uint8_t> contents(static_cast<std::size_t>(info.st_size));
-    std::size_t offset = 0U;
-    while (offset < contents.size()) {
-        const ssize_t count = ::read(file, contents.data() + offset, contents.size() - offset);
+    std::vector<std::uint8_t> contents;
+    contents.reserve(static_cast<std::size_t>(info.st_size));
+    std::uint8_t buffer[16U * 1024U]{};
+    for (;;) {
+        const ssize_t count = ::read(file, buffer, sizeof(buffer));
         if (count < 0 && errno == EINTR) continue;
-        if (count <= 0) {
+        if (count < 0) {
             (void)::close(file);
             return runtime::Result<std::vector<std::uint8_t>>::failure(
                 securityError(runtime::ErrorCode::PlatformOperationFailed,
-                              "Sandbox file read was interrupted or incomplete.")
+                              "Sandbox file read failed.")
             );
         }
-        offset += static_cast<std::size_t>(count);
+        if (count == 0) break;
+        const auto amount = static_cast<std::size_t>(count);
+        if (amount > kMaxSandboxFileSize - contents.size()) {
+            (void)::close(file);
+            return runtime::Result<std::vector<std::uint8_t>>::failure(
+                runtime::makeError(runtime::ErrorCode::ResourceLimitExceeded,
+                                   runtime::ErrorCategory::Resource,
+                                   runtime::ErrorSeverity::Error,
+                                   "Sandbox file grew beyond the 64 MiB read limit.")
+            );
+        }
+        contents.insert(contents.end(), buffer, buffer + amount);
     }
     (void)::close(file);
     return runtime::Result<std::vector<std::uint8_t>>::success(std::move(contents));
