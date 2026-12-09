@@ -97,7 +97,7 @@ runtime::Result<ParentHandle> openParent(
     const std::filesystem::path& relativePath
 )
 {
-    int current = ::dup(rootHandle);
+    int current = ::fcntl(rootHandle, F_DUPFD_CLOEXEC, 0);
     if (current < 0) {
         return runtime::Result<ParentHandle>::failure(
             securityError(runtime::ErrorCode::AccessRestricted,
