@@ -3,7 +3,7 @@
 **Status:** LOCKED BASELINE  
 **Version:** 1.0 architecture baseline  
 **Applies to:** NEXORA 0.x development and the 1.0 release  
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 
 This document is the canonical architecture contract for NEXORA. New implementation work must follow it. A decision recorded as **LOCKED** must not be changed casually or silently. A change requires a written Architecture Decision Record (ADR), impact analysis, migration plan, and explicit approval before implementation.
 
@@ -172,7 +172,7 @@ The native core is organized by capability under `NEXORA/core/cpp/`.
 | Events | Typed in-process event bus | Present; CI verification pending for latest commit |
 | Threading | RAII thread lifecycle, cooperative stop requests and worker exception capture | Present; CI verification pending |
 | Task Scheduler | Fixed worker pool, priority queues, future results, drain/cancel shutdown | Present; CI verification pending |
-| Memory | Resource ownership and memory utilities | Planned |
+| Memory | PMR tracking resource, allocation statistics and RAII buffers | Present; CI verification pending |
 | IPC | Inter-component/process communication | Planned |
 | Filesystem | Cross-platform filesystem service | Planned |
 | Platform | OS, process and hardware abstraction | Planned |
