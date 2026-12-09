@@ -11,8 +11,9 @@ struct MemoryStats final {
     std::size_t currentBytes{0}, peakBytes{0}, currentAllocations{0};
     std::size_t totalAllocations{0}, totalDeallocations{0};
 };
-/** Thread-safe PMR resource. Its upstream resource must outlive this object.
- * Internal bookkeeping allocations use the global allocator and are excluded.
+/** Thread-safe PMR resource; serializes calls to its upstream resource.
+ * The upstream resource must outlive this object. Internal bookkeeping uses
+ * the global allocator and is excluded from reported statistics.
  */
 class TrackingMemoryResource final : public std::pmr::memory_resource {
 public:
@@ -28,31 +29,33 @@ public:
 private:
     struct Allocation { std::size_t bytes; std::size_t alignment; };
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {
+        std::lock_guard<std::mutex> lock(mutex_);
         void* pointer = upstream_->allocate(bytes, alignment);
         try {
-            std::lock_guard<std::mutex> lock(mutex_);
             const auto inserted = allocations_.emplace(pointer, Allocation{bytes, alignment});
             if (!inserted.second) std::terminate();
-            stats_.currentBytes += bytes; ++stats_.currentAllocations; ++stats_.totalAllocations;
-            if (stats_.currentBytes > stats_.peakBytes) stats_.peakBytes = stats_.currentBytes;
         } catch (...) {
-            if (!contains(pointer)) upstream_->deallocate(pointer, bytes, alignment);
+            upstream_->deallocate(pointer, bytes, alignment);
             throw;
         }
+        stats_.currentBytes += bytes;
+        ++stats_.currentAllocations;
+        ++stats_.totalAllocations;
+        if (stats_.currentBytes > stats_.peakBytes) stats_.peakBytes = stats_.currentBytes;
         return pointer;
     }
     void do_deallocate(void* pointer, std::size_t bytes, std::size_t alignment) override {
-        Allocation allocation{};
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            const auto it = allocations_.find(pointer);
-            if (it == allocations_.end() || it->second.bytes != bytes || it->second.alignment != alignment) std::terminate();
-            allocation = it->second; allocations_.erase(it);
-            stats_.currentBytes -= allocation.bytes; --stats_.currentAllocations; ++stats_.totalDeallocations;
-        }
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto it = allocations_.find(pointer);
+        if (it == allocations_.end() || it->second.bytes != bytes || it->second.alignment != alignment)
+            std::terminate();
+        const Allocation allocation = it->second;
+        allocations_.erase(it);
+        stats_.currentBytes -= allocation.bytes;
+        --stats_.currentAllocations;
+        ++stats_.totalDeallocations;
         upstream_->deallocate(pointer, allocation.bytes, allocation.alignment);
     }
-    [[nodiscard]] bool contains(void* pointer) const { std::lock_guard<std::mutex> lock(mutex_); return allocations_.find(pointer) != allocations_.end(); }
     bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override { return this == &other; }
     std::pmr::memory_resource* upstream_;
     mutable std::mutex mutex_;
