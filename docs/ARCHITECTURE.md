@@ -365,3 +365,21 @@ From this baseline onward:
 - CI passing is required before a module is marked verified.
 
 **Lock statement:** The technology stack, layered boundaries, core ownership, Python AI-service separation, Ubuntu LTS + KDE distribution strategy, Windows/Linux targets, and 1.0 exclusions above are the NEXORA architecture baseline. Implementation should now proceed within these boundaries.
+
+
+## Filesystem sandbox security boundary
+
+The C++ `SandboxRoot` API is the security-oriented filesystem entry point.
+On POSIX, read, write, and remove operations traverse from a retained directory
+descriptor and reject symlink path components. Read and write operations enforce
+a 64 MiB per-file limit. Writes reject existing files with multiple hard links
+so modifying a name inside the sandbox cannot silently modify a second hard-link
+name outside it.
+
+The generic `FileSystem` facade remains a low-level caller-path API and is not
+a sandbox. `SandboxRoot::resolve()` is a path-policy convenience only; a
+returned path is not a race-free authorization token and must not be passed to
+privileged path-based operations. Windows handle-relative sandbox operations
+remain unsupported until reparse-point and handle validation are implemented.
+These guarantees do not replace OS process isolation, filesystem quotas, or
+privilege separation.
