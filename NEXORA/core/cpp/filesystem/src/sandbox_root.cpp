@@ -68,6 +68,8 @@ bool validRelativePath(const std::filesystem::path& path) noexcept
 
 #ifndef _WIN32
 struct ParentHandle final {
+    ParentHandle() = default;
+
     int value{-1};
     std::string filename;
 
