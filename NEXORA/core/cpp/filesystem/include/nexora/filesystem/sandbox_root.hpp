@@ -11,10 +11,10 @@ namespace nexora::filesystem {
 /**
  * Root-relative filesystem access.
  *
- * On POSIX, readFile traverses from a retained root directory descriptor,
- * opening each component with O_NOFOLLOW. This prevents symlink traversal
- * during the operation. Windows currently exposes path-policy resolution
- * only; handle-relative hardened reads are not implemented there yet.
+ * On POSIX, read/write/remove operations traverse from a retained root
+ * directory descriptor and refuse symlink components. Windows currently
+ * exposes path-policy resolution only; hardened handle-relative operations
+ * are not implemented there yet.
  */
 class SandboxRoot final {
 public:
@@ -37,6 +37,17 @@ public:
 
     [[nodiscard]]
     runtime::Result<std::vector<std::uint8_t>> readFile(
+        const std::filesystem::path& relativePath
+    ) const;
+
+    [[nodiscard]]
+    runtime::Result<bool> writeFile(
+        const std::filesystem::path& relativePath,
+        const std::vector<std::uint8_t>& contents
+    ) const;
+
+    [[nodiscard]]
+    runtime::Result<bool> removeFile(
         const std::filesystem::path& relativePath
     ) const;
 

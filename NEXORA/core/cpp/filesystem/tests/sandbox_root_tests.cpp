@@ -24,8 +24,7 @@ int main()
 
     const std::vector<std::uint8_t> expected{0x00U, 0x11U, 0x80U, 0xffU};
     {
-        std::ofstream output(rootPath / "nested" / "inside.bin",
-                             std::ios::binary);
+        std::ofstream output(rootPath / "nested" / "inside.bin", std::ios::binary);
         output.write(reinterpret_cast<const char*>(expected.data()),
                      static_cast<std::streamsize>(expected.size()));
         assert(output.good());
@@ -40,24 +39,47 @@ int main()
     assert(created.hasValue());
     auto& sandbox = created.value();
 
-    const auto traversal = sandbox.readFile("../nexora_sandbox_handle_outside/secret.bin");
-    assert(traversal.hasError());
+    assert(sandbox.readFile("../nexora_sandbox_handle_outside/secret.bin").hasError());
+    assert(sandbox.writeFile("../nexora_sandbox_handle_outside/pwned", expected).hasError());
+    assert(sandbox.removeFile("../nexora_sandbox_handle_outside/secret.bin").hasError());
 
 #ifndef _WIN32
     const auto link = rootPath / "nested" / "escape";
     std::filesystem::create_directory_symlink(outsidePath, link, error);
     if (!error) {
-        const auto symlinkRead = sandbox.readFile("nested/escape/secret.bin");
-        assert(symlinkRead.hasError());
+        assert(sandbox.readFile("nested/escape/secret.bin").hasError());
+        assert(sandbox.writeFile("nested/escape/pwned", expected).hasError());
         std::filesystem::remove(link, error);
     }
 
     const auto valid = sandbox.readFile("nested/inside.bin");
     assert(valid.hasValue());
     assert(valid.value() == expected);
+
+    const std::vector<std::uint8_t> written{0xdeU, 0xadU, 0xbeU, 0xefU};
+    assert(sandbox.writeFile("nested/new.bin", written).hasValue());
+    const auto roundTrip = sandbox.readFile("nested/new.bin");
+    assert(roundTrip.hasValue());
+    assert(roundTrip.value() == written);
+
+    const auto outsideSecret = outsidePath / "secret.bin";
+    assert(std::filesystem::exists(outsideSecret));
+    assert(sandbox.removeFile("nested/new.bin").hasValue());
+    assert(!std::filesystem::exists(rootPath / "nested" / "new.bin"));
+    assert(sandbox.removeFile("nested/inside.bin").hasValue());
+
+    const auto finalLink = rootPath / "nested" / "final-link";
+    std::filesystem::create_symlink(outsideSecret, finalLink, error);
+    if (!error) {
+        assert(sandbox.readFile("nested/final-link").hasError());
+        assert(sandbox.writeFile("nested/final-link", written).hasError());
+        assert(sandbox.removeFile("nested/final-link").hasError());
+        assert(std::filesystem::exists(outsideSecret));
+    }
 #else
-    const auto valid = sandbox.readFile("nested/inside.bin");
-    assert(valid.hasError());
+    assert(sandbox.readFile("nested/inside.bin").hasError());
+    assert(sandbox.writeFile("nested/inside.bin", expected).hasError());
+    assert(sandbox.removeFile("nested/inside.bin").hasError());
 #endif
 
     std::filesystem::remove_all(rootPath, error);

@@ -2,8 +2,10 @@
 
 #include <cerrno>
 #include <limits>
+#include <string>
 #include <system_error>
 #include <utility>
+#include <iterator>
 
 #include <nexora/runtime/error.hpp>
 
@@ -63,6 +65,69 @@ bool validRelativePath(const std::filesystem::path& path) noexcept
     }
     return true;
 }
+
+#ifndef _WIN32
+struct ParentHandle final {
+    int value{-1};
+    std::string filename;
+
+    ~ParentHandle()
+    {
+        if (value >= 0) {
+            (void)::close(value);
+        }
+    }
+
+    ParentHandle(const ParentHandle&) = delete;
+    ParentHandle& operator=(const ParentHandle&) = delete;
+    ParentHandle(ParentHandle&& other) noexcept
+        : value(other.value), filename(std::move(other.filename))
+    {
+        other.value = -1;
+    }
+};
+
+[[nodiscard]]
+runtime::Result<ParentHandle> openParent(
+    int rootHandle,
+    const std::filesystem::path& relativePath
+)
+{
+    int current = ::dup(rootHandle);
+    if (current < 0) {
+        return runtime::Result<ParentHandle>::failure(
+            securityError(runtime::ErrorCode::AccessRestricted,
+                          "Could not duplicate sandbox root handle.")
+        );
+    }
+
+    auto component = relativePath.begin();
+    auto nextComponent = component;
+    ++nextComponent;
+
+    while (nextComponent != relativePath.end()) {
+        const int next = ::openat(
+            current, component->c_str(),
+            O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY
+        );
+        (void)::close(current);
+        current = next;
+        if (current < 0) {
+            return runtime::Result<ParentHandle>::failure(
+                securityError(runtime::ErrorCode::AccessRestricted,
+                              "Sandbox parent component could not be opened without following symlinks.")
+            );
+        }
+        ++component;
+        ++nextComponent;
+    }
+
+    ParentHandle parent;
+    parent.value = current;
+    parent.filename = component->string();
+    return runtime::Result<ParentHandle>::success(std::move(parent));
+}
+#endif
 
 } // namespace
 
@@ -185,62 +250,45 @@ runtime::Result<std::vector<std::uint8_t>> SandboxRoot::readFile(
 
 #ifdef _WIN32
     return runtime::Result<std::vector<std::uint8_t>>::failure(
-        securityError(runtime::ErrorCode::AccessRestricted,
+        securityError(runtime::ErrorCode::UnsupportedPlatform,
                       "Hardened handle-relative sandbox reads are not implemented on Windows yet.")
     );
 #else
-    int current = ::dup(rootHandle_);
-    if (current < 0) {
+    auto parentResult = openParent(rootHandle_, relativePath);
+    if (parentResult.hasError()) {
+        return runtime::Result<std::vector<std::uint8_t>>::failure(parentResult.error());
+    }
+    auto parent = std::move(parentResult).value();
+    const int file = ::openat(
+        parent.value, parent.filename.c_str(),
+        O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK
+    );
+    if (file < 0) {
         return runtime::Result<std::vector<std::uint8_t>>::failure(
             securityError(runtime::ErrorCode::AccessRestricted,
-                          "Could not duplicate sandbox root handle.")
+                          "Sandbox file could not be opened without following symlinks.")
         );
     }
 
-    auto component = relativePath.begin();
-    while (component != relativePath.end()) {
-        const bool finalComponent = std::next(component) == relativePath.end();
-        const int flags = finalComponent
-            ? (O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
-            : (O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
-
-        const int next = ::openat(current, component->c_str(), flags);
-        (void)::close(current);
-        current = next;
-
-        if (current < 0) {
-            return runtime::Result<std::vector<std::uint8_t>>::failure(
-                securityError(runtime::ErrorCode::AccessRestricted,
-                              "Sandbox path component could not be opened without following symlinks.")
-            );
-        }
-        ++component;
-    }
-
     struct stat info {};
-    if (::fstat(current, &info) != 0 || !S_ISREG(info.st_mode) ||
+    if (::fstat(file, &info) != 0 || !S_ISREG(info.st_mode) ||
         info.st_size < 0 ||
         static_cast<std::uintmax_t>(info.st_size) >
             static_cast<std::uintmax_t>(std::numeric_limits<std::size_t>::max())) {
-        (void)::close(current);
+        (void)::close(file);
         return runtime::Result<std::vector<std::uint8_t>>::failure(
             securityError(runtime::ErrorCode::AccessRestricted,
                           "Sandbox read target is not a supported regular file.")
         );
     }
 
-    std::vector<std::uint8_t> contents;
-    contents.resize(static_cast<std::size_t>(info.st_size));
+    std::vector<std::uint8_t> contents(static_cast<std::size_t>(info.st_size));
     std::size_t offset = 0U;
     while (offset < contents.size()) {
-        const ssize_t count = ::read(
-            current, contents.data() + offset, contents.size() - offset
-        );
-        if (count < 0 && errno == EINTR) {
-            continue;
-        }
+        const ssize_t count = ::read(file, contents.data() + offset, contents.size() - offset);
+        if (count < 0 && errno == EINTR) continue;
         if (count <= 0) {
-            (void)::close(current);
+            (void)::close(file);
             return runtime::Result<std::vector<std::uint8_t>>::failure(
                 securityError(runtime::ErrorCode::PlatformOperationFailed,
                               "Sandbox file read was interrupted or incomplete.")
@@ -248,11 +296,115 @@ runtime::Result<std::vector<std::uint8_t>> SandboxRoot::readFile(
         }
         offset += static_cast<std::size_t>(count);
     }
+    (void)::close(file);
+    return runtime::Result<std::vector<std::uint8_t>>::success(std::move(contents));
+#endif
+}
 
-    (void)::close(current);
-    return runtime::Result<std::vector<std::uint8_t>>::success(
-        std::move(contents)
+runtime::Result<bool> SandboxRoot::writeFile(
+    const std::filesystem::path& relativePath,
+    const std::vector<std::uint8_t>& contents
+) const
+{
+    if (!validRelativePath(relativePath)) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::SecurityViolation,
+                          "Sandbox write path must be relative and contain no dot or parent components.")
+        );
+    }
+#ifdef _WIN32
+    return runtime::Result<bool>::failure(
+        securityError(runtime::ErrorCode::UnsupportedPlatform,
+                      "Hardened handle-relative sandbox writes are not implemented on Windows yet.")
     );
+#else
+    auto parentResult = openParent(rootHandle_, relativePath);
+    if (parentResult.hasError()) {
+        return runtime::Result<bool>::failure(parentResult.error());
+    }
+    auto parent = std::move(parentResult).value();
+    const int file = ::openat(
+        parent.value, parent.filename.c_str(),
+        O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK,
+        S_IRUSR | S_IWUSR
+    );
+    if (file < 0) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::AccessRestricted,
+                          "Sandbox write target could not be opened without following symlinks.")
+        );
+    }
+
+    struct stat info {};
+    if (::fstat(file, &info) != 0 || !S_ISREG(info.st_mode) ||
+        ::fchmod(file, S_IRUSR | S_IWUSR) != 0 ||
+        ::ftruncate(file, 0) != 0) {
+        (void)::close(file);
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::AccessRestricted,
+                          "Sandbox write target must be a regular file with permitted access.")
+        );
+    }
+
+    std::size_t offset = 0U;
+    while (offset < contents.size()) {
+        const ssize_t count = ::write(file, contents.data() + offset, contents.size() - offset);
+        if (count < 0 && errno == EINTR) continue;
+        if (count <= 0) {
+            (void)::close(file);
+            return runtime::Result<bool>::failure(
+                securityError(runtime::ErrorCode::PlatformOperationFailed,
+                              "Sandbox file write was interrupted or incomplete.")
+            );
+        }
+        offset += static_cast<std::size_t>(count);
+    }
+    if (::close(file) != 0) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::PlatformOperationFailed,
+                          "Sandbox file close failed after writing.")
+        );
+    }
+    return runtime::Result<bool>::success(true);
+#endif
+}
+
+runtime::Result<bool> SandboxRoot::removeFile(
+    const std::filesystem::path& relativePath
+) const
+{
+    if (!validRelativePath(relativePath)) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::SecurityViolation,
+                          "Sandbox delete path must be relative and contain no dot or parent components.")
+        );
+    }
+#ifdef _WIN32
+    return runtime::Result<bool>::failure(
+        securityError(runtime::ErrorCode::UnsupportedPlatform,
+                      "Hardened handle-relative sandbox deletes are not implemented on Windows yet.")
+    );
+#else
+    auto parentResult = openParent(rootHandle_, relativePath);
+    if (parentResult.hasError()) {
+        return runtime::Result<bool>::failure(parentResult.error());
+    }
+    auto parent = std::move(parentResult).value();
+    struct stat info {};
+    if (::fstatat(parent.value, parent.filename.c_str(), &info, AT_SYMLINK_NOFOLLOW) != 0 ||
+        !S_ISREG(info.st_mode)) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::AccessRestricted,
+                          "Sandbox delete target must be an existing regular file, not a symlink.")
+        );
+    }
+    if (::unlinkat(parent.value, parent.filename.c_str(), 0) != 0) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::PlatformOperationFailed,
+                          "Sandbox file deletion failed.")
+        );
+    }
+    return runtime::Result<bool>::success(true);
 #endif
 }
 
