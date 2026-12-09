@@ -57,6 +57,13 @@ int main()
     assert(valid.value() == expected);
 
     const std::vector<std::uint8_t> written{0xdeU, 0xadU, 0xbeU, 0xefU};
+    std::vector<std::uint8_t> oversized((64U * 1024U * 1024U) + 1U, 0x5aU);
+    const auto oversizedWrite = sandbox.writeFile("nested/too-large.bin", oversized);
+    assert(oversizedWrite.hasError());
+    assert(oversizedWrite.error().code ==
+           nexora::runtime::ErrorCode::ResourceLimitExceeded);
+    assert(!std::filesystem::exists(rootPath / "nested" / "too-large.bin"));
+    oversized.clear();
     assert(sandbox.writeFile("nested/new.bin", written).hasValue());
     const auto roundTrip = sandbox.readFile("nested/new.bin");
     assert(roundTrip.hasValue());

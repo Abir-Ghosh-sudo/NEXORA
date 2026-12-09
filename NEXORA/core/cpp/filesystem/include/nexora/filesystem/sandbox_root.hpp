@@ -12,7 +12,8 @@ namespace nexora::filesystem {
  * Root-relative filesystem access.
  *
  * On POSIX, read/write/remove operations traverse from a retained root
- * directory descriptor and refuse symlink components. Windows currently
+ * directory descriptor, refuse symlink components, and enforce a 64 MiB
+ * per-file read/write limit. Windows currently
  * exposes path-policy resolution only; hardened handle-relative operations
  * are not implemented there yet.
  */

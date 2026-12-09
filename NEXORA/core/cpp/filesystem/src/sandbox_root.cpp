@@ -20,6 +20,8 @@
 namespace nexora::filesystem {
 namespace {
 
+constexpr std::uintmax_t kMaxSandboxFileSize = 64U * 1024U * 1024U;
+
 [[nodiscard]]
 runtime::Error securityError(
     runtime::ErrorCode code,
@@ -284,6 +286,16 @@ runtime::Result<std::vector<std::uint8_t>> SandboxRoot::readFile(
         );
     }
 
+    if (static_cast<std::uintmax_t>(info.st_size) > kMaxSandboxFileSize) {
+        (void)::close(file);
+        return runtime::Result<std::vector<std::uint8_t>>::failure(
+            runtime::makeError(runtime::ErrorCode::ResourceLimitExceeded,
+                               runtime::ErrorCategory::Resource,
+                               runtime::ErrorSeverity::Error,
+                               "Sandbox file exceeds the 64 MiB read limit.")
+        );
+    }
+
     std::vector<std::uint8_t> contents(static_cast<std::size_t>(info.st_size));
     std::size_t offset = 0U;
     while (offset < contents.size()) {
@@ -312,6 +324,14 @@ runtime::Result<bool> SandboxRoot::writeFile(
         return runtime::Result<bool>::failure(
             securityError(runtime::ErrorCode::SecurityViolation,
                           "Sandbox write path must be relative and contain no dot or parent components.")
+        );
+    }
+    if (static_cast<std::uintmax_t>(contents.size()) > kMaxSandboxFileSize) {
+        return runtime::Result<bool>::failure(
+            runtime::makeError(runtime::ErrorCode::ResourceLimitExceeded,
+                               runtime::ErrorCategory::Resource,
+                               runtime::ErrorSeverity::Error,
+                               "Sandbox write exceeds the 64 MiB limit.")
         );
     }
 #ifdef _WIN32
