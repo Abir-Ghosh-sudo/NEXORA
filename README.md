@@ -95,7 +95,7 @@ If your installed Visual Studio generator has a different name, list available g
 
 ## Architecture\n\nThe architecture baseline is locked and documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). New modules and features must follow its technology decisions, dependency boundaries, security rules, and change-control process. Decisions that remain open must be recorded in an Architecture Decision Record before implementation is coupled to a specific choice.\n\n## Current foundation
 
-The C++ core is being developed as small, independently testable modules. Current repository modules include:
+The native core is being developed as small, independently testable C17 and C++20 modules. Current repository modules include:
 
 - Runtime
 - Logging
@@ -105,7 +105,7 @@ The C++ core is being developed as small, independently testable modules. Curren
 - Threading
 - Task Scheduler
 - Memory Management
-- IPC (versioned frame protocol foundation)
+- IPC (versioned frame protocol foundation)\n\nThe C17 foundation currently provides a reusable status contract and an overflow-checked dynamic byte buffer.
 
 The configuration module provides typed values, storage, defaults, validation, parsing/serialization interfaces, file utilities, environment access, loading, watching, schema support, and snapshots. Its JSON parser/serializer and other capabilities should be treated according to their current implementation and test coverage.
 
