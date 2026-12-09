@@ -226,6 +226,7 @@ add_subdirectory(core/cpp/ipc)
 add_subdirectory(core/c)
 add_subdirectory(core/cpp/platform)
 add_subdirectory(core/cpp/filesystem)
+add_subdirectory(core/cpp/cryptography)
 
 # ============================================================
 # Future Components
