@@ -61,7 +61,7 @@ bool validRelativePath(const std::filesystem::path& path) noexcept
         return false;
     }
     for (const auto& component : path) {
-        if (component == ".." || component == "." || component.empty()) {
+        if (component == ".." || component == "." || component.empty() || component.native().find(char{0}) != std::string::npos) {
             return false;
         }
     }
