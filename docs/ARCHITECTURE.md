@@ -173,7 +173,9 @@ The native core is organized by capability under `NEXORA/core/cpp/`.
 | Threading | RAII thread lifecycle, cooperative stop requests and worker exception capture | Present; CI verification pending |
 | Task Scheduler | Fixed worker pool, priority queues, future results, drain/cancel shutdown | Present; CI verification pending |
 | Memory | PMR tracking resource, allocation statistics and RAII buffers | Present; CI verification pending |
-| IPC | Versioned transport-neutral frame protocol and strict payload validation | Present; CI verification pending |
+| IPC | Versioned transport-neutral frame protocol and strict payload validation | Present |
+| C Foundation | C17 status contract and dynamic byte buffer | Present |
+| C Platform | OS/architecture detection, logical processor count and environment lookup | Present; CI verification pending |
 | Filesystem | Cross-platform filesystem service | Planned |
 | Platform | OS, process and hardware abstraction | Planned |
 | Security | Permissions, secrets and policy enforcement | Planned |
