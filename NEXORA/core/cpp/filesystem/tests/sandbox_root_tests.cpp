@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 
 int main()
@@ -42,6 +43,9 @@ int main()
     assert(sandbox.readFile("../nexora_sandbox_handle_outside/secret.bin").hasError());
     assert(sandbox.writeFile("../nexora_sandbox_handle_outside/pwned", expected).hasError());
     assert(sandbox.removeFile("../nexora_sandbox_handle_outside/secret.bin").hasError());
+    const std::string nulPath("nested/hidden\0suffix", 20U);
+    assert(sandbox.readFile(std::filesystem::path(nulPath)).hasError());
+    assert(sandbox.writeFile(std::filesystem::path(nulPath), expected).hasError());
 
 #ifndef _WIN32
     const auto link = rootPath / "nested" / "escape";
