@@ -43,13 +43,17 @@ The CMake project currently lives in the `NEXORA/` directory.
 ├── NEXORA/
 │   ├── CMakeLists.txt      # Main CMake project
 │   └── core/
+│       ├── c/
+│       │   ├── foundation/
+│       │   ├── platform/
+│       │   └── filesystem/
 │       └── cpp/
 │           ├── runtime/
 │           ├── logging/
 │           ├── diagnostics/
 │           └── configuration/
-│               ├── include/
-│               └── tests/
+├── docs/
+│   └── ARCHITECTURE.md
 ├── .gitignore
 └── README.md
 ```
@@ -93,7 +97,11 @@ ctest --test-dir NEXORA/build -C Debug --output-on-failure
 
 If your installed Visual Studio generator has a different name, list available generators with `cmake --help` and use the matching one.
 
-## Architecture\n\nThe architecture baseline is locked and documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). New modules and features must follow its technology decisions, dependency boundaries, security rules, and change-control process. Decisions that remain open must be recorded in an Architecture Decision Record before implementation is coupled to a specific choice.\n\n## Current foundation
+## Architecture
+
+The architecture baseline is locked and documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). New modules and features must follow its technology decisions, dependency boundaries, security rules, and change-control process. Decisions that remain open must be recorded in an Architecture Decision Record before implementation is coupled to a specific choice.
+
+## Current foundation
 
 The native core is being developed as small, independently testable C17 and C++20 modules. Current repository modules include:
 
@@ -105,7 +113,10 @@ The native core is being developed as small, independently testable C17 and C++2
 - Threading
 - Task Scheduler
 - Memory Management
-- IPC (versioned frame protocol foundation)\n\nThe C17 foundation currently provides a reusable status contract and an overflow-checked dynamic byte buffer.
+- IPC (versioned frame protocol foundation)
+- C Foundation (status contract and dynamic byte buffer)
+- C Platform (OS, architecture, processor-count and environment queries)
+- C Filesystem (binary file I/O, metadata and directory operations)
 
 The configuration module provides typed values, storage, defaults, validation, parsing/serialization interfaces, file utilities, environment access, loading, watching, schema support, and snapshots. Its JSON parser/serializer and other capabilities should be treated according to their current implementation and test coverage.
 
