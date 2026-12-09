@@ -1,18 +1,20 @@
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
+#include <vector>
 
 #include <nexora/runtime/result.hpp>
 
 namespace nexora::filesystem {
 
 /**
- * Canonical-root path policy for untrusted relative paths.
+ * Root-relative filesystem access.
  *
- * This class detects lexical traversal and existing symlink escapes during
- * resolution. It is NOT an OS-enforced sandbox: callers must not treat a
- * returned path as safe across a later open/write (TOCTOU is possible).
- * Security-sensitive I/O must use handle-relative, no-follow operations.
+ * On POSIX, readFile traverses from a retained root directory descriptor,
+ * opening each component with O_NOFOLLOW. This prevents symlink traversal
+ * during the operation. Windows currently exposes path-policy resolution
+ * only; handle-relative hardened reads are not implemented there yet.
  */
 class SandboxRoot final {
 public:
@@ -21,8 +23,20 @@ public:
         const std::filesystem::path& root
     );
 
+    ~SandboxRoot();
+
+    SandboxRoot(const SandboxRoot&) = delete;
+    SandboxRoot& operator=(const SandboxRoot&) = delete;
+    SandboxRoot(SandboxRoot&& other) noexcept;
+    SandboxRoot& operator=(SandboxRoot&& other) noexcept;
+
     [[nodiscard]]
     runtime::Result<std::filesystem::path> resolve(
+        const std::filesystem::path& relativePath
+    ) const;
+
+    [[nodiscard]]
+    runtime::Result<std::vector<std::uint8_t>> readFile(
         const std::filesystem::path& relativePath
     ) const;
 
@@ -30,9 +44,10 @@ public:
     const std::filesystem::path& root() const noexcept;
 
 private:
-    explicit SandboxRoot(std::filesystem::path canonicalRoot);
+    explicit SandboxRoot(std::filesystem::path canonicalRoot, int rootHandle);
 
     std::filesystem::path root_;
+    int rootHandle_{-1};
 };
 
 } // namespace nexora::filesystem

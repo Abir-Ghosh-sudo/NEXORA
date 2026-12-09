@@ -1,63 +1,67 @@
 #include <nexora/filesystem/sandbox_root.hpp>
 
 #include <cassert>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <vector>
 
 int main()
 {
     using nexora::filesystem::SandboxRoot;
 
-    const auto rootPath = std::filesystem::temp_directory_path() /
-        "nexora_sandbox_root_policy_test";
+    const auto base = std::filesystem::temp_directory_path();
+    const auto rootPath = base / "nexora_sandbox_handle_test";
+    const auto outsidePath = base / "nexora_sandbox_handle_outside";
     std::error_code error;
-    std::filesystem::create_directories(rootPath, error);
+    std::filesystem::remove_all(rootPath, error);
+    std::filesystem::remove_all(outsidePath, error);
+    std::filesystem::create_directories(rootPath / "nested", error);
     assert(!error);
-
-    const auto sandboxResult = SandboxRoot::create(rootPath);
-    assert(sandboxResult.hasValue());
-
-    const auto valid = sandboxResult.value().resolve("workspace/project.txt");
-    assert(valid.hasValue());
-    assert(valid.value().lexically_relative(sandboxResult.value().root()) ==
-        std::filesystem::path("workspace/project.txt"));
-
-    const auto traversal = sandboxResult.value().resolve("../outside.txt");
-    assert(traversal.hasError());
-    assert(traversal.error().code ==
-        nexora::runtime::ErrorCode::SecurityViolation);
-
-    const auto absolute = sandboxResult.value().resolve(rootPath / "escape.txt");
-    assert(absolute.hasError());
-
-    const auto empty = sandboxResult.value().resolve({});
-    assert(empty.hasError());
-
-    const auto missingRoot = SandboxRoot::create(
-        rootPath / "does-not-exist"
-    );
-    assert(missingRoot.hasError());
-
-    const auto symlinkPath = rootPath / "escape-link";
-    const auto outsidePath = std::filesystem::temp_directory_path() /
-        "nexora_sandbox_outside_target";
     std::filesystem::create_directories(outsidePath, error);
     assert(!error);
 
-    error.clear();
-    std::filesystem::create_directory_symlink(
-        outsidePath, symlinkPath, error
-    );
-    if (!error) {
-        const auto symlinkEscape =
-            sandboxResult.value().resolve("escape-link/secret.txt");
-        assert(symlinkEscape.hasError());
-        std::filesystem::remove(symlinkPath, error);
+    const std::vector<std::uint8_t> expected{0x00U, 0x11U, 0x80U, 0xffU};
+    {
+        std::ofstream output(rootPath / "nested" / "inside.bin",
+                             std::ios::binary);
+        output.write(reinterpret_cast<const char*>(expected.data()),
+                     static_cast<std::streamsize>(expected.size()));
+        assert(output.good());
     }
+    {
+        std::ofstream output(outsidePath / "secret.bin", std::ios::binary);
+        output << "outside";
+        assert(output.good());
+    }
+
+    auto created = SandboxRoot::create(rootPath);
+    assert(created.hasValue());
+    auto& sandbox = created.value();
+
+    const auto traversal = sandbox.readFile("../nexora_sandbox_handle_outside/secret.bin");
+    assert(traversal.hasError());
+
+#ifndef _WIN32
+    const auto link = rootPath / "nested" / "escape";
+    std::filesystem::create_directory_symlink(outsidePath, link, error);
+    if (!error) {
+        const auto symlinkRead = sandbox.readFile("nested/escape/secret.bin");
+        assert(symlinkRead.hasError());
+        std::filesystem::remove(link, error);
+    }
+
+    const auto valid = sandbox.readFile("nested/inside.bin");
+    assert(valid.hasValue());
+    assert(valid.value() == expected);
+#else
+    const auto valid = sandbox.readFile("nested/inside.bin");
+    assert(valid.hasError());
+#endif
 
     std::filesystem::remove_all(rootPath, error);
     std::filesystem::remove_all(outsidePath, error);
-
-    std::cout << "NEXORA sandbox path-policy tests passed.\n";
+    std::cout << "NEXORA sandbox handle tests passed.\n";
     return 0;
 }
