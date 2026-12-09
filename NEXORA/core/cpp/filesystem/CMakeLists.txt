@@ -1,5 +1,6 @@
 add_library(nexora_filesystem STATIC
     src/filesystem.cpp
+    src/sandbox_root.cpp
 )
 
 add_library(NEXORA::Filesystem ALIAS nexora_filesystem)
@@ -32,6 +33,21 @@ if(NEXORA_BUILD_TESTS)
     add_test(
         NAME NEXORA.Filesystem.CppBridge
         COMMAND nexora_filesystem_tests
+    )
+
+    add_executable(nexora_sandbox_root_tests
+        tests/sandbox_root_tests.cpp
+    )
+
+    target_link_libraries(nexora_sandbox_root_tests
+        PRIVATE
+            NEXORA::Filesystem
+            NEXORA::BuildOptions
+    )
+
+    add_test(
+        NAME NEXORA.Filesystem.SandboxPathPolicy
+        COMMAND nexora_sandbox_root_tests
     )
 endif()
 
