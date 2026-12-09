@@ -209,6 +209,14 @@ runtime::Result<SandboxRoot> SandboxRoot::create(
                           "Could not securely open sandbox root directory.")
         );
     }
+    struct stat rootInfo {};
+    if (::fstat(handle, &rootInfo) != 0 || !S_ISDIR(rootInfo.st_mode)) {
+        (void)::close(handle);
+        return runtime::Result<SandboxRoot>::failure(
+            securityError(runtime::ErrorCode::AccessRestricted,
+                          "Opened sandbox root handle is not a directory.")
+        );
+    }
     return runtime::Result<SandboxRoot>::success(
         SandboxRoot(canonicalRoot, handle)
     );
