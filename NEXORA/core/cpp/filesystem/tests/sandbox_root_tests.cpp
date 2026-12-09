@@ -75,6 +75,12 @@ int main()
     const auto roundTrip = sandbox.readFile("nested/new.bin");
     assert(roundTrip.hasValue());
     assert(roundTrip.value() == written);
+    const std::vector<std::uint8_t> empty;
+    assert(sandbox.writeFile("nested/empty.bin", empty).hasValue());
+    const auto emptyRead = sandbox.readFile("nested/empty.bin");
+    assert(emptyRead.hasValue());
+    assert(emptyRead.value().empty());
+    assert(sandbox.removeFile("nested/empty.bin").hasValue());
 
     const auto outsideSecret = outsidePath / "secret.bin";
     assert(std::filesystem::exists(outsideSecret));
