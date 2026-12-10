@@ -1,0 +1,21 @@
+#include <nexora/cryptography/openssl_signature.hpp>
+#include <cassert>
+#include <iostream>
+int main() {
+ using namespace nexora::security::cryptography;
+ auto keys=OpenSslSignature::generateMlDsa65();
+ assert(keys.hasValue());
+ const std::vector<std::uint8_t> message{'N','E','X','O','R','A'};
+ auto signature=OpenSslSignature::signMlDsa65(keys.value().key,message);
+ assert(signature.hasValue());
+ auto verified=OpenSslSignature::verifyMlDsa65(keys.value().key,message,signature.value());
+ assert(verified.hasValue() && verified.value());
+ auto altered=message;
+ altered[0]='X';
+ auto rejected=OpenSslSignature::verifyMlDsa65(keys.value().key,altered,signature.value());
+ assert(rejected.hasValue() && !rejected.value());
+ auto malformed=OpenSslSignature::verifyMlDsa65(keys.value().key,message,{});
+ assert(malformed.hasError());
+ std::cout<<"ML-DSA-65 sign/verify tests passed.\n";
+ return 0;
+}
