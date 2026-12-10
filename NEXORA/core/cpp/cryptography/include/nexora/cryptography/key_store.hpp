@@ -1,0 +1,15 @@
+#pragma once
+#include <nexora/cryptography/key_metadata.hpp>
+#include <nexora/runtime/result.hpp>
+namespace nexora::security::cryptography {
+/** Platform adapters must protect private key bytes using OS vault/TPM facilities. */
+class KeyStore {
+public:
+    virtual ~KeyStore() = default;
+    [[nodiscard]] virtual runtime::Result<bool> store(
+        const KeyMetadata& metadata, const std::vector<std::uint8_t>& protectedBlob) = 0;
+    [[nodiscard]] virtual runtime::Result<std::vector<std::uint8_t>> load(
+        std::string_view keyId) = 0;
+    [[nodiscard]] virtual runtime::Result<bool> erase(std::string_view keyId) = 0;
+};
+} // namespace nexora::security::cryptography
