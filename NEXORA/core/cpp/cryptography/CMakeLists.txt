@@ -11,7 +11,7 @@ target_include_directories(nexora_cryptography PUBLIC
 target_compile_features(nexora_cryptography PUBLIC cxx_std_20)
 target_link_libraries(nexora_cryptography PUBLIC NEXORA::BuildOptions NEXORA::Runtime)
 if(NEXORA_ENABLE_OPENSSL_PROVIDER)
-    find_package(OpenSSL 3.5 REQUIRED COMPONENTS Crypto SSL)
+    find_package(OpenSSL 3.5.10 REQUIRED COMPONENTS Crypto SSL)
     target_sources(nexora_cryptography PRIVATE
         src/openssl_provider.cpp
         src/openssl_kem.cpp
