@@ -1,5 +1,7 @@
 #include <nexora/cryptography/openssl_provider.hpp>
 #include <openssl/evp.h>
+#include <openssl/err.h>
+#include <openssl/provider.h>
 #include <openssl/opensslv.h>
 #include <openssl/ssl.h>
 #include <array>
@@ -24,8 +26,8 @@ struct OpenSslProvider::Impl final {
         capabilities[1] = probe("ML-KEM-768");
         capabilities[2] = probe("ML-DSA-65");
         capabilities[3] = probe("SLH-DSA-SHA2-128s");
-        capabilities[4] = EVP_CIPHER_fetch(nullptr, "AES-256-GCM", nullptr) != nullptr;
         EVP_CIPHER* cipher = EVP_CIPHER_fetch(nullptr, "AES-256-GCM", nullptr);
+        capabilities[4] = cipher != nullptr;
         if (cipher != nullptr) EVP_CIPHER_free(cipher);
         EVP_KDF* kdf = EVP_KDF_fetch(nullptr, "HKDF", nullptr);
         capabilities[5] = kdf != nullptr;
