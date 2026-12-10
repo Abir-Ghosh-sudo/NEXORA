@@ -1,8 +1,10 @@
 #pragma once
+#ifndef NEXORA_ENABLE_OPENSSL_PROVIDER
+#error "OpenSslProvider requires NEXORA_ENABLE_OPENSSL_PROVIDER and OpenSSL 3.5+."
+#endif
 #include <memory>
 #include <nexora/cryptography/crypto_provider.hpp>
 namespace nexora::security::cryptography {
-/** OpenSSL 3.5+ adapter. Available only when NEXORA_ENABLE_OPENSSL_PROVIDER is enabled. */
 class OpenSslProvider final : public CryptoProvider {
 public:
     OpenSslProvider();
