@@ -5,7 +5,7 @@
 
 ## Decision
 
-Use OpenSSL **3.5.x LTS** as NEXORA's initial native cryptography provider, with a minimum supported version of 3.5.0. Pin an exact patch release in each supported build/release manifest after platform CI verifies it. Do not treat a floating system package as a reproducible production dependency.
+Use OpenSSL **3.5.10 LTS patch baseline** as NEXORA's initial native cryptography provider, with a minimum supported version of 3.5.10. Pin 3.5.10 for this integration baseline; advance to newer 3.5.x security patches through reviewed dependency updates. Do not treat a floating system package as a reproducible production dependency.
 
 OpenSSL 3.5 documents native ML-KEM-768, ML-DSA-65, X25519, AES-GCM, HKDF, and the TLS 1.3 hybrid group X25519MLKEM768. Its LTS support announcement states support through 8 April 2030.
 
