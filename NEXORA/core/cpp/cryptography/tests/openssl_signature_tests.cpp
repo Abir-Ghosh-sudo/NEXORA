@@ -4,10 +4,10 @@
 int main() {
  using namespace nexora::security::cryptography;
  auto keys=OpenSslSignature::generateMlDsa65();
- assert(keys.hasValue());
+ assert(keys.hasValue() && keys.value().key);
  const std::vector<std::uint8_t> message{'N','E','X','O','R','A'};
  auto signature=OpenSslSignature::signMlDsa65(keys.value().key,message);
- assert(signature.hasValue());
+ assert(signature.hasValue() && !signature.value().empty());
  auto verified=OpenSslSignature::verifyMlDsa65(keys.value().key,message,signature.value());
  assert(verified.hasValue() && verified.value());
  auto altered=message;
@@ -16,6 +16,9 @@ int main() {
  assert(rejected.hasValue() && !rejected.value());
  auto malformed=OpenSslSignature::verifyMlDsa65(keys.value().key,message,{});
  assert(malformed.hasError());
- std::cout<<"ML-DSA-65 sign/verify tests passed.\n";
+ assert(OpenSslSignature::signMlDsa65({},message).hasError());
+ assert(OpenSslSignature::signMlDsa65(keys.value().key,{}).hasError());
+ assert(OpenSslSignature::verifyMlDsa65({},message,signature.value()).hasError());
+ std::cout<<"ML-DSA-65 keygen, sign, verify, tamper and input validation tests passed.\n";
  return 0;
 }

@@ -9,8 +9,10 @@ runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
 }
 runtime::Result<bool> KeyLifecycleManager::create(
  const KeyMetadata& metadata,const std::vector<std::uint8_t>& blob) {
- if(metadata.id.empty() || metadata.state!=KeyState::Active || blob.empty() ||
-    metadata.generation==0U)
+ if(metadata.id.empty() || metadata.algorithm.empty() ||
+    metadata.state!=KeyState::Active || blob.empty() ||
+    metadata.generation==0U ||
+    (metadata.expiresAtUnix!=0U && metadata.expiresAtUnix<=metadata.createdAtUnix))
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
    "Invalid key metadata or protected key blob."));
  auto stored=store_.store(metadata,blob);
@@ -21,8 +23,10 @@ runtime::Result<bool> KeyLifecycleManager::create(
 runtime::Result<bool> KeyLifecycleManager::rotate(
  const KeyMetadata& oldKey,const KeyMetadata& replacement,
  const std::vector<std::uint8_t>& blob) {
- if(oldKey.id.empty() || replacement.id.empty() || oldKey.id==replacement.id ||
-    replacement.generation<=oldKey.generation || replacement.purpose!=oldKey.purpose ||
+ if(oldKey.id.empty() || oldKey.state!=KeyState::Active ||
+    replacement.id.empty() || oldKey.id==replacement.id ||
+    replacement.generation<=oldKey.generation ||
+    replacement.purpose!=oldKey.purpose ||
     replacement.state!=KeyState::Active || blob.empty())
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
    "Invalid key rotation metadata."));
@@ -31,14 +35,16 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
  if(!created) return created;
  auto revoked=revoke(oldKey);
  if(!revoked) {
-  (void)store_.erase(replacement.id);
+  auto rollback=store_.erase(replacement.id);
+  if(!rollback) return rollback;
   return revoked;
  }
  if(audit_) audit_(KeyAuditEvent::RotationCompleted,replacement.id);
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
- if(metadata.id.empty() || metadata.state==KeyState::Destroyed)
+ if(metadata.id.empty() ||
+    (metadata.state!=KeyState::Active && metadata.state!=KeyState::Rotating))
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
    "Invalid key revocation request."));
  auto erased=store_.erase(metadata.id);

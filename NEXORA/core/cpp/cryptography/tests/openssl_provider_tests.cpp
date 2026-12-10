@@ -2,16 +2,23 @@
 #include <cassert>
 #include <iostream>
 int main() {
-    using nexora::security::cryptography::OpenSslProvider;
+    using namespace nexora::security::cryptography;
     OpenSslProvider provider;
     assert(OpenSslProvider::runtimeVersionSupported());
     assert(provider.info().id == "openssl.default");
     assert(!provider.info().version.empty());
-    // Runtime capability discovery is reported, not assumed from the build version.
-    if (provider.supportsHybridTlsGroup()) {
-        assert(provider.supports(nexora::security::cryptography::Algorithm::MlKem768));
-        assert(provider.supports(nexora::security::cryptography::Algorithm::X25519));
+    // Capability results are queried from the loaded provider. A missing
+    // algorithm is reported as unsupported, never silently assumed available.
+    const bool kem=provider.supports(Algorithm::MlKem768);
+    const bool signature=provider.supports(Algorithm::MlDsa65);
+    const bool classical=provider.supports(Algorithm::X25519);
+    if(provider.supportsHybridTlsGroup()) {
+        assert(kem);
+        assert(classical);
     }
-    std::cout << "OpenSSL provider capability tests passed.\n";
+    if(signature) assert(provider.supports(Algorithm::MlDsa65));
+    assert(provider.supports(Algorithm::Aes256Gcm));
+    assert(provider.supports(Algorithm::HkdfSha384));
+    std::cout<<"OpenSSL runtime version and algorithm capability tests passed.\n";
     return 0;
 }

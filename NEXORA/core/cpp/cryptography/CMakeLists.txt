@@ -23,15 +23,26 @@ if(NEXORA_ENABLE_OPENSSL_PROVIDER)
     target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
 endif()
 if(NEXORA_BUILD_TESTS)
+    function(nexora_enable_test_assertions target_name)
+        # The test suite uses assert(); keep assertions active in Release CI too.
+        if(MSVC)
+            target_compile_options(${target_name} PRIVATE /UNDEBUG)
+        else()
+            target_compile_options(${target_name} PRIVATE -UNDEBUG)
+        endif()
+    endfunction()
+
     add_executable(nexora_cryptography_key_lifecycle_tests tests/key_lifecycle_tests.cpp)
     target_link_libraries(nexora_cryptography_key_lifecycle_tests
         PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+    nexora_enable_test_assertions(nexora_cryptography_key_lifecycle_tests)
     add_test(NAME NEXORA.Cryptography.KeyLifecycle
         COMMAND nexora_cryptography_key_lifecycle_tests)
     foreach(test_case IN ITEMS algorithm policy registry)
         add_executable(nexora_cryptography_${test_case}_tests tests/${test_case}_tests.cpp)
         target_link_libraries(nexora_cryptography_${test_case}_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_${test_case}_tests)
         add_test(NAME NEXORA.Cryptography.${test_case}
             COMMAND nexora_cryptography_${test_case}_tests)
     endforeach()
@@ -39,21 +50,25 @@ if(NEXORA_BUILD_TESTS)
         add_executable(nexora_cryptography_openssl_tests tests/openssl_provider_tests.cpp)
         target_link_libraries(nexora_cryptography_openssl_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_openssl_tests)
         add_test(NAME NEXORA.Cryptography.OpenSSLProvider
             COMMAND nexora_cryptography_openssl_tests)
         add_executable(nexora_cryptography_kem_tests tests/openssl_kem_tests.cpp)
         target_link_libraries(nexora_cryptography_kem_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_kem_tests)
         add_test(NAME NEXORA.Cryptography.MLKEM768
             COMMAND nexora_cryptography_kem_tests)
         add_executable(nexora_cryptography_signature_tests tests/openssl_signature_tests.cpp)
         target_link_libraries(nexora_cryptography_signature_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_signature_tests)
         add_test(NAME NEXORA.Cryptography.MLDSA65
             COMMAND nexora_cryptography_signature_tests)
         add_executable(nexora_cryptography_tls_tests tests/openssl_tls_tests.cpp)
         target_link_libraries(nexora_cryptography_tls_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_tls_tests)
         add_test(NAME NEXORA.Cryptography.HybridTLS
             COMMAND nexora_cryptography_tls_tests)
     endif()

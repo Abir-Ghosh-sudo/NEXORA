@@ -5,6 +5,7 @@
 #include <openssl/provider.h>
 #include <openssl/opensslv.h>
 #include <openssl/ssl.h>
+#include <openssl/crypto.h>
 #include <array>
 namespace nexora::security::cryptography {
 struct OpenSslProvider::Impl final {
@@ -53,7 +54,8 @@ bool OpenSslProvider::supports(Algorithm algorithm) const noexcept {
 }
 bool OpenSslProvider::supportsHybridTlsGroup() const noexcept { return impl_->hybridTls; }
 bool OpenSslProvider::runtimeVersionSupported() noexcept {
- return OpenSSL_version_major()>3 ||
-  (OpenSSL_version_major()==3 && OpenSSL_version_minor()>=5);
+    // OpenSSL_version_num() reports the runtime library version, not only the
+    // headers used to compile this module. 3.5.0 is the minimum PQC baseline.
+    return OpenSSL_version_num() >= 0x30500000L;
 }
 } // namespace nexora::security::cryptography

@@ -48,6 +48,7 @@ runtime::Result<MlKemEncapsulation> OpenSslKem::encapsulateMlKem768(
         return runtime::Result<MlKemEncapsulation>::failure(kemError());
     }
     result.ciphertext.resize(ciphertextSize);
+    secret.resize(secretSize);
     result.sharedSecret = SecureBytes(std::move(secret));
     return runtime::Result<MlKemEncapsulation>::success(std::move(result));
 }
@@ -63,12 +64,12 @@ runtime::Result<SecureBytes> OpenSslKem::decapsulateMlKem768(
     if (EVP_PKEY_decapsulate_init(ctx.get(), nullptr) <= 0 ||
         EVP_PKEY_decapsulate(ctx.get(), nullptr, &secretSize, ciphertext.data(), ciphertext.size()) <= 0 ||
         secretSize == 0U || secretSize > 4096U)
-        return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
+        return runtime::Result<SecureBytes>::failure(kemError());
     std::vector<std::uint8_t> secret(secretSize);
     if (EVP_PKEY_decapsulate(ctx.get(), secret.data(), &secretSize,
             ciphertext.data(), ciphertext.size()) <= 0) {
         OPENSSL_cleanse(secret.data(), secret.size());
-        return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
+        return runtime::Result<SecureBytes>::failure(kemError());
     }
     secret.resize(secretSize);
     return runtime::Result<SecureBytes>::success(SecureBytes(std::move(secret)));
