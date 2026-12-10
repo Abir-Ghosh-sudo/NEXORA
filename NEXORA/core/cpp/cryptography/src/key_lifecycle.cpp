@@ -1,0 +1,54 @@
+#include <nexora/cryptography/key_lifecycle.hpp>
+#include <utility>
+namespace nexora::security::cryptography {
+namespace {
+runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
+ return runtime::makeError(code,runtime::ErrorCategory::Security,
+  runtime::ErrorSeverity::Error,message);
+}
+}
+runtime::Result<bool> KeyLifecycleManager::create(
+ const KeyMetadata& metadata,const std::vector<std::uint8_t>& blob) {
+ if(metadata.id.empty() || metadata.state!=KeyState::Active || blob.empty() ||
+    metadata.generation==0U)
+  return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
+   "Invalid key metadata or protected key blob."));
+ auto stored=store_.store(metadata,blob);
+ if(!stored) return stored;
+ if(audit_) audit_(KeyAuditEvent::Stored,metadata.id);
+ return runtime::Result<bool>::success(true);
+}
+runtime::Result<bool> KeyLifecycleManager::rotate(
+ const KeyMetadata& oldKey,const KeyMetadata& replacement,
+ const std::vector<std::uint8_t>& blob) {
+ if(oldKey.id.empty() || replacement.id.empty() || oldKey.id==replacement.id ||
+    replacement.generation<=oldKey.generation || replacement.purpose!=oldKey.purpose ||
+    replacement.state!=KeyState::Active || blob.empty())
+  return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
+   "Invalid key rotation metadata."));
+ if(audit_) audit_(KeyAuditEvent::RotationStarted,oldKey.id);
+ auto created=create(replacement,blob);
+ if(!created) return created;
+ auto revoked=revoke(oldKey);
+ if(!revoked) {
+  (void)store_.erase(replacement.id);
+  return revoked;
+ }
+ if(audit_) audit_(KeyAuditEvent::RotationCompleted,replacement.id);
+ return runtime::Result<bool>::success(true);
+}
+runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
+ if(metadata.id.empty() || metadata.state==KeyState::Destroyed)
+  return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
+   "Invalid key revocation request."));
+ auto erased=store_.erase(metadata.id);
+ if(!erased) return erased;
+ if(audit_) audit_(KeyAuditEvent::Revoked,metadata.id);
+ return runtime::Result<bool>::success(true);
+}
+runtime::Result<bool> KeyLifecycleManager::destroy(const KeyMetadata& metadata) {
+ auto result=revoke(metadata);
+ if(result && audit_) audit_(KeyAuditEvent::Destroyed,metadata.id);
+ return result;
+}
+} // namespace nexora::security::cryptography
