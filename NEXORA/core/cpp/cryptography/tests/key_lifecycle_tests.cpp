@@ -1,4 +1,5 @@
 #include <nexora/cryptography/key_lifecycle.hpp>
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <map>
