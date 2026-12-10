@@ -2,7 +2,9 @@
 #ifndef NEXORA_ENABLE_OPENSSL_PROVIDER
 #error "SecureBytes currently requires the OpenSSL provider build."
 #endif
+#include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <span>
 #include <vector>
 namespace nexora::security::cryptography {
