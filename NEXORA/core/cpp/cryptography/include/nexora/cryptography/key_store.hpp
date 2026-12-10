@@ -1,4 +1,7 @@
 #pragma once
+#include <cstdint>
+#include <string_view>
+#include <vector>
 #include <nexora/cryptography/key_metadata.hpp>
 #include <nexora/runtime/result.hpp>
 namespace nexora::security::cryptography {
