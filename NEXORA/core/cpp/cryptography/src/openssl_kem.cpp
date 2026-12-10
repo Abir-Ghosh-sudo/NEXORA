@@ -41,21 +41,21 @@ runtime::Result<MlKemEncapsulation> OpenSslKem::encapsulateMlKem768(
         return runtime::Result<MlKemEncapsulation>::failure(kemError());
     MlKemEncapsulation result;
     result.ciphertext.resize(ciphertextSize);
-    result.sharedSecret.resize(secretSize);
+    std::vector<std::uint8_t> secret(secretSize);
     if (EVP_PKEY_encapsulate(ctx.get(), result.ciphertext.data(), &ciphertextSize,
-            result.sharedSecret.data(), &secretSize) <= 0) {
-        OPENSSL_cleanse(result.sharedSecret.data(), result.sharedSecret.size());
+            secret.data(), &secretSize) <= 0) {
+        OPENSSL_cleanse(secret.data(), secret.size());
         return runtime::Result<MlKemEncapsulation>::failure(kemError());
     }
     result.ciphertext.resize(ciphertextSize);
-    result.sharedSecret.resize(secretSize);
+    result.sharedSecret = SecureBytes(std::move(secret));
     return runtime::Result<MlKemEncapsulation>::success(std::move(result));
 }
-runtime::Result<std::vector<std::uint8_t>> OpenSslKem::decapsulateMlKem768(
+runtime::Result<SecureBytes> OpenSslKem::decapsulateMlKem768(
     const OpenSslPKey& recipientPrivateKey,
     const std::vector<std::uint8_t>& ciphertext) {
     if (!recipientPrivateKey || ciphertext.empty() || ciphertext.size() > 65536U)
-        return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
+        return runtime::Result<SecureBytes>::failure(kemError());
     EVP_PKEY_CTX* raw = EVP_PKEY_CTX_new_from_pkey(nullptr, recipientPrivateKey.get(), nullptr);
     if (!raw) return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
     std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> ctx(raw, EVP_PKEY_CTX_free);
@@ -71,6 +71,6 @@ runtime::Result<std::vector<std::uint8_t>> OpenSslKem::decapsulateMlKem768(
         return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
     }
     secret.resize(secretSize);
-    return runtime::Result<std::vector<std::uint8_t>>::success(std::move(secret));
+    return runtime::Result<SecureBytes>::success(SecureBytes(std::move(secret)));
 }
 } // namespace nexora::security::cryptography
