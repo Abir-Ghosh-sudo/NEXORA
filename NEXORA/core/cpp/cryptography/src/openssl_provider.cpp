@@ -30,8 +30,10 @@ struct OpenSslProvider::Impl final {
         capabilities[4] = cipher != nullptr;
         if (cipher != nullptr) EVP_CIPHER_free(cipher);
         EVP_KDF* kdf = EVP_KDF_fetch(nullptr, "HKDF", nullptr);
-        capabilities[5] = kdf != nullptr;
+        EVP_MD* sha384 = EVP_MD_fetch(nullptr, "SHA384", nullptr);
+        capabilities[5] = kdf != nullptr && sha384 != nullptr;
         if (kdf != nullptr) EVP_KDF_free(kdf);
+        if (sha384 != nullptr) EVP_MD_free(sha384);
         SSL_CTX* ssl = SSL_CTX_new(TLS_method());
         if (ssl != nullptr) {
             hybridTls = SSL_CTX_set1_groups_list(ssl, "X25519MLKEM768") == 1;
