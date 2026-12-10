@@ -57,7 +57,7 @@ runtime::Result<SecureBytes> OpenSslKem::decapsulateMlKem768(
     if (!recipientPrivateKey || ciphertext.empty() || ciphertext.size() > 65536U)
         return runtime::Result<SecureBytes>::failure(kemError());
     EVP_PKEY_CTX* raw = EVP_PKEY_CTX_new_from_pkey(nullptr, recipientPrivateKey.get(), nullptr);
-    if (!raw) return runtime::Result<std::vector<std::uint8_t>>::failure(kemError());
+    if (!raw) return runtime::Result<SecureBytes>::failure(kemError());
     std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> ctx(raw, EVP_PKEY_CTX_free);
     std::size_t secretSize = 0;
     if (EVP_PKEY_decapsulate_init(ctx.get(), nullptr) <= 0 ||
