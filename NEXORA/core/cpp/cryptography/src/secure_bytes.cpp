@@ -17,6 +17,5 @@ SecureBytes& SecureBytes::operator=(SecureBytes&& other) noexcept {
 void SecureBytes::clear() noexcept {
     if (!bytes_.empty()) OPENSSL_cleanse(bytes_.data(), bytes_.size());
     bytes_.clear();
-    bytes_.shrink_to_fit();
 }
 } // namespace nexora::security::cryptography
