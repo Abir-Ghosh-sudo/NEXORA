@@ -1,5 +1,9 @@
 #pragma once
+#include <cstdint>
 #include <functional>
+#include <string_view>
+#include <utility>
+#include <vector>
 #include <nexora/cryptography/key_store.hpp>
 namespace nexora::security::cryptography {
 enum class KeyAuditEvent : std::uint8_t { Stored, RotationStarted, RotationCompleted, Revoked, Destroyed };
