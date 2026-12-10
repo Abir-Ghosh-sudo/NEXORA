@@ -1,0 +1,43 @@
+name: PQC Provider CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "NEXORA/core/cpp/cryptography/**"
+      - ".github/workflows/pqc-provider.yml"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "NEXORA/core/cpp/cryptography/**"
+      - ".github/workflows/pqc-provider.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+jobs:
+  openssl-pqc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build perl curl
+      - name: Build pinned OpenSSL 3.5.10
+        shell: bash
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 https://www.openssl.org/source/openssl-3.5.10.tar.gz --output /tmp/openssl-3.5.10.tar.gz
+          tar -xzf /tmp/openssl-3.5.10.tar.gz -C /tmp
+          cd /tmp/openssl-3.5.10
+          ./Configure linux-x86_64 --prefix="$HOME/openssl-3.5.10" --openssldir="$HOME/openssl-3.5.10/ssl" no-shared no-tests
+          make -j2
+          make install_sw
+      - name: Configure NEXORA with OpenSSL PQC provider
+        run: |
+          cmake -S NEXORA -B NEXORA/build-pqc -G Ninja -DCMAKE_BUILD_TYPE=Release -DNEXORA_ENABLE_OPENSSL_PROVIDER=ON -DOPENSSL_ROOT_DIR="$HOME/openssl-3.5.10" -DOPENSSL_USE_STATIC_LIBS=TRUE
+      - name: Build PQC provider and tests
+        run: cmake --build NEXORA/build-pqc --parallel 2
+      - name: Run cryptography tests
+        run: ctest --test-dir NEXORA/build-pqc --output-on-failure
