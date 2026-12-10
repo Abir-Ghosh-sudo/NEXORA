@@ -1,41 +1,28 @@
 option(NEXORA_ENABLE_OPENSSL_PROVIDER
     "Build the optional OpenSSL 3.5+ cryptography provider" OFF
 )
-
-add_library(nexora_cryptography STATIC
-    src/crypto_registry.cpp
-)
+add_library(nexora_cryptography STATIC src/crypto_registry.cpp)
 add_library(NEXORA::Cryptography ALIAS nexora_cryptography)
-target_include_directories(nexora_cryptography
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
+target_include_directories(nexora_cryptography PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_compile_features(nexora_cryptography PUBLIC cxx_std_20)
-target_link_libraries(nexora_cryptography
-    PUBLIC NEXORA::BuildOptions NEXORA::Runtime
-)
-
+target_link_libraries(nexora_cryptography PUBLIC NEXORA::BuildOptions NEXORA::Runtime)
 if(NEXORA_ENABLE_OPENSSL_PROVIDER)
     find_package(OpenSSL 3.5 REQUIRED COMPONENTS Crypto SSL)
-    target_sources(nexora_cryptography PRIVATE src/openssl_provider.cpp)
-    target_link_libraries(nexora_cryptography PUBLIC OpenSSL::Crypto OpenSSL::SSL)
-    target_compile_definitions(nexora_cryptography
-        PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1
+    target_sources(nexora_cryptography PRIVATE
+        src/openssl_provider.cpp
+        src/openssl_kem.cpp
     )
+    target_link_libraries(nexora_cryptography PUBLIC OpenSSL::Crypto OpenSSL::SSL)
+    target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
 endif()
-
 if(NEXORA_BUILD_TESTS)
     foreach(test_case IN ITEMS algorithm policy registry)
-        add_executable(nexora_cryptography_${test_case}_tests
-            tests/${test_case}_tests.cpp
-        )
+        add_executable(nexora_cryptography_${test_case}_tests tests/${test_case}_tests.cpp)
         target_link_libraries(nexora_cryptography_${test_case}_tests
-            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions
-        )
-        add_test(
-            NAME NEXORA.Cryptography.${test_case}
-            COMMAND nexora_cryptography_${test_case}_tests
-        )
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        add_test(NAME NEXORA.Cryptography.${test_case}
+            COMMAND nexora_cryptography_${test_case}_tests)
     endforeach()
     if(NEXORA_ENABLE_OPENSSL_PROVIDER)
         add_executable(nexora_cryptography_openssl_tests tests/openssl_provider_tests.cpp)
@@ -43,6 +30,11 @@ if(NEXORA_BUILD_TESTS)
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
         add_test(NAME NEXORA.Cryptography.OpenSSLProvider
             COMMAND nexora_cryptography_openssl_tests)
+        add_executable(nexora_cryptography_kem_tests tests/openssl_kem_tests.cpp)
+        target_link_libraries(nexora_cryptography_kem_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        add_test(NAME NEXORA.Cryptography.MLKEM768
+            COMMAND nexora_cryptography_kem_tests)
     endif()
 endif()
 message(STATUS "NEXORA Cryptography foundation configuration loaded")
