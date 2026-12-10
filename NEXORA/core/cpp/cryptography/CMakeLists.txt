@@ -1,7 +1,10 @@
 option(NEXORA_ENABLE_OPENSSL_PROVIDER
     "Build the optional OpenSSL 3.5+ cryptography provider" OFF
 )
-add_library(nexora_cryptography STATIC src/crypto_registry.cpp)
+add_library(nexora_cryptography STATIC
+    src/crypto_registry.cpp
+    src/key_lifecycle.cpp
+)
 add_library(NEXORA::Cryptography ALIAS nexora_cryptography)
 target_include_directories(nexora_cryptography PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
@@ -20,6 +23,11 @@ if(NEXORA_ENABLE_OPENSSL_PROVIDER)
     target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
 endif()
 if(NEXORA_BUILD_TESTS)
+    add_executable(nexora_cryptography_key_lifecycle_tests tests/key_lifecycle_tests.cpp)
+    target_link_libraries(nexora_cryptography_key_lifecycle_tests
+        PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+    add_test(NAME NEXORA.Cryptography.KeyLifecycle
+        COMMAND nexora_cryptography_key_lifecycle_tests)
     foreach(test_case IN ITEMS algorithm policy registry)
         add_executable(nexora_cryptography_${test_case}_tests tests/${test_case}_tests.cpp)
         target_link_libraries(nexora_cryptography_${test_case}_tests
