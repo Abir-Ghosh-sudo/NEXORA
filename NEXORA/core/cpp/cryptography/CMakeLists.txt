@@ -12,6 +12,7 @@ if(NEXORA_ENABLE_OPENSSL_PROVIDER)
     target_sources(nexora_cryptography PRIVATE
         src/openssl_provider.cpp
         src/openssl_kem.cpp
+        src/openssl_signature.cpp
     )
     target_link_libraries(nexora_cryptography PUBLIC OpenSSL::Crypto OpenSSL::SSL)
     target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
@@ -35,6 +36,11 @@ if(NEXORA_BUILD_TESTS)
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
         add_test(NAME NEXORA.Cryptography.MLKEM768
             COMMAND nexora_cryptography_kem_tests)
+        add_executable(nexora_cryptography_signature_tests tests/openssl_signature_tests.cpp)
+        target_link_libraries(nexora_cryptography_signature_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        add_test(NAME NEXORA.Cryptography.MLDSA65
+            COMMAND nexora_cryptography_signature_tests)
     endif()
 endif()
 message(STATUS "NEXORA Cryptography foundation configuration loaded")
