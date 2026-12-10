@@ -14,6 +14,7 @@ if(NEXORA_ENABLE_OPENSSL_PROVIDER)
         src/openssl_kem.cpp
         src/openssl_signature.cpp
         src/openssl_tls.cpp
+        src/secure_bytes.cpp
     )
     target_link_libraries(nexora_cryptography PUBLIC OpenSSL::Crypto OpenSSL::SSL)
     target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
