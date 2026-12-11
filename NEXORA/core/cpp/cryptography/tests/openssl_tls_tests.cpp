@@ -11,6 +11,8 @@ int main() {
     assert(configured.hasValue() && configured.value());
     assert(SSL_CTX_get_min_proto_version(context)==TLS1_3_VERSION);
     assert(SSL_CTX_get_max_proto_version(context)==TLS1_3_VERSION);
+    assert(SSL_CTX_get_max_early_data(context)==0U);
+    assert((SSL_CTX_get_options(context)&SSL_OP_NO_RENEGOTIATION)!=0U);
     SSL* connection=SSL_new(context);
     assert(connection!=nullptr);
     SSL_free(connection);
