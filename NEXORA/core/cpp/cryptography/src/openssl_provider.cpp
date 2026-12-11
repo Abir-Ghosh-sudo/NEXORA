@@ -12,9 +12,13 @@ struct OpenSslProvider::Impl final {
     ProviderInfo providerInfo{"openssl.default", "OpenSSL default provider", OPENSSL_VERSION_STR};
     std::array<bool, 6> capabilities{};
     bool hybridTls{false};
+    OSSL_PROVIDER* defaultProvider{nullptr};
+    ~Impl() {
+        if(defaultProvider!=nullptr) OSSL_PROVIDER_unload(defaultProvider);
+    }
     Impl() {
         providerInfo.version = OpenSSL_version(OPENSSL_VERSION);
-        OSSL_PROVIDER* defaultProvider=OSSL_PROVIDER_load(nullptr,"default");
+        defaultProvider=OSSL_PROVIDER_load(nullptr,"default");
         if(defaultProvider==nullptr) return;
         const auto probe=[](const char* name) {
             EVP_PKEY_CTX* context=EVP_PKEY_CTX_new_from_name(nullptr,name,nullptr);
@@ -36,7 +40,6 @@ struct OpenSslProvider::Impl final {
         if(sha384) EVP_MD_free(sha384);
         SSL_CTX* ssl=SSL_CTX_new(TLS_method());
         if(ssl) { hybridTls=SSL_CTX_set1_groups_list(ssl,"X25519MLKEM768")==1; SSL_CTX_free(ssl); }
-        OSSL_PROVIDER_unload(defaultProvider);
     }
 };
 OpenSslProvider::OpenSslProvider():impl_(std::make_unique<Impl>()) {}
