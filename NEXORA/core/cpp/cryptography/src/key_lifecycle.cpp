@@ -1,5 +1,6 @@
 #include <nexora/cryptography/key_lifecycle.hpp>
 #include <utility>
+#include <mutex>
 namespace nexora::security::cryptography {
 namespace {
 runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
@@ -9,6 +10,7 @@ runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
 }
 runtime::Result<bool> KeyLifecycleManager::create(
  const KeyMetadata& metadata,const std::vector<std::uint8_t>& blob) {
+ std::lock_guard<std::recursive_mutex> lock(mutex_);
  if(metadata.id.empty() || metadata.algorithm.empty() ||
     metadata.state!=KeyState::Active || blob.empty() ||
     metadata.generation==0U ||
@@ -26,6 +28,7 @@ runtime::Result<bool> KeyLifecycleManager::create(
 runtime::Result<bool> KeyLifecycleManager::rotate(
  const KeyMetadata& oldKey,const KeyMetadata& replacement,
  const std::vector<std::uint8_t>& blob) {
+ std::lock_guard<std::recursive_mutex> lock(mutex_);
  if(oldKey.id.empty() || oldKey.state!=KeyState::Active ||
     replacement.id.empty() || oldKey.id==replacement.id ||
     replacement.generation<=oldKey.generation ||
@@ -55,6 +58,7 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
+ std::lock_guard<std::recursive_mutex> lock(mutex_);
  if(metadata.id.empty() ||
     (metadata.state!=KeyState::Active && metadata.state!=KeyState::Rotating))
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
@@ -68,6 +72,7 @@ runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::destroy(const KeyMetadata& metadata) {
+ std::lock_guard<std::recursive_mutex> lock(mutex_);
  auto result=revoke(metadata);
  if(result && audit_) audit_(KeyAuditEvent::Destroyed,metadata.id);
  return result;
