@@ -39,10 +39,16 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
  auto revoked=revoke(oldKey);
  if(!revoked) {
   auto rollback=store_.erase(replacement.id);
-  if(!rollback) return rollback;
-  if(!rollback.value())
+  if(!rollback) {
+   if(audit_) audit_(KeyAuditEvent::RotationRollbackFailed,replacement.id);
+   return rollback;
+  }
+  if(!rollback.value()) {
+   if(audit_) audit_(KeyAuditEvent::RotationRollbackFailed,replacement.id);
    return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
     "Key rotation failed and rollback did not remove the replacement key."));
+  }
+  if(audit_) audit_(KeyAuditEvent::RotationRolledBack,replacement.id);
   return revoked;
  }
  if(audit_) audit_(KeyAuditEvent::RotationCompleted,replacement.id);
