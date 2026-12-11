@@ -20,7 +20,7 @@ export function DocumentationHub() {
   return <div className="docs-experience">
     <aside className="docs-sidebar">
       <div className="docs-sidebar-title">NEXORA DOCS <span>v0.1</span></div>
-      <label className="docs-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documentation" aria-label="Search documentation" /><kbd>⌘ K</kbd></label>
+      <label className="docs-search"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documentation" aria-label="Search documentation" /><kbd>SEARCH</kbd></label>
       {groups.map((group) => <div className="docs-nav-group" key={group}><small>{group}</small>{filtered.filter((item) => item.group === group).map((item) => <button key={item.id} className={active === item.id ? "docs-nav-item active" : "docs-nav-item"} onClick={() => setActive(item.id)}>{item.label}<span>↗</span></button>)}</div>)}
       {filtered.length === 0 && <p className="docs-empty">No matching guides. Try another search.</p>}
       <a className="docs-github-link" href="https://github.com/Abir-Ghosh-sudo/NEXORA/tree/main/docs" target="_blank" rel="noreferrer">Browse repository docs ↗</a>
