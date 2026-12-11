@@ -1,4 +1,6 @@
 #include <nexora/cryptography/openssl_provider.hpp>
+#include <nexora/cryptography/openssl_kem.hpp>
+#include <nexora/cryptography/openssl_signature.hpp>
 #include <cassert>
 #include <iostream>
 int main() {
@@ -22,7 +24,15 @@ int main() {
         assert(kem);
         assert(classical);
     }
-    if(signature) assert(provider.supports(Algorithm::MlDsa65));
+    if(signature) {
+        assert(provider.supports(Algorithm::MlDsa65));
+        auto signatureKeys=OpenSslSignature::generateMlDsa65();
+        assert(signatureKeys.hasValue());
+    }
+    if(kem) {
+        auto kemKeys=OpenSslKem::generateMlKem768();
+        assert(kemKeys.hasValue());
+    }
     assert(provider.supports(Algorithm::Aes256Gcm));
     assert(provider.supports(Algorithm::HkdfSha384));
     std::cout<<"OpenSSL runtime version and algorithm capability tests passed.\n";
