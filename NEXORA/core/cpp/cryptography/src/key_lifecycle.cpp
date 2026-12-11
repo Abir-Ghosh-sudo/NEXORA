@@ -1,6 +1,7 @@
 #include <nexora/cryptography/key_lifecycle.hpp>
 #include <utility>
 #include <mutex>
+#include <cstddef>
 namespace nexora::security::cryptography {
 namespace {
 runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
