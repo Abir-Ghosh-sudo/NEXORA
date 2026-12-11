@@ -4,6 +4,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include <string>
 namespace {
 using namespace nexora::security::cryptography;
 class FakeStore final : public KeyStore {
@@ -41,6 +42,14 @@ public:
 }
 int main() {
  using namespace nexora::security::cryptography;
+
+ // Algorithm identifiers are owned, not borrowed from caller storage.
+ std::string temporaryAlgorithm = "ML-KEM-768";
+ const KeyMetadata ownedAlgorithm{
+  "owned-algorithm", KeyPurpose::KeyEncapsulation, KeyState::Active,
+  1, 0, 1, temporaryAlgorithm};
+ temporaryAlgorithm.assign("overwritten");
+ assert(ownedAlgorithm.algorithm == "ML-KEM-768");
  FakeStore store;
  std::vector<KeyAuditEvent> events;
  KeyLifecycleManager manager(store,[&](KeyAuditEvent event,std::string_view){events.push_back(event);});
