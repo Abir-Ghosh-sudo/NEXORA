@@ -14,7 +14,8 @@ class FakeStore final : public KeyStore {
 public:
  nexora::runtime::Result<bool> store(const KeyMetadata& metadata,
   const std::vector<std::uint8_t>& blob) override {
-  if(blob.empty() || entries.contains(metadata.id)) return failure();
+  if(blob.empty() || entries.contains(metadata.id) ||
+     retiredIds.contains(metadata.id)) return failure();
   if(falseStoreIds.contains(metadata.id)) return nexora::runtime::Result<bool>::success(false);
   entries.emplace(metadata.id,blob);
   return nexora::runtime::Result<bool>::success(true);
@@ -30,6 +31,7 @@ public:
   const std::string key(id);
   if(falseEraseIds.contains(key)) return nexora::runtime::Result<bool>::success(false);
   if(failEraseIds.contains(key) || entries.erase(key)==0U) return failure();
+  retiredIds.insert(key);
   return nexora::runtime::Result<bool>::success(true);
  }
  static nexora::runtime::Result<bool> failure() {
@@ -41,6 +43,7 @@ public:
  std::set<std::string> failEraseIds;
  std::set<std::string> falseStoreIds;
  std::set<std::string> falseEraseIds;
+ std::set<std::string> retiredIds;
 };
 }
 int main() {
@@ -109,6 +112,10 @@ int main() {
  // Revocation and destruction are idempotency-safe and auditable.
  assert(manager.revoke(second).hasValue());
  assert(store.entries.empty());
+ assert(store.retiredIds.contains("k2"));
+ assert(manager.create(second,{1,2,3}).hasError());
+ KeyLifecycleManager restartedManager(store);
+ assert(restartedManager.create(second,{1,2,3}).hasError());
  assert(manager.revoke(second).hasError());
  const KeyMetadata third{"k3",KeyPurpose::KeyEncapsulation,KeyState::Active,3,0,1,"ML-KEM-768"};
  assert(manager.create(third,{8,9}).hasValue());
