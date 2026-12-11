@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <functional>
+#include <mutex>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -22,5 +23,6 @@ public:
 private:
     KeyStore& store_;
     KeyAuditSink audit_;
+    mutable std::recursive_mutex mutex_;
 };
 } // namespace nexora::security::cryptography
