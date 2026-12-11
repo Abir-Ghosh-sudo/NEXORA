@@ -1,5 +1,7 @@
 #include <nexora/cryptography/openssl_kem.hpp>
 #include <openssl/crypto.h>
+#include <openssl/core_names.h>
+#include <openssl/params.h>
 #include <openssl/err.h>
 #include <memory>
 #include <utility>
@@ -23,7 +25,42 @@ runtime::Result<MlKemKeyPair> OpenSslKem::generateMlKem768() {
     if (EVP_PKEY_keygen_init(ctx.get()) <= 0 ||
         EVP_PKEY_generate(ctx.get(), &generated) <= 0 || generated == nullptr)
         return runtime::Result<MlKemKeyPair>::failure(kemError());
-    return runtime::Result<MlKemKeyPair>::success(MlKemKeyPair{own(generated)});
+    std::size_t publicSize = 0;
+    if (EVP_PKEY_get_octet_string_param(generated, OSSL_PKEY_PARAM_PUB_KEY,
+            nullptr, 0U, &publicSize) != 1 ||
+        publicSize == 0U || publicSize > 4096U) {
+        EVP_PKEY_free(generated);
+        return runtime::Result<MlKemKeyPair>::failure(kemError());
+    }
+    std::vector<std::uint8_t> publicBytes(publicSize);
+    if (EVP_PKEY_get_octet_string_param(generated, OSSL_PKEY_PARAM_PUB_KEY,
+            publicBytes.data(), publicBytes.size(), &publicSize) != 1) {
+        EVP_PKEY_free(generated);
+        return runtime::Result<MlKemKeyPair>::failure(kemError());
+    }
+    publicBytes.resize(publicSize);
+    EVP_PKEY_CTX* importRaw = EVP_PKEY_CTX_new_from_name(nullptr, "ML-KEM-768", nullptr);
+    if (importRaw == nullptr) {
+        EVP_PKEY_free(generated);
+        return runtime::Result<MlKemKeyPair>::failure(kemError());
+    }
+    std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> importContext(
+        importRaw, EVP_PKEY_CTX_free);
+    EVP_PKEY* publicKey = nullptr;
+    OSSL_PARAM publicParams[] = {
+        OSSL_PARAM_construct_octet_string(OSSL_PKEY_PARAM_PUB_KEY,
+            publicBytes.data(), publicBytes.size()),
+        OSSL_PARAM_END
+    };
+    if (EVP_PKEY_fromdata_init(importContext.get()) <= 0 ||
+        EVP_PKEY_fromdata(importContext.get(), &publicKey,
+            EVP_PKEY_PUBLIC_KEY, publicParams) <= 0 || publicKey == nullptr) {
+        EVP_PKEY_free(generated);
+        EVP_PKEY_free(publicKey);
+        return runtime::Result<MlKemKeyPair>::failure(kemError());
+    }
+    return runtime::Result<MlKemKeyPair>::success(
+        MlKemKeyPair{own(publicKey), own(generated)});
 }
 runtime::Result<MlKemEncapsulation> OpenSslKem::encapsulateMlKem768(
     const OpenSslPKey& recipientPublicKey) {

@@ -1,15 +1,22 @@
 #include <nexora/cryptography/openssl_kem.hpp>
+#include <openssl/core_names.h>
 #include <algorithm>
 #include <cassert>
 #include <iostream>
 int main() {
  using namespace nexora::security::cryptography;
  auto keys=OpenSslKem::generateMlKem768();
- assert(keys.hasValue() && keys.value().privateKey);
- auto encapsulated=OpenSslKem::encapsulateMlKem768(keys.value().privateKey);
+ assert(keys.hasValue() && keys.value().publicKey && keys.value().privateKey);
+ auto encapsulated=OpenSslKem::encapsulateMlKem768(keys.value().publicKey);
  assert(encapsulated.hasValue());
  assert(!encapsulated.value().ciphertext.empty());
  assert(!encapsulated.value().sharedSecret.empty());
+ // The encapsulation API receives a public-only EVP_PKEY, never the private key.
+ std::vector<std::uint8_t> exportedPrivate(2400U);
+ std::size_t exportedPrivateSize=0;
+ assert(EVP_PKEY_get_octet_string_param(keys.value().publicKey.get(),
+     OSSL_PKEY_PARAM_PRIV_KEY,exportedPrivate.data(),exportedPrivate.size(),
+     &exportedPrivateSize)!=1);
  auto recovered=OpenSslKem::decapsulateMlKem768(
      keys.value().privateKey,encapsulated.value().ciphertext);
  assert(recovered.hasValue());
