@@ -4,7 +4,7 @@
 namespace nexora::security::cryptography {
 SecureBytes::~SecureBytes() { clear(); }
 SecureBytes::SecureBytes(SecureBytes&& other) noexcept : bytes_(std::move(other.bytes_)) {
-    other.bytes_.clear();
+    other.clear();
 }
 SecureBytes& SecureBytes::operator=(SecureBytes&& other) noexcept {
     if (this != &other) {
