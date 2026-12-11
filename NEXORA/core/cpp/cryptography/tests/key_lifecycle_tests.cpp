@@ -69,6 +69,9 @@ int main() {
  assert(manager.create(KeyMetadata{"bad-expiry",KeyPurpose::Signing,KeyState::Active,10,10,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad-algorithm",KeyPurpose::Signing,KeyState::Active,1,0,1,""},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad algorithm",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{".",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{"-leading",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{"trailing-",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad/id",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad-purpose",static_cast<KeyPurpose>(255),KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{std::string(129,'a'),KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
