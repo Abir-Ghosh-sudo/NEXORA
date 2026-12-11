@@ -23,6 +23,7 @@ if(NEXORA_ENABLE_OPENSSL_PROVIDER)
     target_compile_definitions(nexora_cryptography PUBLIC NEXORA_ENABLE_OPENSSL_PROVIDER=1)
 endif()
 if(NEXORA_BUILD_TESTS)
+    find_package(Threads REQUIRED)
     function(nexora_enable_test_assertions target_name)
         # The test suite uses assert(); keep assertions active in Release CI too.
         if(MSVC)
@@ -34,7 +35,7 @@ if(NEXORA_BUILD_TESTS)
 
     add_executable(nexora_cryptography_key_lifecycle_tests tests/key_lifecycle_tests.cpp)
     target_link_libraries(nexora_cryptography_key_lifecycle_tests
-        PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        PRIVATE NEXORA::Cryptography NEXORA::BuildOptions Threads::Threads)
     nexora_enable_test_assertions(nexora_cryptography_key_lifecycle_tests)
     add_test(NAME NEXORA.Cryptography.KeyLifecycle
         COMMAND nexora_cryptography_key_lifecycle_tests)
