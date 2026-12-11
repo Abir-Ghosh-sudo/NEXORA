@@ -117,6 +117,18 @@ int main() {
  assert(manager.destroy(third).hasError());
  assert(std::find(events.begin(),events.end(),KeyAuditEvent::RotationCompleted)!=events.end());
  assert(std::find(events.begin(),events.end(),KeyAuditEvent::Destroyed)!=events.end());
+ const auto rotationStarted=std::find(
+  events.begin(),events.end(),KeyAuditEvent::RotationStarted);
+ assert(rotationStarted!=events.end());
+ const auto replacementStored=std::find(
+  rotationStarted+1,events.end(),KeyAuditEvent::Stored);
+ assert(replacementStored!=events.end());
+ const auto oldKeyRevoked=std::find(
+  replacementStored+1,events.end(),KeyAuditEvent::Revoked);
+ assert(oldKeyRevoked!=events.end());
+ const auto rotationCompleted=std::find(
+  oldKeyRevoked+1,events.end(),KeyAuditEvent::RotationCompleted);
+ assert(rotationCompleted!=events.end());
 
  // If retiring the old key fails, the newly written key is rolled back.
  FakeStore failingStore;
