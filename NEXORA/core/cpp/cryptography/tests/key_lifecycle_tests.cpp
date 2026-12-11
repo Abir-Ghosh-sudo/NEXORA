@@ -110,21 +110,30 @@ int main() {
 
  // If retiring the old key fails, the newly written key is rolled back.
  FakeStore failingStore;
- KeyLifecycleManager failingManager(failingStore);
+ std::vector<KeyAuditEvent> failedRotationEvents;
+ KeyLifecycleManager failingManager(failingStore,[&](KeyAuditEvent event,std::string_view) {
+  failedRotationEvents.push_back(event);
+ });
  assert(failingManager.create(first,{7,8}).hasValue());
  failingStore.failEraseIds.insert("k1");
  assert(failingManager.rotate(first,second,{9,10}).hasError());
  assert(failingStore.entries.contains("k1"));
  assert(!failingStore.entries.contains("k2"));
+ assert(std::find(failedRotationEvents.begin(),failedRotationEvents.end(),
+  KeyAuditEvent::RotationRolledBack)!=failedRotationEvents.end());
 
  // A failed rollback is surfaced instead of being silently ignored.
  FakeStore rollbackFailureStore;
- KeyLifecycleManager rollbackFailureManager(rollbackFailureStore);
+ std::vector<KeyAuditEvent> rollbackFailureEvents;
+ KeyLifecycleManager rollbackFailureManager(rollbackFailureStore,
+  [&](KeyAuditEvent event,std::string_view) { rollbackFailureEvents.push_back(event); });
  assert(rollbackFailureManager.create(first,{7,8}).hasValue());
  rollbackFailureStore.failEraseIds.insert("k1");
  rollbackFailureStore.failEraseIds.insert("k2");
  assert(rollbackFailureManager.rotate(first,second,{9,10}).hasError());
  assert(rollbackFailureStore.entries.contains("k2"));
+ assert(std::find(rollbackFailureEvents.begin(),rollbackFailureEvents.end(),
+  KeyAuditEvent::RotationRollbackFailed)!=rollbackFailureEvents.end());
 
  std::cout<<"Key lifecycle validation, rotation, revocation and rollback tests passed.\n";
  return 0;
