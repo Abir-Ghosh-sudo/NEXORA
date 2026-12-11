@@ -33,14 +33,18 @@ X509Ptr makeCertificate(EVP_PKEY* key) {
  assert(X509_sign(cert,key,EVP_sha256())>0);
  return X509Ptr(cert,X509_free);
 }
-void installIdentity(SSL_CTX* server) {
+void installIdentity(SSL_CTX* server,SSL_CTX* trustedClient) {
  auto key=makeServerKey(); auto cert=makeCertificate(key.get());
  assert(SSL_CTX_use_certificate(server,cert.get())==1);
  assert(SSL_CTX_use_PrivateKey(server,key.get())==1);
  assert(SSL_CTX_check_private_key(server)==1);
+ // The test client explicitly trusts this test-only self-signed identity.
+ assert(X509_STORE_add_cert(SSL_CTX_get_cert_store(trustedClient),cert.get())==1);
 }
-bool handshake(SSL_CTX* clientCtx,SSL_CTX* serverCtx,SSL** clientOut=nullptr) {
+bool handshake(SSL_CTX* clientCtx,SSL_CTX* serverCtx,SSL** clientOut=nullptr,
+ const char* hostname="nexora-pqc-test") {
  SSL* client=SSL_new(clientCtx); SSL* server=SSL_new(serverCtx); assert(client&&server);
+ assert(SSL_set1_host(client,hostname)==1);
  BIO* clientBio=nullptr; BIO* serverBio=nullptr;
  assert(BIO_new_bio_pair(&clientBio,0,&serverBio,0)==1);
  SSL_set_bio(client,clientBio,clientBio); SSL_set_bio(server,serverBio,serverBio);
@@ -62,15 +66,25 @@ int main() {
  using nexora::security::cryptography::OpenSslTls;
  Ctx server(SSL_CTX_new(TLS_server_method()),SSL_CTX_free);
  Ctx client(SSL_CTX_new(TLS_client_method()),SSL_CTX_free); assert(server&&client);
- installIdentity(server.get());
- SSL_CTX_set_verify(client.get(),SSL_VERIFY_NONE,nullptr);
+ installIdentity(server.get(),client.get());
+ SSL_CTX_set_verify(client.get(),SSL_VERIFY_PEER,nullptr);
  assert(OpenSslTls::requireHybridTls13(server.get()).hasValue());
  assert(OpenSslTls::requireHybridTls13(client.get()).hasValue());
  SSL* completed=nullptr; assert(handshake(client.get(),server.get(),&completed));
  Ssl established(completed,SSL_free);
  assert(SSL_version(established.get())==TLS1_3_VERSION);
+ assert(SSL_get_verify_result(established.get())==X509_V_OK);
  const char* group=SSL_get0_group_name(established.get());
  assert(group!=nullptr && std::string(group)=="X25519MLKEM768");
+ // A trusted certificate with the wrong hostname must fail verification.
+ assert(!handshake(client.get(),server.get(),nullptr,"wrong.nexora.test"));
+
+ // An untrusted server certificate must fail verification.
+ Ctx untrustedClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free);
+ assert(untrustedClient);
+ SSL_CTX_set_verify(untrustedClient.get(),SSL_VERIFY_PEER,nullptr);
+ assert(!handshake(untrustedClient.get(),server.get()));
+
  Ctx classicalClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free); assert(classicalClient);
  SSL_CTX_set_verify(classicalClient.get(),SSL_VERIFY_NONE,nullptr);
  assert(SSL_CTX_set_min_proto_version(classicalClient.get(),TLS1_3_VERSION)==1);
