@@ -12,6 +12,7 @@ public:
  runtime::Result<bool> store(const KeyMetadata& metadata,
   const std::vector<std::uint8_t>& blob) override {
   if(blob.empty() || entries.contains(metadata.id)) return failure();
+  if(falseStoreIds.contains(metadata.id)) return runtime::Result<bool>::success(false);
   entries.emplace(metadata.id,blob);
   return runtime::Result<bool>::success(true);
  }
@@ -24,6 +25,7 @@ public:
  }
  runtime::Result<bool> erase(std::string_view id) override {
   const std::string key(id);
+  if(falseEraseIds.contains(key)) return runtime::Result<bool>::success(false);
   if(failEraseIds.contains(key) || entries.erase(key)==0U) return failure();
   return runtime::Result<bool>::success(true);
  }
@@ -34,6 +36,8 @@ public:
  }
  std::map<std::string,std::vector<std::uint8_t>> entries;
  std::set<std::string> failEraseIds;
+ std::set<std::string> falseStoreIds;
+ std::set<std::string> falseEraseIds;
 };
 }
 int main() {
@@ -55,6 +59,14 @@ int main() {
  assert(manager.create(KeyMetadata{"bad-algorithm",KeyPurpose::Signing,KeyState::Active,1,0,1,""},{1}).hasError());
  assert(manager.create(KeyMetadata{"empty-blob",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{}).hasError());
 
+ // A successful Result carrying false is not a successful persistence operation.
+ FakeStore declinedStore;
+ declinedStore.falseStoreIds.insert("declined");
+ KeyLifecycleManager declinedManager(declinedStore);
+ const KeyMetadata declined{"declined",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"};
+ assert(declinedManager.create(declined,{1}).hasError());
+ assert(declinedStore.entries.empty());
+
  // Rotation rejects invalid transitions and commits the replacement atomically.
  auto sameId=first; sameId.generation=2;
  assert(manager.rotate(first,sameId,{7}).hasError());
@@ -67,6 +79,14 @@ int main() {
  assert(manager.rotate(first,second,{4,5,6}).hasValue());
  assert(!store.entries.contains("k1") && store.entries.contains("k2"));
  assert(store.load("k2").hasValue());
+
+ // A store that declines deletion must not be reported as a successful revoke.
+ FakeStore eraseDeclinedStore;
+ KeyLifecycleManager eraseDeclinedManager(eraseDeclinedStore);
+ assert(eraseDeclinedManager.create(first,{3,4}).hasValue());
+ eraseDeclinedStore.falseEraseIds.insert("k1");
+ assert(eraseDeclinedManager.revoke(first).hasError());
+ assert(eraseDeclinedStore.entries.contains("k1"));
 
  // Revocation and destruction are idempotency-safe and auditable.
  assert(manager.revoke(second).hasValue());

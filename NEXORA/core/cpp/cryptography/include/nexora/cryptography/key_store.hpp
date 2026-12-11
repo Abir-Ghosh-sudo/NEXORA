@@ -5,7 +5,7 @@
 #include <nexora/cryptography/key_metadata.hpp>
 #include <nexora/runtime/result.hpp>
 namespace nexora::security::cryptography {
-/** Platform adapters must protect private key bytes using OS vault/TPM facilities. */
+/** Platform adapters protect private key bytes using OS vault/TPM facilities.\n * Boolean results must be true only when the requested operation completed.\n */
 class KeyStore {
 public:
     virtual ~KeyStore() = default;

@@ -17,6 +17,9 @@ runtime::Result<bool> KeyLifecycleManager::create(
    "Invalid key metadata or protected key blob."));
  auto stored=store_.store(metadata,blob);
  if(!stored) return stored;
+ if(!stored.value())
+  return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
+   "Key store declined to persist the key."));
  if(audit_) audit_(KeyAuditEvent::Stored,metadata.id);
  return runtime::Result<bool>::success(true);
 }
@@ -37,6 +40,9 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
  if(!revoked) {
   auto rollback=store_.erase(replacement.id);
   if(!rollback) return rollback;
+  if(!rollback.value())
+   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
+    "Key rotation failed and rollback did not remove the replacement key."));
   return revoked;
  }
  if(audit_) audit_(KeyAuditEvent::RotationCompleted,replacement.id);
@@ -49,6 +55,9 @@ runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
    "Invalid key revocation request."));
  auto erased=store_.erase(metadata.id);
  if(!erased) return erased;
+ if(!erased.value())
+  return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
+   "Key store declined to erase the key."));
  if(audit_) audit_(KeyAuditEvent::Revoked,metadata.id);
  return runtime::Result<bool>::success(true);
 }
