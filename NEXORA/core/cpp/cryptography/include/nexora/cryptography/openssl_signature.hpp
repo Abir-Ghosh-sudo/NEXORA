@@ -6,7 +6,7 @@
 #include <vector>
 #include <nexora/cryptography/openssl_kem.hpp>
 namespace nexora::security::cryptography {
-struct MlDsaKeyPair final { OpenSslPKey key; };
+struct MlDsaKeyPair final { OpenSslPKey publicKey; OpenSslPKey privateKey; };
 class OpenSslSignature final {
 public:
     [[nodiscard]] static runtime::Result<MlDsaKeyPair> generateMlDsa65();
