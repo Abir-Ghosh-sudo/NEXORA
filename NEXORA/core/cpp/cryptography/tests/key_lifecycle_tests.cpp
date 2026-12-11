@@ -5,34 +5,33 @@
 #include <map>
 #include <set>
 namespace {
-namespace runtime = nexora::runtime;
 using namespace nexora::security::cryptography;
 class FakeStore final : public KeyStore {
 public:
- runtime::Result<bool> store(const KeyMetadata& metadata,
+ nexora::runtime::Result<bool> store(const KeyMetadata& metadata,
   const std::vector<std::uint8_t>& blob) override {
   if(blob.empty() || entries.contains(metadata.id)) return failure();
-  if(falseStoreIds.contains(metadata.id)) return runtime::Result<bool>::success(false);
+  if(falseStoreIds.contains(metadata.id)) return nexora::runtime::Result<bool>::success(false);
   entries.emplace(metadata.id,blob);
-  return runtime::Result<bool>::success(true);
+  return nexora::runtime::Result<bool>::success(true);
  }
- runtime::Result<std::vector<std::uint8_t>> load(std::string_view id) override {
+ nexora::runtime::Result<std::vector<std::uint8_t>> load(std::string_view id) override {
   auto it=entries.find(std::string(id));
-  if(it==entries.end()) return runtime::Result<std::vector<std::uint8_t>>::failure(
-   runtime::makeError(runtime::ErrorCode::ResourceUnavailable,
-    runtime::ErrorCategory::Security,runtime::ErrorSeverity::Error,"missing"));
-  return runtime::Result<std::vector<std::uint8_t>>::success(it->second);
+  if(it==entries.end()) return nexora::runtime::Result<std::vector<std::uint8_t>>::failure(
+   nexora::runtime::makeError(nexora::runtime::ErrorCode::ResourceUnavailable,
+    nexora::runtime::ErrorCategory::Security,nexora::runtime::ErrorSeverity::Error,"missing"));
+  return nexora::runtime::Result<std::vector<std::uint8_t>>::success(it->second);
  }
- runtime::Result<bool> erase(std::string_view id) override {
+ nexora::runtime::Result<bool> erase(std::string_view id) override {
   const std::string key(id);
-  if(falseEraseIds.contains(key)) return runtime::Result<bool>::success(false);
+  if(falseEraseIds.contains(key)) return nexora::runtime::Result<bool>::success(false);
   if(failEraseIds.contains(key) || entries.erase(key)==0U) return failure();
-  return runtime::Result<bool>::success(true);
+  return nexora::runtime::Result<bool>::success(true);
  }
- static runtime::Result<bool> failure() {
-  return runtime::Result<bool>::failure(runtime::makeError(
-   runtime::ErrorCode::SecurityViolation,runtime::ErrorCategory::Security,
-   runtime::ErrorSeverity::Error,"fake store failure"));
+ static nexora::runtime::Result<bool> failure() {
+  return nexora::runtime::Result<bool>::failure(nexora::runtime::makeError(
+   nexora::runtime::ErrorCode::SecurityViolation,nexora::runtime::ErrorCategory::Security,
+   nexora::runtime::ErrorSeverity::Error,"fake store failure"));
  }
  std::map<std::string,std::vector<std::uint8_t>> entries;
  std::set<std::string> failEraseIds;
