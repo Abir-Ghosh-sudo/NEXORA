@@ -13,6 +13,7 @@ struct OpenSslProvider::Impl final {
     std::array<bool, 6> capabilities{};
     bool hybridTls{false};
     Impl() {
+        providerInfo.version = OpenSSL_version(OPENSSL_VERSION);
         OSSL_PROVIDER* defaultProvider=OSSL_PROVIDER_load(nullptr,"default");
         if(defaultProvider==nullptr) return;
         const auto probe=[](const char* name) {
