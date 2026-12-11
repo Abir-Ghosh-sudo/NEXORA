@@ -1,4 +1,5 @@
 #include <nexora/cryptography/openssl_kem.hpp>
+#include <nexora/cryptography/openssl_signature.hpp>
 #include <openssl/core_names.h>
 #include <algorithm>
 #include <cassert>
@@ -9,8 +10,8 @@ int main() {
  assert(keys.hasValue() && keys.value().publicKey && keys.value().privateKey);
  auto encapsulated=OpenSslKem::encapsulateMlKem768(keys.value().publicKey);
  assert(encapsulated.hasValue());
- assert(!encapsulated.value().ciphertext.empty());
- assert(!encapsulated.value().sharedSecret.empty());
+ assert(encapsulated.value().ciphertext.size()==1088U);
+ assert(encapsulated.value().sharedSecret.size()==32U);
  // The encapsulation API receives a public-only EVP_PKEY, never the private key.
  std::vector<std::uint8_t> exportedPrivate(2400U);
  std::size_t exportedPrivateSize=0;
@@ -36,8 +37,23 @@ int main() {
  } else {
      assert(rejected.hasError());
  }
+ // FIPS 203 ML-KEM-768 parameter sizes are fixed by the standard.
+ std::size_t publicKeySize=0;
+ assert(EVP_PKEY_get_octet_string_param(keys.value().publicKey.get(),
+     OSSL_PKEY_PARAM_PUB_KEY,nullptr,0U,&publicKeySize)==1);
+ assert(publicKeySize==1184U);
+
  assert(OpenSslKem::encapsulateMlKem768({}).hasError());
  assert(OpenSslKem::decapsulateMlKem768(keys.value().privateKey,{}).hasError());
+ assert(OpenSslKem::decapsulateMlKem768(keys.value().publicKey,
+     encapsulated.value().ciphertext).hasError());
+ auto truncated=encapsulated.value().ciphertext;
+ truncated.pop_back();
+ assert(OpenSslKem::decapsulateMlKem768(keys.value().privateKey,truncated).hasError());
+ auto signatureKeys=OpenSslSignature::generateMlDsa65();
+ assert(signatureKeys.hasValue());
+ assert(OpenSslKem::decapsulateMlKem768(signatureKeys.value().privateKey,
+     encapsulated.value().ciphertext).hasError());
  std::vector<std::uint8_t> oversized(65537U,0U);
  assert(OpenSslKem::decapsulateMlKem768(keys.value().privateKey,oversized).hasError());
  std::cout<<"ML-KEM-768 round-trip, ciphertext integrity and bounds tests passed.\n";
