@@ -15,6 +15,8 @@ public:
     [[nodiscard]] bool supports(Algorithm algorithm) const noexcept override;
     [[nodiscard]] bool supportsHybridTlsGroup() const noexcept;
     [[nodiscard]] static bool runtimeVersionSupported() noexcept;
+    [[nodiscard]] static bool isVersionSupported(
+        unsigned int major, unsigned int minor, unsigned int patch) noexcept;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;
