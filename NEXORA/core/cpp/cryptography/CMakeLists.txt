@@ -98,6 +98,13 @@ if(NEXORA_BUILD_TESTS)
         add_test(NAME NEXORA.Cryptography.MLKEM768.NISTKeyGenKAT
             COMMAND nexora_cryptography_mlkem_keygen_kat_tests)
 
+        add_executable(nexora_cryptography_mlkem_encap_kat_tests tests/openssl_mlkem_encap_kat_tests.cpp)
+        target_link_libraries(nexora_cryptography_mlkem_encap_kat_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_mlkem_encap_kat_tests)
+        add_test(NAME NEXORA.Cryptography.MLKEM768.NISTEncapsulationKAT
+            COMMAND nexora_cryptography_mlkem_encap_kat_tests)
+
         add_executable(nexora_cryptography_mldsa_keygen_kat_tests tests/openssl_mldsa_keygen_kat_tests.cpp)
         target_link_libraries(nexora_cryptography_mldsa_keygen_kat_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
