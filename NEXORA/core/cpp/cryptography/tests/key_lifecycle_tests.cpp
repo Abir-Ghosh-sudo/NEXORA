@@ -161,6 +161,8 @@ int main() {
  assert(failingManager.rotate(first,second,{9,10}).hasError());
  assert(failingStore.entries.contains("k1"));
  assert(!failingStore.entries.contains("k2"));
+ assert(failingStore.retiredIds.contains("k2"));
+ assert(failingManager.create(second,{1,2,3}).hasError());
  assert(std::find(failedRotationEvents.begin(),failedRotationEvents.end(),
   KeyAuditEvent::RotationRolledBack)!=failedRotationEvents.end());
 
