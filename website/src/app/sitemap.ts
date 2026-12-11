@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next";export default function sitemap():MetadataRoute.Sitemap{const base=process.env.NEXT_PUBLIC_SITE_URL;if(!base)return [];return ["","/features","/download","/docs","/security","/developers","/releases","/support"].map(route=>({url:base.replace(/\/$/,"")+route,changeFrequency:"monthly" as const,priority:route===""?1:0.7}));}

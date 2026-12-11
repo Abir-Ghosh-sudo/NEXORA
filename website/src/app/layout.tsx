@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import "./globals.css";import {SiteHeader} from "@/components/site-header";import {SiteFooter} from "@/components/site-footer";import {site} from "@/lib/site";
+export const metadata:Metadata={...(process.env.NEXT_PUBLIC_SITE_URL?{metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL)}:{}),title:{default:"NEXORA — One Developer Ecosystem",template:"%s — NEXORA"},description:site.description,applicationName:site.name,openGraph:{title:"NEXORA — One Command. One Workspace.",description:site.description,type:"website"}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><SiteHeader/><main>{children}</main><SiteFooter/></body></html>}

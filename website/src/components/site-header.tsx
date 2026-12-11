@@ -1,0 +1,3 @@
+"use client";
+import Link from "next/link";import {usePathname} from "next/navigation";import {navigation,site} from "@/lib/site";
+export function SiteHeader(){const pathname=usePathname();return <header className="site-header"><div className="nav-shell"><Link className="brand" href="/"><span className="brand-mark">N</span><span>{site.name}<small>DEVELOPER PLATFORM</small></span></Link><nav className="main-nav" aria-label="Main navigation">{navigation.map(item=><Link key={item.href} className={pathname===item.href?"nav-link active":"nav-link"} href={item.href}>{item.label}</Link>)}</nav><Link className="nav-cta" href="/download">Get started ↗</Link></div></header>}
