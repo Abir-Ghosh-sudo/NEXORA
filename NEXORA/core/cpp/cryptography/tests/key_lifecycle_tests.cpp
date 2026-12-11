@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 namespace {
+namespace runtime = nexora::runtime;
 using namespace nexora::security::cryptography;
 class FakeStore final : public KeyStore {
 public:
