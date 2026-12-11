@@ -120,5 +120,13 @@ if(NEXORA_BUILD_TESTS)
         add_test(NAME NEXORA.Cryptography.MLDSA65.NISTKeyGenKAT
             COMMAND nexora_cryptography_mldsa_keygen_kat_tests)
     endif()
+    get_property(nexora_crypto_tests DIRECTORY PROPERTY TESTS)
+    if(nexora_crypto_tests)
+        set_tests_properties(${nexora_crypto_tests}
+            PROPERTIES
+                LABELS "security;cryptography"
+                TIMEOUT 300
+        )
+    endif()
 endif()
 message(STATUS "NEXORA Cryptography foundation configuration loaded")
