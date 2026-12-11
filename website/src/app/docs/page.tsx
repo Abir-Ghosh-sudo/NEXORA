@@ -1,1 +1,17 @@
-import type {Metadata} from "next";import {site} from "@/lib/site";export const metadata:Metadata={title:"Documentation"};const docs=[["01","Project overview","Goals, repository layout, and development principles."],["02","Build from source","Start with the existing CMake-based native project."],["03","Architecture","Explore high-level modules and repository organization."],["04","Security architecture","Read current cryptography and security design decisions."]];export default function Docs(){return <div className="page-shell section-wrap"><div className="eyebrow">DOCUMENTATION</div><h1 className="page-title">Start with <span>the foundations.</span></h1><p className="page-intro">A practical entry point for understanding the project. Public guides will grow alongside verified features and release milestones.</p><div className="docs-list">{docs.map(([n,t,d])=><article className="doc-row" key={n}><span>{n}</span><div><h2>{t}</h2><p>{d}</p></div><b>↗</b></article>)}</div><div className="notice"><b>Repository documentation</b><p>Current technical documentation lives in the repository. These links open the source documents directly.</p><a className="text-link" href={site.repository+"/tree/main/docs"} target="_blank" rel="noreferrer">Browse technical docs ↗</a></div></div>}
+import type { Metadata } from "next";
+import { DocumentationHub } from "@/components/documentation-hub";
+
+export const metadata: Metadata = {
+  title: "Documentation",
+  description: "Guides for understanding, building, and contributing to NEXORA.",
+};
+
+export default function DocsPage() {
+  return <div className="docs-page section-wrap">
+    <div className="docs-page-heading">
+      <div><div className="eyebrow">THE KNOWLEDGE BASE</div><h1 className="page-title">Documentation<span>.</span></h1><p className="page-intro">Everything you need to explore the architecture, build from source, and contribute to the NEXORA ecosystem.</p></div>
+      <div className="docs-version"><span className="status-pulse" /> DOCUMENTATION IN PROGRESS</div>
+    </div>
+    <DocumentationHub />
+  </div>;
+}
