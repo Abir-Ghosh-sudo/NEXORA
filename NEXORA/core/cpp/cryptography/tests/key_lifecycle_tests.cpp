@@ -1,10 +1,12 @@
 #include <nexora/cryptography/key_lifecycle.hpp>
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <iostream>
 #include <map>
 #include <set>
 #include <string>
+#include <thread>
 namespace {
 using namespace nexora::security::cryptography;
 class FakeStore final : public KeyStore {
@@ -121,6 +123,23 @@ int main() {
  assert(!failingStore.entries.contains("k2"));
  assert(std::find(failedRotationEvents.begin(),failedRotationEvents.end(),
   KeyAuditEvent::RotationRolledBack)!=failedRotationEvents.end());
+
+ // Concurrent creation of one key identifier is serialized: exactly one wins.
+ FakeStore concurrentStore;
+ KeyLifecycleManager concurrentManager(concurrentStore);
+ const KeyMetadata concurrentKey{
+  "concurrent",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"};
+ std::atomic<unsigned int> concurrentSuccesses{0U};
+ auto createConcurrently=[&] {
+  if(concurrentManager.create(concurrentKey,{1,2,3}).hasValue())
+   concurrentSuccesses.fetch_add(1U);
+ };
+ std::thread firstCreator(createConcurrently);
+ std::thread secondCreator(createConcurrently);
+ firstCreator.join();
+ secondCreator.join();
+ assert(concurrentSuccesses.load()==1U);
+ assert(concurrentStore.entries.size()==1U);
 
  // A failed rollback is surfaced instead of being silently ignored.
  FakeStore rollbackFailureStore;
