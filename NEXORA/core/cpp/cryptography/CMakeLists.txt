@@ -90,6 +90,20 @@ if(NEXORA_BUILD_TESTS)
         nexora_enable_test_assertions(nexora_cryptography_mldsa_kat_tests)
         add_test(NAME NEXORA.Cryptography.MLDSA65.NISTSampleKAT
             COMMAND nexora_cryptography_mldsa_kat_tests)
+
+        add_executable(nexora_cryptography_mlkem_keygen_kat_tests tests/openssl_mlkem_keygen_kat_tests.cpp)
+        target_link_libraries(nexora_cryptography_mlkem_keygen_kat_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_mlkem_keygen_kat_tests)
+        add_test(NAME NEXORA.Cryptography.MLKEM768.NISTKeyGenKAT
+            COMMAND nexora_cryptography_mlkem_keygen_kat_tests)
+
+        add_executable(nexora_cryptography_mldsa_keygen_kat_tests tests/openssl_mldsa_keygen_kat_tests.cpp)
+        target_link_libraries(nexora_cryptography_mldsa_keygen_kat_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_mldsa_keygen_kat_tests)
+        add_test(NAME NEXORA.Cryptography.MLDSA65.NISTKeyGenKAT
+            COMMAND nexora_cryptography_mldsa_keygen_kat_tests)
     endif()
 endif()
 message(STATUS "NEXORA Cryptography foundation configuration loaded")
