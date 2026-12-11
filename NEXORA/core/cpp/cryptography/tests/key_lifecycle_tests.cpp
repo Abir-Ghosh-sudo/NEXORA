@@ -106,6 +106,8 @@ int main() {
  assert(manager.rotate(inactiveOld,second,{7}).hasError());
  assert(manager.rotate(first,second,{4,5,6}).hasValue());
  assert(!store.entries.contains("k1") && store.entries.contains("k2"));
+ assert(store.retiredIds.contains("k1"));
+ assert(manager.create(first,{1,2,3}).hasError());
  assert(store.load("k2").hasValue());
 
  // A store that declines deletion must not be reported as a successful revoke.
