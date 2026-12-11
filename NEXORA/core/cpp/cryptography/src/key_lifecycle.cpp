@@ -20,11 +20,16 @@ bool validPurpose(KeyPurpose purpose) noexcept {
 bool validIdentifier(std::string_view value,std::size_t maximum,
                      bool allowColon=false) noexcept {
  if(value.empty() || value.size()>maximum) return false;
- for(const unsigned char character:value) {
-  const bool alphaNumeric=(character>='a'&&character<='z') ||
+ const auto isAlphaNumeric=[](unsigned char character) noexcept {
+  return (character>='a'&&character<='z') ||
    (character>='A'&&character<='Z') ||
    (character>='0'&&character<='9');
-  if(!alphaNumeric && character!='-' && character!='_' &&
+ };
+ if(!isAlphaNumeric(static_cast<unsigned char>(value.front())) ||
+    !isAlphaNumeric(static_cast<unsigned char>(value.back()))) return false;
+ for(const char rawCharacter:value) {
+  const auto character=static_cast<unsigned char>(rawCharacter);
+  if(!isAlphaNumeric(character) && character!='-' && character!='_' &&
      character!='.' && !(allowColon&&character==':')) return false;
  }
  return true;
