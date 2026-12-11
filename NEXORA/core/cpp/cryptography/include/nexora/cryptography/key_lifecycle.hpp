@@ -6,7 +6,7 @@
 #include <vector>
 #include <nexora/cryptography/key_store.hpp>
 namespace nexora::security::cryptography {
-enum class KeyAuditEvent : std::uint8_t { Stored, RotationStarted, RotationCompleted, Revoked, Destroyed };
+enum class KeyAuditEvent : std::uint8_t { Stored, RotationStarted, RotationCompleted, RotationRolledBack, RotationRollbackFailed, Revoked, Destroyed };
 using KeyAuditSink = std::function<void(KeyAuditEvent, std::string_view)>;
 class KeyLifecycleManager final {
 public:
