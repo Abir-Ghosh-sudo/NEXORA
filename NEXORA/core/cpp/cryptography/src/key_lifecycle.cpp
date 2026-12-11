@@ -7,11 +7,33 @@ runtime::Error keyError(runtime::ErrorCode code, std::string_view message) {
  return runtime::makeError(code,runtime::ErrorCategory::Security,
   runtime::ErrorSeverity::Error,message);
 }
+bool validPurpose(KeyPurpose purpose) noexcept {
+ switch(purpose) {
+  case KeyPurpose::KeyEncapsulation:
+  case KeyPurpose::Signing:
+  case KeyPurpose::DataEncryption:
+   return true;
+ }
+ return false;
+}
+bool validIdentifier(std::string_view value,std::size_t maximum,
+                     bool allowColon=false) noexcept {
+ if(value.empty() || value.size()>maximum) return false;
+ for(const unsigned char character:value) {
+  const bool alphaNumeric=(character>='a'&&character<='z') ||
+   (character>='A'&&character<='Z') ||
+   (character>='0'&&character<='9');
+  if(!alphaNumeric && character!='-' && character!='_' &&
+     character!='.' && !(allowColon&&character==':')) return false;
+ }
+ return true;
+}
 }
 runtime::Result<bool> KeyLifecycleManager::create(
  const KeyMetadata& metadata,const std::vector<std::uint8_t>& blob) {
  std::lock_guard<std::recursive_mutex> lock(mutex_);
- if(metadata.id.empty() || metadata.algorithm.empty() ||
+ if(!validIdentifier(metadata.id,128U,true) ||
+    !validIdentifier(metadata.algorithm,64U) || !validPurpose(metadata.purpose) ||
     metadata.state!=KeyState::Active || blob.empty() ||
     metadata.generation==0U ||
     (metadata.expiresAtUnix!=0U && metadata.expiresAtUnix<=metadata.createdAtUnix))
@@ -29,8 +51,9 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
  const KeyMetadata& oldKey,const KeyMetadata& replacement,
  const std::vector<std::uint8_t>& blob) {
  std::lock_guard<std::recursive_mutex> lock(mutex_);
- if(oldKey.id.empty() || oldKey.state!=KeyState::Active ||
-    replacement.id.empty() || oldKey.id==replacement.id ||
+ if(!validIdentifier(oldKey.id,128U,true) || !validPurpose(oldKey.purpose) ||
+    oldKey.state!=KeyState::Active ||
+    !validIdentifier(replacement.id,128U,true) || oldKey.id==replacement.id ||
     replacement.generation<=oldKey.generation ||
     replacement.purpose!=oldKey.purpose ||
     replacement.state!=KeyState::Active || blob.empty())
@@ -59,7 +82,7 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
 }
 runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
  std::lock_guard<std::recursive_mutex> lock(mutex_);
- if(metadata.id.empty() ||
+ if(!validIdentifier(metadata.id,128U,true) || !validPurpose(metadata.purpose) ||
     (metadata.state!=KeyState::Active && metadata.state!=KeyState::Rotating))
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
    "Invalid key revocation request."));
