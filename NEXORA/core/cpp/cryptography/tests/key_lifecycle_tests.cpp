@@ -1,6 +1,7 @@
 #include <nexora/cryptography/key_lifecycle.hpp>
 #include <algorithm>
 #include <atomic>
+#include <functional>
 #include <cassert>
 #include <iostream>
 #include <map>
@@ -144,6 +145,28 @@ int main() {
  secondCreator.join();
  assert(concurrentSuccesses.load()==1U);
  assert(concurrentStore.entries.size()==1U);
+
+ // Concurrent rotations from the same generation cannot both commit.
+ FakeStore concurrentRotationStore;
+ KeyLifecycleManager concurrentRotationManager(concurrentRotationStore);
+ assert(concurrentRotationManager.create(first,{1,2,3}).hasValue());
+ const KeyMetadata concurrentReplacementA{
+  "rotation-a",KeyPurpose::Signing,KeyState::Active,2,0,2,"ML-DSA-65"};
+ const KeyMetadata concurrentReplacementB{
+  "rotation-b",KeyPurpose::Signing,KeyState::Active,2,0,2,"ML-DSA-65"};
+ std::atomic<unsigned int> rotationSuccesses{0U};
+ auto rotateConcurrently=[&](const KeyMetadata& replacement) {
+  if(concurrentRotationManager.rotate(first,replacement,{4,5,6}).hasValue())
+   rotationSuccesses.fetch_add(1U);
+ };
+ std::thread firstRotation(rotateConcurrently,std::cref(concurrentReplacementA));
+ std::thread secondRotation(rotateConcurrently,std::cref(concurrentReplacementB));
+ firstRotation.join();
+ secondRotation.join();
+ assert(rotationSuccesses.load()==1U);
+ assert(concurrentRotationStore.entries.size()==1U);
+ assert(concurrentRotationStore.entries.contains("rotation-a") !=
+        concurrentRotationStore.entries.contains("rotation-b"));
 
  // A failed rollback is surfaced instead of being silently ignored.
  FakeStore rollbackFailureStore;
