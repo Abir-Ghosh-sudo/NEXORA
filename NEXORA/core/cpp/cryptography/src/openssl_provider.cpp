@@ -53,9 +53,14 @@ bool OpenSslProvider::supports(Algorithm algorithm) const noexcept {
  return false;
 }
 bool OpenSslProvider::supportsHybridTlsGroup() const noexcept { return impl_->hybridTls; }
+bool OpenSslProvider::isVersionSupported(
+    unsigned int major, unsigned int minor, unsigned int patch) noexcept {
+    return major > 3U ||
+        (major == 3U && (minor > 5U || (minor == 5U && patch >= 10U)));
+}
 bool OpenSslProvider::runtimeVersionSupported() noexcept {
-    // OpenSSL_version_num() reports the runtime library version, not only the
-    // headers used to compile this module. 3.5.0 is the minimum PQC baseline.
-    return OpenSSL_version_num() >= 0x30500000L;
+    // Query the loaded library, not only the headers used to compile this module.
+    return isVersionSupported(
+        OPENSSL_version_major(), OPENSSL_version_minor(), OPENSSL_version_patch());
 }
 } // namespace nexora::security::cryptography
