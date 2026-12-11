@@ -47,6 +47,13 @@ if(NEXORA_BUILD_TESTS)
             COMMAND nexora_cryptography_${test_case}_tests)
     endforeach()
     if(NEXORA_ENABLE_OPENSSL_PROVIDER)
+        add_executable(nexora_cryptography_secure_bytes_tests tests/secure_bytes_tests.cpp)
+        target_link_libraries(nexora_cryptography_secure_bytes_tests
+            PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
+        nexora_enable_test_assertions(nexora_cryptography_secure_bytes_tests)
+        add_test(NAME NEXORA.Cryptography.SecureBytes
+            COMMAND nexora_cryptography_secure_bytes_tests)
+
         add_executable(nexora_cryptography_openssl_tests tests/openssl_provider_tests.cpp)
         target_link_libraries(nexora_cryptography_openssl_tests
             PRIVATE NEXORA::Cryptography NEXORA::BuildOptions)
