@@ -6,18 +6,25 @@ import { HomepageSections } from "@/components/homepage-sections";
 
 export default function HomePage() {
   return <>
-    <section className="hero section-wrap">
-      <div className="hero-copy">
-        <div className="eyebrow"><i /> OPEN-SOURCE DEVELOPER ECOSYSTEM</div>
-        <h1>Everything you need.<br /><span>One environment.</span></h1>
-        <p className="hero-lede">{site.tagline} A modular platform bringing native foundations, developer workflows, and AI-assisted tools into one coherent ecosystem.</p>
-        <div className="hero-actions">
-          <Link className="button primary" href="/docs">Explore documentation <span>↗</span></Link>
-          <a className="button secondary" href={site.repository} target="_blank" rel="noreferrer">Explore the source <span>↗</span></a>
+    <section className="hero hero-cinematic">
+      <video className="hero-background-video" autoPlay muted loop playsInline preload="metadata" poster="/images/nexora-hero-poster.webp" aria-hidden="true">
+        <source src="https://cdn.dribbble.com/userupload/45890884/file/f61900c2b97b0abd0f7f5b6c044438a7.mp4" type="video/mp4" />
+      </video>
+      <div className="hero-video-shade" />
+      <div className="hero-cinematic-content section-wrap">
+        <div className="hero-copy">
+          <div className="eyebrow"><i /> OPEN-SOURCE DEVELOPER ECOSYSTEM</div>
+          <h1>One command.<br /><span>Infinite possibilities.</span></h1>
+          <p className="hero-lede">{site.tagline} A modular developer environment connecting native foundations, intelligent workflows, and the tools to build what comes next.</p>
+          <div className="hero-actions">
+            <Link className="button primary" href="/docs">Explore documentation <span>↗</span></Link>
+            <a className="button secondary" href={site.repository} target="_blank" rel="noreferrer">Explore the source <span>↗</span></a>
+          </div>
+          <div className="hero-meta"><span>MODULAR BY DESIGN</span><i /> <span>OPEN SOURCE</span><i /> <span>SECURITY MINDED</span></div>
         </div>
-        <div className="hero-meta"><span>MODULAR BY DESIGN</span><i /> <span>OPEN SOURCE</span><i /> <span>SECURITY MINDED</span></div>
+        <div className="hero-visual hero-terminal-visual"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><LiveTerminal /><label className="float-chip">⌘ &nbsp; Unified workspace</label><label className="float-chip lower">◉ &nbsp; Security-first foundations</label><span className="hero-index">N / 001</span></div>
       </div>
-      <div className="hero-visual"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><LiveTerminal /><label className="float-chip">⌘ &nbsp; Unified workspace</label><label className="float-chip lower">◉ &nbsp; Security-first foundations</label><span className="hero-index">N / 001</span></div>
+      <div className="hero-bottomline"><span>NEXORA / SYSTEM EXPERIENCE</span><span>BUILT IN THE OPEN · EVOLVING EVERY DAY</span></div>
     </section>
     <div className="ticker"><div>DEVELOPER TOOLS <b>✳</b> SYSTEM FOUNDATIONS <b>✳</b> AI WORKFLOWS <b>✳</b> OPEN ECOSYSTEM <b>✳</b> CRYPTOGRAPHIC AGILITY <b>✳</b> DEVELOPER TOOLS <b>✳</b></div></div>
     <section className="section-wrap section-block platform-section" id="platform">
