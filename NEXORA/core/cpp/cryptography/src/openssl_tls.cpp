@@ -8,7 +8,8 @@ runtime::Result<bool> OpenSslTls::requireHybridTls13(SSL_CTX* context) {
             runtime::ErrorSeverity::Error, "TLS context is required."));
     if (SSL_CTX_set_min_proto_version(context, TLS1_3_VERSION) != 1 ||
         SSL_CTX_set_max_proto_version(context, TLS1_3_VERSION) != 1 ||
-        SSL_CTX_set1_groups_list(context, "X25519MLKEM768") != 1) {
+        SSL_CTX_set1_groups_list(context, "X25519MLKEM768") != 1 ||
+        SSL_CTX_set_max_early_data(context, 0U) != 1) {
         ERR_clear_error();
         return runtime::Result<bool>::failure(runtime::makeError(
             runtime::ErrorCode::SecurityViolation, runtime::ErrorCategory::Security,
