@@ -67,6 +67,10 @@ int main() {
  assert(manager.create(KeyMetadata{"bad-generation",KeyPurpose::Signing,KeyState::Active,1,0,0,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad-expiry",KeyPurpose::Signing,KeyState::Active,10,10,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"bad-algorithm",KeyPurpose::Signing,KeyState::Active,1,0,1,""},{1}).hasError());
+ assert(manager.create(KeyMetadata{"bad algorithm",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{"bad/id",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{"bad-purpose",static_cast<KeyPurpose>(255),KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
+ assert(manager.create(KeyMetadata{std::string(129,'a'),KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{1}).hasError());
  assert(manager.create(KeyMetadata{"empty-blob",KeyPurpose::Signing,KeyState::Active,1,0,1,"ML-DSA-65"},{}).hasError());
 
  // A successful Result carrying false is not a successful persistence operation.
