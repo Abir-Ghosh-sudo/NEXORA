@@ -101,6 +101,14 @@ int main() {
  assert(SSL_CTX_set_max_proto_version(classicalClient.get(),TLS1_3_VERSION)==1);
  assert(SSL_CTX_set1_groups_list(classicalClient.get(),"X25519")==1);
  assert(!handshake(classicalClient.get(),server.get()));
+
+ // A TLS 1.2-only peer must not trigger a protocol-version fallback.
+ Ctx legacyClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free);
+ assert(legacyClient);
+ SSL_CTX_set_verify(legacyClient.get(),SSL_VERIFY_NONE,nullptr);
+ assert(SSL_CTX_set_min_proto_version(legacyClient.get(),TLS1_2_VERSION)==1);
+ assert(SSL_CTX_set_max_proto_version(legacyClient.get(),TLS1_2_VERSION)==1);
+ assert(!handshake(legacyClient.get(),server.get()));
  // Exercise post-quantum authentication as well as hybrid key establishment.
  Ctx mlDsaServer(SSL_CTX_new(TLS_server_method()),SSL_CTX_free);
  Ctx mlDsaClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free);
