@@ -12,6 +12,7 @@ int main() {
     assert(OpenSslProvider::isVersionSupported(4U, 0U, 0U));
     assert(provider.info().id == "openssl.default");
     assert(!provider.info().version.empty());
+    assert(provider.info().version == OpenSSL_version(OPENSSL_VERSION));
     // Capability results are queried from the loaded provider. A missing
     // algorithm is reported as unsupported, never silently assumed available.
     const bool kem=provider.supports(Algorithm::MlKem768);
