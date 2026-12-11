@@ -5,6 +5,11 @@ int main() {
     using namespace nexora::security::cryptography;
     OpenSslProvider provider;
     assert(OpenSslProvider::runtimeVersionSupported());
+    assert(!OpenSslProvider::isVersionSupported(3U, 4U, 99U));
+    assert(!OpenSslProvider::isVersionSupported(3U, 5U, 9U));
+    assert(OpenSslProvider::isVersionSupported(3U, 5U, 10U));
+    assert(OpenSslProvider::isVersionSupported(3U, 6U, 0U));
+    assert(OpenSslProvider::isVersionSupported(4U, 0U, 0U));
     assert(provider.info().id == "openssl.default");
     assert(!provider.info().version.empty());
     // Capability results are queried from the loaded provider. A missing
