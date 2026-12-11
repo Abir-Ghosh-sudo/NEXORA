@@ -1,4 +1,5 @@
 #include <nexora/cryptography/openssl_tls.hpp>
+#include <nexora/cryptography/openssl_signature.hpp>
 #include <openssl/evp.h>
 #include <openssl/rsa.h>
 #include <openssl/x509.h>
@@ -19,7 +20,7 @@ PKey makeServerKey() {
  EVP_PKEY* key=nullptr; assert(EVP_PKEY_keygen(ctx.get(),&key)>0);
  return PKey(key,EVP_PKEY_free);
 }
-X509Ptr makeCertificate(EVP_PKEY* key) {
+X509Ptr makeCertificate(EVP_PKEY* key,const EVP_MD* digest=EVP_sha256()) {
  X509* cert=X509_new(); assert(cert);
  assert(X509_set_version(cert,2)==1);
  assert(ASN1_INTEGER_set(X509_get_serialNumber(cert),1)==1);
@@ -30,7 +31,7 @@ X509Ptr makeCertificate(EVP_PKEY* key) {
  const unsigned char cn[]="nexora-pqc-test";
  assert(X509_NAME_add_entry_by_txt(name,"CN",MBSTRING_ASC,cn,-1,-1,0)==1);
  assert(X509_set_issuer_name(cert,name)==1);
- assert(X509_sign(cert,key,EVP_sha256())>0);
+ assert(X509_sign(cert,key,digest)>0);
  return X509Ptr(cert,X509_free);
 }
 void installIdentity(SSL_CTX* server,SSL_CTX* trustedClient) {
@@ -39,6 +40,15 @@ void installIdentity(SSL_CTX* server,SSL_CTX* trustedClient) {
  assert(SSL_CTX_use_PrivateKey(server,key.get())==1);
  assert(SSL_CTX_check_private_key(server)==1);
  // The test client explicitly trusts this test-only self-signed identity.
+ assert(X509_STORE_add_cert(SSL_CTX_get_cert_store(trustedClient),cert.get())==1);
+}
+void installMlDsaIdentity(SSL_CTX* server,SSL_CTX* trustedClient) {
+ auto keys=nexora::security::cryptography::OpenSslSignature::generateMlDsa65();
+ assert(keys.hasValue());
+ auto cert=makeCertificate(keys.value().privateKey.get(),nullptr);
+ assert(SSL_CTX_use_certificate(server,cert.get())==1);
+ assert(SSL_CTX_use_PrivateKey(server,keys.value().privateKey.get())==1);
+ assert(SSL_CTX_check_private_key(server)==1);
  assert(X509_STORE_add_cert(SSL_CTX_get_cert_store(trustedClient),cert.get())==1);
 }
 bool handshake(SSL_CTX* clientCtx,SSL_CTX* serverCtx,SSL** clientOut=nullptr,
@@ -91,5 +101,40 @@ int main() {
  assert(SSL_CTX_set_max_proto_version(classicalClient.get(),TLS1_3_VERSION)==1);
  assert(SSL_CTX_set1_groups_list(classicalClient.get(),"X25519")==1);
  assert(!handshake(classicalClient.get(),server.get()));
- std::cout<<"Hybrid TLS 1.3 end-to-end negotiation and classical-only downgrade rejection passed.\n";
+ // Exercise post-quantum authentication as well as hybrid key establishment.
+ Ctx mlDsaServer(SSL_CTX_new(TLS_server_method()),SSL_CTX_free);
+ Ctx mlDsaClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free);
+ assert(mlDsaServer&&mlDsaClient);
+ installMlDsaIdentity(mlDsaServer.get(),mlDsaClient.get());
+ assert(SSL_CTX_set1_sigalgs_list(mlDsaServer.get(),"mldsa65")==1);
+ assert(SSL_CTX_set1_sigalgs_list(mlDsaClient.get(),"mldsa65")==1);
+ SSL_CTX_set_verify(mlDsaClient.get(),SSL_VERIFY_PEER,nullptr);
+ assert(OpenSslTls::requireHybridTls13(mlDsaServer.get()).hasValue());
+ assert(OpenSslTls::requireHybridTls13(mlDsaClient.get()).hasValue());
+ SSL* mlDsaCompleted=nullptr;
+ assert(handshake(mlDsaClient.get(),mlDsaServer.get(),&mlDsaCompleted));
+ Ssl mlDsaEstablished(mlDsaCompleted,SSL_free);
+ assert(SSL_get_verify_result(mlDsaEstablished.get())==X509_V_OK);
+ assert(SSL_version(mlDsaEstablished.get())==TLS1_3_VERSION);
+ const char* mlDsaGroup=SSL_get0_group_name(mlDsaEstablished.get());
+ assert(mlDsaGroup!=nullptr && std::string(mlDsaGroup)=="X25519MLKEM768");
+ X509* peerCertificate=SSL_get0_peer_certificate(mlDsaEstablished.get());
+ assert(peerCertificate!=nullptr);
+ EVP_PKEY* peerPublicKey=X509_get_pubkey(peerCertificate);
+ assert(peerPublicKey!=nullptr);
+ assert(EVP_PKEY_is_a(peerPublicKey,"ML-DSA-65")==1);
+ EVP_PKEY_free(peerPublicKey);
+
+ // A classical-signature-only client cannot authenticate to an ML-DSA-only server.
+ Ctx classicalSignatureClient(SSL_CTX_new(TLS_client_method()),SSL_CTX_free);
+ assert(classicalSignatureClient);
+ assert(X509_STORE_add_cert(SSL_CTX_get_cert_store(classicalSignatureClient.get()),
+  SSL_CTX_get0_certificate(mlDsaServer.get()))==1);
+ SSL_CTX_set_verify(classicalSignatureClient.get(),SSL_VERIFY_PEER,nullptr);
+ assert(SSL_CTX_set1_sigalgs_list(classicalSignatureClient.get(),
+  "rsa_pss_rsae_sha256")==1);
+ assert(OpenSslTls::requireHybridTls13(classicalSignatureClient.get()).hasValue());
+ assert(!handshake(classicalSignatureClient.get(),mlDsaServer.get()));
+
+ std::cout<<"Hybrid ML-KEM TLS 1.3, ML-DSA authentication, certificate validation and downgrade rejection passed.\\n";
 }
