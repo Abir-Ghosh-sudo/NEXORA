@@ -117,6 +117,10 @@ int main() {
  eraseDeclinedStore.falseEraseIds.insert("k1");
  assert(eraseDeclinedManager.revoke(first).hasError());
  assert(eraseDeclinedStore.entries.contains("k1"));
+ assert(!eraseDeclinedStore.retiredIds.contains("k1"));
+ eraseDeclinedStore.falseEraseIds.clear();
+ assert(eraseDeclinedManager.revoke(first).hasValue());
+ assert(eraseDeclinedStore.retiredIds.contains("k1"));
 
  // Revocation and destruction are idempotency-safe and auditable.
  assert(manager.revoke(second).hasValue());
