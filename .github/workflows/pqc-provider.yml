@@ -28,7 +28,8 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          curl --fail --location --retry 3 https://www.openssl.org/source/openssl-3.5.10.tar.gz --output /tmp/openssl-3.5.10.tar.gz
+          curl --fail --location --retry 3 https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz --output /tmp/openssl-3.5.10.tar.gz
+          echo "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  /tmp/openssl-3.5.10.tar.gz" | sha256sum --check --strict
           tar -xzf /tmp/openssl-3.5.10.tar.gz -C /tmp
           cd /tmp/openssl-3.5.10
           ./Configure linux-x86_64 --prefix="$HOME/openssl-3.5.10" --openssldir="$HOME/openssl-3.5.10/ssl" no-shared no-tests
