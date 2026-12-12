@@ -2,6 +2,7 @@
 #define NEXORA_FOUNDATION_H
 
 #include "nexora/foundation/allocator.h"
+#include "nexora/foundation/path.h"
 #include "nexora/foundation/byte_buffer.h"
 #include "nexora/foundation/status.h"
 #include "nexora/foundation/string.h"
