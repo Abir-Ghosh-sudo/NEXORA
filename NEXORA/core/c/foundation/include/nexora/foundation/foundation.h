@@ -5,5 +5,6 @@
 #include "nexora/foundation/byte_buffer.h"
 #include "nexora/foundation/status.h"
 #include "nexora/foundation/string.h"
+#include "nexora/foundation/utf8.h"
 
 #endif
