@@ -60,6 +60,17 @@ if(NEXORA_BUILD_TESTS)
         NAME NEXORA.C.Foundation.Utf8
         COMMAND nexora_c_utf8_tests
     )
+
+    add_executable(nexora_c_path_tests
+        tests/path_tests.c
+    )
+    target_link_libraries(nexora_c_path_tests
+        PRIVATE NEXORA::CFoundation NEXORA::BuildOptions
+    )
+    add_test(
+        NAME NEXORA.C.Foundation.Path
+        COMMAND nexora_c_path_tests
+    )
 endif()
 
 message(STATUS "NEXORA C Foundation configuration loaded")
