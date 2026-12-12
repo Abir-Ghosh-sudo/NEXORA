@@ -132,6 +132,38 @@ static void test_self_append_rejects_uninitialized_capacity(void)
     nexora_byte_buffer_dispose(&buffer);
 }
 
+
+static void test_shrink_to_fit(void)
+{
+    nexora_byte_buffer_t buffer;
+    const uint8_t values[] = {0xA1U, 0xB2U, 0xC3U};
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_reserve(&buffer, 256U) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, values, sizeof(values)) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_shrink_to_fit(&buffer) == NEXORA_STATUS_OK);
+    assert(buffer.capacity == buffer.size);
+    assert(buffer.size == sizeof(values));
+    assert(memcmp(buffer.data, values, sizeof(values)) == 0);
+    assert(nexora_byte_buffer_shrink_to_fit(&buffer) == NEXORA_STATUS_OK);
+    nexora_byte_buffer_clear(&buffer);
+    assert(nexora_byte_buffer_shrink_to_fit(&buffer) == NEXORA_STATUS_OK);
+    assert(buffer.data == NULL);
+    assert(buffer.capacity == 0U);
+    assert(buffer.size == 0U);
+    nexora_byte_buffer_dispose(&buffer);
+}
+
+static void test_shrink_to_fit_invalid_arguments(void)
+{
+    nexora_byte_buffer_t buffer;
+
+    assert(nexora_byte_buffer_shrink_to_fit(NULL) == NEXORA_STATUS_INVALID_ARGUMENT);
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_shrink_to_fit(&buffer) == NEXORA_STATUS_OK);
+    nexora_byte_buffer_dispose(&buffer);
+}
+
 int main(void)
 {
     test_initial_state();
@@ -142,6 +174,8 @@ int main(void)
     test_self_append_with_growth();
     test_self_append_from_offset();
     test_self_append_rejects_uninitialized_capacity();
+    test_shrink_to_fit();
+    test_shrink_to_fit_invalid_arguments();
 
     puts("NEXORA C Foundation tests passed.");
     return 0;
