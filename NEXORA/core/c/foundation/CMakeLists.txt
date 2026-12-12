@@ -36,6 +36,17 @@ if(NEXORA_BUILD_TESTS)
         NAME NEXORA.C.Foundation.Allocator
         COMMAND nexora_c_allocator_tests
     )
+
+    add_executable(nexora_c_string_tests
+        tests/string_tests.c
+    )
+    target_link_libraries(nexora_c_string_tests
+        PRIVATE NEXORA::CFoundation NEXORA::BuildOptions
+    )
+    add_test(
+        NAME NEXORA.C.Foundation.String
+        COMMAND nexora_c_string_tests
+    )
 endif()
 
 message(STATUS "NEXORA C Foundation configuration loaded")
