@@ -1,4 +1,5 @@
 add_library(nexora_c_foundation
+    src/allocator.c
     src/byte_buffer.c
 )
 
