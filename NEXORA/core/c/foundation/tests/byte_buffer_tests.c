@@ -85,6 +85,53 @@ static void test_repeated_growth(void)
     nexora_byte_buffer_dispose(&buffer);
 }
 
+
+static void test_self_append_with_growth(void)
+{
+    nexora_byte_buffer_t buffer;
+    const uint8_t expected[] = {
+        0x01U, 0x02U, 0x03U, 0x04U,
+        0x01U, 0x02U, 0x03U, 0x04U
+    };
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_reserve(&buffer, 4U) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, expected, 4U) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, buffer.data, buffer.size) == NEXORA_STATUS_OK);
+    assert(buffer.size == sizeof(expected));
+    assert(memcmp(buffer.data, expected, sizeof(expected)) == 0);
+    assert(buffer.capacity >= sizeof(expected));
+    nexora_byte_buffer_dispose(&buffer);
+}
+
+static void test_self_append_from_offset(void)
+{
+    nexora_byte_buffer_t buffer;
+    const uint8_t initial[] = {0x10U, 0x20U, 0x30U, 0x40U};
+    const uint8_t expected[] = {
+        0x10U, 0x20U, 0x30U, 0x40U, 0x20U, 0x30U
+    };
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_append(&buffer, initial, sizeof(initial)) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, buffer.data + 1U, 2U) == NEXORA_STATUS_OK);
+    assert(buffer.size == sizeof(expected));
+    assert(memcmp(buffer.data, expected, sizeof(expected)) == 0);
+    nexora_byte_buffer_dispose(&buffer);
+}
+
+static void test_self_append_rejects_uninitialized_capacity(void)
+{
+    nexora_byte_buffer_t buffer;
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_reserve(&buffer, 32U) == NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, (const uint8_t *)buffer.data, 1U) ==
+        NEXORA_STATUS_INVALID_ARGUMENT);
+    assert(buffer.size == 0U);
+    nexora_byte_buffer_dispose(&buffer);
+}
+
 int main(void)
 {
     test_initial_state();
@@ -92,6 +139,9 @@ int main(void)
     test_reserve_and_clear();
     test_invalid_arguments();
     test_repeated_growth();
+    test_self_append_with_growth();
+    test_self_append_from_offset();
+    test_self_append_rejects_uninitialized_capacity();
 
     puts("NEXORA C Foundation tests passed.");
     return 0;
