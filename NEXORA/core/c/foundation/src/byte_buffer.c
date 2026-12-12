@@ -39,6 +39,41 @@ void nexora_byte_buffer_clear(nexora_byte_buffer_t *buffer)
     buffer->size = 0U;
 }
 
+nexora_status_t nexora_byte_buffer_shrink_to_fit(nexora_byte_buffer_t *buffer)
+{
+    uint8_t *new_data;
+
+    if (buffer == NULL) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size == buffer->capacity) {
+        return NEXORA_STATUS_OK;
+    }
+
+    if (buffer->size == 0U) {
+        free(buffer->data);
+        buffer->data = NULL;
+        buffer->capacity = 0U;
+        return NEXORA_STATUS_OK;
+    }
+
+    new_data = (uint8_t *)realloc(buffer->data, buffer->size);
+    if (new_data == NULL) {
+        return NEXORA_STATUS_OUT_OF_MEMORY;
+    }
+
+    buffer->data = new_data;
+    buffer->capacity = buffer->size;
+    return NEXORA_STATUS_OK;
+}
+
 nexora_status_t nexora_byte_buffer_reserve(
     nexora_byte_buffer_t *buffer,
     size_t minimum_capacity
