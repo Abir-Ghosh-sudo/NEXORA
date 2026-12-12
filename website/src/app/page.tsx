@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { capabilities, site } from "@/lib/site";
 import { ArchitectureExplorer } from "@/components/architecture-explorer";
@@ -8,7 +9,14 @@ export default function HomePage() {
     <section className="observe-hero">
       <div className="observe-hero-content">
         <div className="observe-kicker"><i /> OPEN-SOURCE DEVELOPER ECOSYSTEM</div>
-        <img className="observe-hero-logo" src="/nexora-mark.svg" alt="NEXORA interlocking geometric mark" />
+        <Image
+          className="observe-hero-logo"
+          src="/nexora-mark.svg"
+          alt="NEXORA interlocking geometric mark"
+          width={160}
+          height={160}
+          priority
+        />
         <h1>Build beyond<br /><span>the noise.</span></h1>
         <p>{site.tagline} A connected developer ecosystem for native engineering, intelligent workflows, and secure foundations.</p>
         <div className="observe-actions">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
 
 const workflows = [
   { number: "01", title: "Create", text: "Start from a clean workspace and a predictable project structure.", tag: "WORKSPACE" },
