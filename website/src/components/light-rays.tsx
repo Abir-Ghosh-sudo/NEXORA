@@ -128,7 +128,6 @@ export function LightRays({
 
     const start = () => {
       if (!renderer || !mesh || animationFrame || !visible || disposed) return;
-      const gl = renderer.gl;
       const uniforms = mesh.program.uniforms;
       const draw = (time: number) => {
         if (!visible || disposed || !renderer || !mesh) {
@@ -143,7 +142,6 @@ export function LightRays({
         animationFrame = requestAnimationFrame(draw);
       };
       animationFrame = requestAnimationFrame(draw);
-      void gl;
     };
 
     try {
@@ -177,8 +175,8 @@ export function LightRays({
         renderer.setSize(width, height);
         const dpr = renderer.dpr;
         uniforms.iResolution.value = [width * dpr, height * dpr];
-        uniforms.rayPos.value = [width * dpr * 0.5, -height * dpr * 0.12];
-        uniforms.rayDir.value = [0, 1];
+        uniforms.rayPos.value = [width * dpr * 0.5, height * dpr * 1.12];
+        uniforms.rayDir.value = [0, -1];
       };
 
       resizeObserver = new ResizeObserver(resize);
