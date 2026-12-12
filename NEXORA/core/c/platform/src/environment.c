@@ -2,6 +2,48 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <stdlib.h>
+#endif
+
+static int nexora_environment_name_valid(const char *name)
+{
+    return name != NULL && name[0] != '\\0' && strchr(name, '=') == NULL;
+}
+
+nexora_status_t nexora_environment_set(const char *name, const char *value)
+{
+    if (!nexora_environment_name_valid(name) || value == NULL) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+#ifdef _WIN32
+    return SetEnvironmentVariableA(name, value) != 0
+        ? NEXORA_STATUS_OK : NEXORA_STATUS_SYSTEM_ERROR;
+#else
+    return setenv(name, value, 1) == 0
+        ? NEXORA_STATUS_OK : NEXORA_STATUS_SYSTEM_ERROR;
+#endif
+}
+
+nexora_status_t nexora_environment_unset(const char *name)
+{
+    if (!nexora_environment_name_valid(name)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+#ifdef _WIN32
+    return SetEnvironmentVariableA(name, NULL) != 0
+        ? NEXORA_STATUS_OK : NEXORA_STATUS_SYSTEM_ERROR;
+#else
+    if (unsetenv(name) == 0 || errno == ENOENT) {
+        return NEXORA_STATUS_OK;
+    }
+    return NEXORA_STATUS_SYSTEM_ERROR;
+#endif
+}
+
 nexora_status_t nexora_environment_get(const char *name, char *output,
     size_t output_capacity, size_t *required_size)
 {
