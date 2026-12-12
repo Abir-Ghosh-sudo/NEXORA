@@ -30,6 +30,9 @@ void nexora_byte_buffer_init(nexora_byte_buffer_t *buffer);
 void nexora_byte_buffer_dispose(nexora_byte_buffer_t *buffer);
 void nexora_byte_buffer_clear(nexora_byte_buffer_t *buffer);
 
+/* Set logical size; newly exposed bytes are initialized to zero. */
+nexora_status_t nexora_byte_buffer_resize(nexora_byte_buffer_t *buffer, size_t new_size);
+
 /* Reduce capacity to size without changing initialized contents. */
 nexora_status_t nexora_byte_buffer_shrink_to_fit(nexora_byte_buffer_t *buffer);
 
