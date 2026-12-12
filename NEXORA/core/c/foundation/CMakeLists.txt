@@ -2,6 +2,7 @@ add_library(nexora_c_foundation
     src/allocator.c
     src/byte_buffer.c
     src/string.c
+    src/utf8.c
 )
 
 add_library(NEXORA::CFoundation ALIAS nexora_c_foundation)
