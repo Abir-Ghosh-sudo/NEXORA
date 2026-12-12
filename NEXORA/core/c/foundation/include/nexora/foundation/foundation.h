@@ -4,5 +4,6 @@
 #include "nexora/foundation/allocator.h"
 #include "nexora/foundation/byte_buffer.h"
 #include "nexora/foundation/status.h"
+#include "nexora/foundation/string.h"
 
 #endif
