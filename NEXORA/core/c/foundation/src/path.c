@@ -15,6 +15,8 @@ nexora_status_t nexora_path_join(
     size_t right_offset = 0U;
     size_t separator_needed;
     size_t total;
+    size_t prefix_size;
+    size_t right_length;
     size_t i;
 
     if (left == NULL || right == NULL || left[0] == '\0' || right[0] == '\0' ||
@@ -30,11 +32,15 @@ nexora_status_t nexora_path_join(
     if (right_offset == strlen(right)) {
         return NEXORA_STATUS_INVALID_ARGUMENT;
     }
-    if (left_length > (size_t)-1 - separator_needed ||
-        strlen(right + right_offset) > (size_t)-1 - left_length - separator_needed - 1U) {
+    if (left_length > (size_t)-1 - separator_needed) {
         return NEXORA_STATUS_OVERFLOW;
     }
-    total = left_length + separator_needed + strlen(right + right_offset) + 1U;
+    prefix_size = left_length + separator_needed;
+    right_length = strlen(right + right_offset);
+    if (right_length > (size_t)-1 - prefix_size - 1U) {
+        return NEXORA_STATUS_OVERFLOW;
+    }
+    total = prefix_size + right_length + 1U;
     *required_size = total;
     if (output_capacity < total) {
         if (output != NULL && output_capacity > 0U) output[0] = '\0';
