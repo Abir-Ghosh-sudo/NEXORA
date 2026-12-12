@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
+import { LightRays } from "@/components/light-rays";
 
 function RibbonCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -73,7 +74,7 @@ export function HomepageExperience(){
   return <>
     {intro&&<div className="nexora-intro" aria-hidden="true"><span>one ecosystem. endless possibilities.</span></div>}
     <section className="editorial-hero">
-      <RibbonCanvas/><div className="hero-veil"/>
+      <RibbonCanvas/><LightRays raysColor="#f0f1f7" raysSpeed={0.38} lightSpread={0.78} rayLength={1.75} mouseInfluence={0.08} noiseAmount={0.012} distortion={0.025}/><div className="hero-veil"/>
       <div className="editorial-container hero-inner">
         <div className="hero-meta-line"><span>INDEPENDENT OPEN-SOURCE PROJECT</span><span>EST. 2025 — BUILDING IN PUBLIC</span></div>
         <div className="hero-copy-editorial"><div className="mono-eyebrow"><i/> A DEVELOPER ECOSYSTEM IN PROGRESS</div>
