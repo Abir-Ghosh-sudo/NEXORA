@@ -51,7 +51,6 @@ export function LightRays({
     let resizeObserver: ResizeObserver | null = null;
     let intersectionObserver: IntersectionObserver | null = null;
     let mesh: Mesh | null = null;
-    let buffer: ReturnType<Renderer["gl"]["createBuffer"]> = null;
     const pointer = { x: 0.5, y: 0.45 };
     const smoothPointer = { x: 0.5, y: 0.45 };
 
@@ -170,7 +169,6 @@ export function LightRays({
       };
       const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false });
       mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
-      buffer = null;
 
       const resize = () => {
         if (!renderer || !host) return;
@@ -207,7 +205,6 @@ export function LightRays({
         if (renderer.gl.canvas.parentNode === host) host.removeChild(renderer.gl.canvas);
         renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
       }
-      if (buffer && renderer) renderer.gl.deleteBuffer(buffer);
       mesh = null;
       renderer = null;
     };
