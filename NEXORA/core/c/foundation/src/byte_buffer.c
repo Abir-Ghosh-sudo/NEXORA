@@ -39,6 +39,35 @@ void nexora_byte_buffer_clear(nexora_byte_buffer_t *buffer)
     buffer->size = 0U;
 }
 
+nexora_status_t nexora_byte_buffer_resize(nexora_byte_buffer_t *buffer, size_t new_size)
+{
+    size_t old_size;
+    nexora_status_t status;
+
+    if (buffer == NULL) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    old_size = buffer->size;
+    if (new_size > old_size) {
+        status = nexora_byte_buffer_reserve(buffer, new_size);
+        if (status != NEXORA_STATUS_OK) {
+            return status;
+        }
+
+        (void)memset(buffer->data + old_size, 0, new_size - old_size);
+    }
+
+    buffer->size = new_size;
+    return NEXORA_STATUS_OK;
+}
+
 nexora_status_t nexora_byte_buffer_shrink_to_fit(nexora_byte_buffer_t *buffer)
 {
     uint8_t *new_data;
