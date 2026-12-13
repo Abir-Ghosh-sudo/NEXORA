@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-<defs><linearGradient id="a" x1="34" y1="45" x2="208" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#06D9E8"/><stop offset=".48" stop-color="#1676E8"/><stop offset="1" stop-color="#7B2FE2"/></linearGradient><linearGradient id="b" x1="53" y1="198" x2="207" y2="53" gradientUnits="userSpaceOnUse"><stop stop-color="#00E6B8"/><stop offset=".52" stop-color="#14B9E8"/><stop offset="1" stop-color="#8B35E8"/></linearGradient></defs>
-<path d="M28 80c0-12 6-23 16-30l29-21 91 67v52l-91-67v109l-45 34V80Z" fill="url(#a)"/>
-<path d="M228 176c0 12-6 23-16 30l-29 21-91-67v-52l91 67V66l45-34v144Z" fill="url(#b)"/>
-<path d="m73 29 110 81-45 34L28 63l45-34Z" fill="#12D4E8" opacity=".94"/>
-<path d="m183 227-110-81 45-34 110 81-45 34Z" fill="#176FE5" opacity=".96"/>
-<path d="m118 112 65-48v52l-20 15-45-19Z" fill="#8C2BE8" opacity=".88"/>
-<path d="m73 145-45 34v-52l20-15 25 33Z" fill="#00DDBD" opacity=".92"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><image href="/nexora-logo.avif" x="0" y="0" width="256" height="256" preserveAspectRatio="xMidYMid meet"/></svg>
