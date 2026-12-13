@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./observe-noir.css";
+import "./editorial-home.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/lib/site";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "NEXORA — One Developer Ecosystem", description: site.description },
   robots: { index: true, follow: true },
 };
-export const viewport: Viewport = { themeColor: "#08090b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader /><main id="main-content">{children}</main><SiteFooter /></body></html>;
