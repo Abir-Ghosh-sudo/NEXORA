@@ -11,7 +11,6 @@ function RibbonCanvas() {
     const canvas = ref.current;
     if (!canvas) return;
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
-    let frame = 0;
     let raf = 0;
     let start = 0;
     let fallback = false;
