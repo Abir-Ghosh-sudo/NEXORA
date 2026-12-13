@@ -36,3 +36,25 @@ jobs:
 
       - name: Run CTest
         run: ctest --test-dir NEXORA/build -C Debug --output-on-failure
+
+  sanitizers:
+    name: Address and undefined-behavior sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure sanitizer build
+        run: >-
+          cmake -S NEXORA -B NEXORA/build-sanitized
+          -DCMAKE_BUILD_TYPE=Debug
+          -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_ENABLE_SANITIZERS=ON
+
+      - name: Build sanitizer targets
+        run: cmake --build NEXORA/build-sanitized --parallel
+
+      - name: Run sanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir NEXORA/build-sanitized --output-on-failure
