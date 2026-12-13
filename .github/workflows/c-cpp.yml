@@ -12,25 +12,27 @@ on:
 
 jobs:
   build:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Install CMake and Ninja
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y cmake ninja-build g++
+      - name: Report toolchain
+        run: |
+          cmake --version
+          ctest --version
 
-    - name: Clean stale CMake cache
-      run: rm -rf NEXORA/build
+      - name: Configure
+        run: cmake -S NEXORA -B NEXORA/build -DCMAKE_BUILD_TYPE=Debug
 
-    - name: Configure
-      run: cmake -S NEXORA -B NEXORA/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build NEXORA/build --config Debug --parallel
 
-    - name: Build
-      run: cmake --build NEXORA/build --parallel
-
-    - name: Run CTest
-      run: ctest --test-dir NEXORA/build --output-on-failure
+      - name: Run CTest
+        run: ctest --test-dir NEXORA/build -C Debug --output-on-failure
