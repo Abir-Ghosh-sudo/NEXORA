@@ -3,8 +3,10 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 
 #include <nexora/logging/console_sink.hpp>
+#include <nexora/diagnostics/diagnostic_event_factory.hpp>
 
 namespace nexora::runtime {
 namespace {
@@ -29,9 +31,48 @@ std::atomic<RuntimeState> Runtime::state_{
 };
 
 logging::Logger Runtime::logger_{logging::LogLevel::Info};
+diagnostics::DiagnosticManager Runtime::diagnostics_{};
+diagnostics::LoggerDiagnosticSink Runtime::diagnostic_sink_{Runtime::logger_};
+diagnostics::DiagnosticDispatcher Runtime::diagnostic_dispatcher_{
+    Runtime::diagnostics_, Runtime::diagnostic_sink_
+};
 
 logging::Logger& Runtime::logger() noexcept {
     return logger_;
+}
+
+diagnostics::DiagnosticManager& Runtime::diagnostics() noexcept {
+    return diagnostics_;
+}
+
+bool Runtime::reportDiagnostic(
+    diagnostics::DiagnosticSeverity severity,
+    diagnostics::DiagnosticCode code,
+    std::string message,
+    diagnostics::DiagnosticLocation location
+) noexcept {
+    if (!diagnostics::isValidDiagnosticSeverity(severity) || message.empty()) {
+        return false;
+    }
+
+    try {
+        auto event = diagnostics::DiagnosticEventFactory::create(
+            severity, code, std::move(message), location
+        );
+        diagnostic_dispatcher_.dispatch(event);
+        return true;
+    } catch (...) {
+        // A diagnostic must never destabilize the runtime being diagnosed.
+        return false;
+    }
+}
+
+void Runtime::flushDiagnostics() noexcept {
+    try {
+        diagnostic_dispatcher_.flush();
+    } catch (...) {
+        // Flushing diagnostics is best-effort during shutdown/error paths.
+    }
 }
 
 RuntimeResult Runtime::initialize() noexcept {

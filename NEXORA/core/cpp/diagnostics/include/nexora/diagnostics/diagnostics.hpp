@@ -25,6 +25,7 @@
 
 // Output sinks
 #include <nexora/diagnostics/diagnostic_sink.hpp>
+#include <nexora/diagnostics/logger_diagnostic_sink.hpp>
 #include <nexora/diagnostics/console_diagnostic_sink.hpp>
 #include <nexora/diagnostics/file_diagnostic_sink.hpp>
 #include <nexora/diagnostics/json_file_diagnostic_sink.hpp>

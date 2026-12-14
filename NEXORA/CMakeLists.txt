@@ -194,8 +194,8 @@ add_subdirectory(core/c)
 
 # Runtime exposes Logger in its public C++ API.
 add_subdirectory(core/cpp/logging)
-add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/diagnostics)
+add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/configuration)
 add_subdirectory(core/cpp/events)
 add_subdirectory(core/cpp/threading)

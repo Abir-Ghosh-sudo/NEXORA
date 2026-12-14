@@ -23,6 +23,7 @@ target_link_libraries(nexora_runtime
         NEXORA::BuildOptions
         NEXORA::CFoundation
         NEXORA::Logging
+        NEXORA::Diagnostics
 )
 
 set_target_properties(nexora_runtime PROPERTIES
@@ -66,6 +67,12 @@ if(NEXORA_BUILD_TESTS)
         nexora_runtime_tests
         tests/runtime_tests.cpp
         NEXORA.Runtime.Lifecycle
+    )
+
+    add_nexora_runtime_test(
+        nexora_runtime_diagnostics_tests
+        tests/runtime_diagnostics_tests.cpp
+        NEXORA.Runtime.Diagnostics
     )
 
     add_nexora_runtime_test(
