@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.25)
 
 project(
@@ -49,17 +48,8 @@ option(
 # ============================================================
 
 if(CMAKE_CONFIGURATION_TYPES)
-
-    # Multi-configuration generators:
-    # Visual Studio, Xcode, etc.
-
     message(STATUS "Multi-configuration generator detected")
-
 else()
-
-    # Single-configuration generators:
-    # Ninja, Makefiles, etc.
-
     if(NOT CMAKE_BUILD_TYPE)
         set(
             CMAKE_BUILD_TYPE Debug
@@ -75,7 +65,6 @@ else()
             RelWithDebInfo
             MinSizeRel
     )
-
 endif()
 
 # ============================================================
@@ -101,7 +90,6 @@ target_compile_features(
 # ============================================================
 
 if(MSVC)
-
     target_compile_options(
         nexora_build_options
         INTERFACE
@@ -121,7 +109,6 @@ if(MSVC)
     endif()
 
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-
     target_compile_options(
         nexora_build_options
         INTERFACE
@@ -141,7 +128,6 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
                 -Werror
         )
     endif()
-
 endif()
 
 # ============================================================
@@ -149,9 +135,7 @@ endif()
 # ============================================================
 
 if(NEXORA_ENABLE_SANITIZERS)
-
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-
         target_compile_options(
             nexora_build_options
             INTERFACE
@@ -164,15 +148,11 @@ if(NEXORA_ENABLE_SANITIZERS)
             INTERFACE
                 -fsanitize=address,undefined
         )
-
     else()
-
         message(FATAL_ERROR
             "Sanitizers currently require GCC or Clang."
         )
-
     endif()
-
 endif()
 
 # ============================================================
@@ -180,16 +160,11 @@ endif()
 # ============================================================
 
 if(NEXORA_BUILD_TESTS)
-
     include(CTest)
     enable_testing()
-
     message(STATUS "NEXORA testing enabled")
-
 else()
-
     message(STATUS "NEXORA testing disabled")
-
 endif()
 
 # ============================================================
@@ -214,8 +189,12 @@ message(STATUS "======================================")
 # Core Components
 # ============================================================
 
-add_subdirectory(core/cpp/runtime)
+# C17 core targets must exist before C++20 Runtime consumes them.
+add_subdirectory(core/c)
+
+# Runtime exposes Logger in its public C++ API.
 add_subdirectory(core/cpp/logging)
+add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/diagnostics)
 add_subdirectory(core/cpp/configuration)
 add_subdirectory(core/cpp/events)
@@ -223,7 +202,6 @@ add_subdirectory(core/cpp/threading)
 add_subdirectory(core/cpp/task_scheduler)
 add_subdirectory(core/cpp/memory)
 add_subdirectory(core/cpp/ipc)
-add_subdirectory(core/c)
 add_subdirectory(core/cpp/platform)
 add_subdirectory(core/cpp/filesystem)
 add_subdirectory(core/cpp/cryptography)
@@ -233,8 +211,6 @@ add_subdirectory(core/cpp/cryptography)
 # ============================================================
 
 # Future integration:
-# - C++ Core
-# - C System Interfaces
 # - Python AI Services
 # - TypeScript Desktop Platform
 # - Mojo Compute Engine

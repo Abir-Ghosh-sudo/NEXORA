@@ -1,10 +1,10 @@
-
 # ============================================================
 # NEXORA Runtime Library
 # ============================================================
 
 add_library(nexora_runtime STATIC
     src/runtime.cpp
+    src/c_api.cpp
 )
 
 add_library(NEXORA::Runtime ALIAS nexora_runtime)
@@ -19,7 +19,10 @@ target_include_directories(nexora_runtime
 )
 
 target_link_libraries(nexora_runtime
-    PRIVATE NEXORA::BuildOptions
+    PUBLIC
+        NEXORA::BuildOptions
+        NEXORA::CFoundation
+        NEXORA::Logging
 )
 
 set_target_properties(nexora_runtime PROPERTIES
@@ -111,6 +114,28 @@ if(NEXORA_BUILD_TESTS)
         nexora_config_defaults_tests
         tests/config_defaults_tests.cpp
         NEXORA.Runtime.ConfigDefaults
+    )
+
+    add_executable(
+        nexora_runtime_c_api_tests
+        tests/runtime_c_api_tests.c
+    )
+
+    target_link_libraries(
+        nexora_runtime_c_api_tests
+        PRIVATE
+            NEXORA::Runtime
+            NEXORA::BuildOptions
+    )
+
+    set_target_properties(
+        nexora_runtime_c_api_tests
+        PROPERTIES LINKER_LANGUAGE CXX
+    )
+
+    add_test(
+        NAME NEXORA.Runtime.C17ABI
+        COMMAND nexora_runtime_c_api_tests
     )
 
 endif()

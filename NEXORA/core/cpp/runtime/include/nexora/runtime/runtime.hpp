@@ -1,8 +1,9 @@
-
 #pragma once
 
 #include <atomic>
 #include <cstdint>
+
+#include <nexora/logging/logger.hpp>
 
 namespace nexora::runtime {
 
@@ -18,9 +19,6 @@ enum class RuntimeState : std::uint8_t {
     Failed
 };
 
-/**
- * @brief Runtime initialization result.
- */
 enum class RuntimeResult : std::uint8_t {
     Success = 0,
     AlreadyInitialized,
@@ -28,9 +26,6 @@ enum class RuntimeResult : std::uint8_t {
     InitializationFailed
 };
 
-/**
- * @brief Runtime shutdown result.
- */
 enum class ShutdownResult : std::uint8_t {
     Success = 0,
     AlreadyStopped,
@@ -38,51 +33,34 @@ enum class ShutdownResult : std::uint8_t {
 };
 
 /**
- * @brief Main NEXORA Runtime interface.
+ * @brief Main NEXORA Runtime lifecycle and logging interface.
  *
- * Controls the lifecycle of the NEXORA core runtime.
+ * Runtime owns the process-wide logger. Applications may attach additional
+ * sinks after initialization through Runtime::logger().
  */
 class Runtime final {
 public:
-
     Runtime() = delete;
-
     Runtime(const Runtime&) = delete;
     Runtime& operator=(const Runtime&) = delete;
 
-    /**
-     * @brief Initializes the NEXORA Runtime.
-     */
-    [[nodiscard]]
-    static RuntimeResult initialize() noexcept;
+    [[nodiscard]] static RuntimeResult initialize() noexcept;
+    [[nodiscard]] static ShutdownResult shutdown() noexcept;
+    [[nodiscard]] static RuntimeState state() noexcept;
+    [[nodiscard]] static bool isInitialized() noexcept;
+    [[nodiscard]] static bool hasFailed() noexcept;
 
     /**
-     * @brief Shuts down the NEXORA Runtime.
+     * @brief Returns the process-wide NEXORA logger.
+     *
+     * The logger is available before initialization so applications can
+     * register sinks before Runtime::initialize() is called.
      */
-    [[nodiscard]]
-    static ShutdownResult shutdown() noexcept;
-
-    /**
-     * @brief Returns the current runtime state.
-     */
-    [[nodiscard]]
-    static RuntimeState state() noexcept;
-
-    /**
-     * @brief Checks whether the runtime is initialized.
-     */
-    [[nodiscard]]
-    static bool isInitialized() noexcept;
-
-    /**
-     * @brief Checks whether the runtime has failed.
-     */
-    [[nodiscard]]
-    static bool hasFailed() noexcept;
+    [[nodiscard]] static logging::Logger& logger() noexcept;
 
 private:
-
     static std::atomic<RuntimeState> state_;
+    static logging::Logger logger_;
 };
 
 } // namespace nexora::runtime
