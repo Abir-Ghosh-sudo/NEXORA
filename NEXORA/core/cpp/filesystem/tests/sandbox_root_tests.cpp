@@ -71,10 +71,18 @@ int main()
            nexora::runtime::ErrorCode::ResourceLimitExceeded);
     assert(!std::filesystem::exists(rootPath / "nested" / "too-large.bin"));
     oversized.clear();
+
     assert(sandbox.writeFile("nested/new.bin", written).hasValue());
     const auto roundTrip = sandbox.readFile("nested/new.bin");
     assert(roundTrip.hasValue());
     assert(roundTrip.value() == written);
+
+    const std::vector<std::uint8_t> replacement{0xaaU, 0xbbU};
+    assert(sandbox.writeFile("nested/new.bin", replacement).hasValue());
+    const auto replaced = sandbox.readFile("nested/new.bin");
+    assert(replaced.hasValue());
+    assert(replaced.value() == replacement);
+
     const std::vector<std::uint8_t> empty;
     assert(sandbox.writeFile("nested/empty.bin", empty).hasValue());
     const auto emptyRead = sandbox.readFile("nested/empty.bin");
@@ -87,13 +95,17 @@ int main()
     const auto hardLink = rootPath / "nested" / "outside-hardlink";
     std::filesystem::create_hard_link(outsideSecret, hardLink, error);
     if (!error) {
-        assert(sandbox.writeFile("nested/outside-hardlink", written).hasError());
+        // Atomic replacement changes only the sandbox directory entry; it
+        // cannot modify the external inode referenced by the original link.
+        assert(sandbox.writeFile("nested/outside-hardlink", written).hasValue());
         std::ifstream unchanged(outsideSecret, std::ios::binary);
         std::string outsideContents;
         unchanged >> outsideContents;
         assert(outsideContents == "outside");
+        assert(std::filesystem::file_size(hardLink) == written.size());
         std::filesystem::remove(hardLink, error);
     }
+
     assert(sandbox.removeFile("nested/new.bin").hasValue());
     assert(!std::filesystem::exists(rootPath / "nested" / "new.bin"));
     assert(sandbox.removeFile("nested/inside.bin").hasValue());
@@ -102,9 +114,9 @@ int main()
     std::filesystem::create_symlink(outsideSecret, finalLink, error);
     if (!error) {
         assert(sandbox.readFile("nested/final-link").hasError());
-        assert(sandbox.writeFile("nested/final-link", written).hasError());
-        assert(sandbox.removeFile("nested/final-link").hasError());
+        assert(sandbox.writeFile("nested/final-link", written).hasValue());
         assert(std::filesystem::exists(outsideSecret));
+        assert(std::filesystem::is_symlink(finalLink) == false);
     }
 #else
     assert(sandbox.readFile("nested/inside.bin").hasError());
