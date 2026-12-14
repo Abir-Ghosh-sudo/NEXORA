@@ -38,6 +38,16 @@ option(
 )
 
 option(
+    NEXORA_ENABLE_THREAD_SANITIZER
+    "Enable ThreadSanitizer"
+    OFF
+)
+
+if(NEXORA_ENABLE_SANITIZERS AND NEXORA_ENABLE_THREAD_SANITIZER)
+    message(FATAL_ERROR "Address/UndefinedBehavior sanitizers and ThreadSanitizer cannot be enabled together.")
+endif()
+
+option(
     NEXORA_WARNINGS_AS_ERRORS
     "Treat compiler warnings as errors"
     OFF
@@ -151,6 +161,27 @@ if(NEXORA_ENABLE_SANITIZERS)
     else()
         message(FATAL_ERROR
             "Sanitizers currently require GCC or Clang."
+        )
+    endif()
+endif()
+
+if(NEXORA_ENABLE_THREAD_SANITIZER)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(
+            nexora_build_options
+            INTERFACE
+                -fsanitize=thread
+                -fno-omit-frame-pointer
+        )
+
+        target_link_options(
+            nexora_build_options
+            INTERFACE
+                -fsanitize=thread
+        )
+    else()
+        message(FATAL_ERROR
+            "ThreadSanitizer currently requires GCC or Clang."
         )
     endif()
 endif()
