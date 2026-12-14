@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <cstddef>
@@ -9,6 +8,7 @@
 #include <nexora/diagnostics/diagnostic_collector.hpp>
 #include <nexora/diagnostics/diagnostic_event.hpp>
 #include <nexora/diagnostics/diagnostic_filter.hpp>
+#include <nexora/diagnostics/diagnostic_severity.hpp>
 #include <nexora/diagnostics/diagnostic_statistics.hpp>
 
 namespace nexora::diagnostics {
@@ -23,8 +23,9 @@ public:
 
     void record(DiagnosticEvent event) {
         std::lock_guard<std::mutex> lock(mutex_);
-        collector_.collect(std::move(event));
+        // Update statistics before moving the event into the collector.
         statistics_.record(event);
+        collector_.collect(std::move(event));
     }
 
     [[nodiscard]]
@@ -46,7 +47,7 @@ public:
     }
 
     [[nodiscard]]
-    std::size_t eventCount() const {
+    std::size_t eventCount() const noexcept {
         return collector_.size();
     }
 
