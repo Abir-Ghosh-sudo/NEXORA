@@ -26,6 +26,7 @@ public:
         if (!sink) {
             return;
         }
+
         std::lock_guard<std::mutex> lock(mutex_);
         sinks_.push_back(std::move(sink));
     }
@@ -35,7 +36,8 @@ public:
         minimum_level_ = level;
     }
 
-    [[nodiscard]] LogLevel minimumLevel() const noexcept {
+    [[nodiscard]]
+    LogLevel minimumLevel() const noexcept {
         std::lock_guard<std::mutex> lock(mutex_);
         return minimum_level_;
     }
@@ -46,11 +48,15 @@ public:
         }
 
         std::vector<std::shared_ptr<LogSink>> sinks;
+
         {
             std::lock_guard<std::mutex> lock(mutex_);
-            if (level < minimum_level_ || minimum_level_ == LogLevel::Off) {
+
+            if (level < minimum_level_ ||
+                minimum_level_ == LogLevel::Off) {
                 return;
             }
+
             sinks = sinks_;
         }
 
@@ -58,25 +64,44 @@ public:
             return;
         }
 
-        const LogRecord record{
+        LogRecord record{
             LogRecord::Clock::now(),
             level,
             std::move(message),
             std::this_thread::get_id()
         };
-        const std::string formatted = LogFormatter::format(record);
+
+        const std::string formatted =
+            LogFormatter::format(record);
 
         for (const auto& sink : sinks) {
             sink->write(formatted);
         }
     }
 
-    void trace(std::string message) { log(LogLevel::Trace, std::move(message)); }
-    void debug(std::string message) { log(LogLevel::Debug, std::move(message)); }
-    void info(std::string message) { log(LogLevel::Info, std::move(message)); }
-    void warning(std::string message) { log(LogLevel::Warning, std::move(message)); }
-    void error(std::string message) { log(LogLevel::Error, std::move(message)); }
-    void critical(std::string message) { log(LogLevel::Critical, std::move(message)); }
+    void trace(std::string message) {
+        log(LogLevel::Trace, std::move(message));
+    }
+
+    void debug(std::string message) {
+        log(LogLevel::Debug, std::move(message));
+    }
+
+    void info(std::string message) {
+        log(LogLevel::Info, std::move(message));
+    }
+
+    void warning(std::string message) {
+        log(LogLevel::Warning, std::move(message));
+    }
+
+    void error(std::string message) {
+        log(LogLevel::Error, std::move(message));
+    }
+
+    void critical(std::string message) {
+        log(LogLevel::Critical, std::move(message));
+    }
 
 private:
     mutable std::mutex mutex_;
