@@ -2,9 +2,11 @@
 
 #include <limits>
 #include <string>
+#include <utility>
 
 #include <nexora/filesystem/filesystem.h>
 #include <nexora/runtime/error.hpp>
+#include <nexora/runtime/runtime.hpp>
 
 namespace nexora::filesystem {
 namespace {
@@ -21,6 +23,17 @@ runtime::Error makeFilesystemError(
         runtime::ErrorSeverity::Error,
         message
     );
+}
+
+void logFilesystemFailure(const char* operation) noexcept
+{
+    try {
+        runtime::Runtime::logger().error(
+            std::string("Filesystem operation failed: ") + operation
+        );
+    } catch (...) {
+        // Diagnostics must never replace the original filesystem result.
+    }
 }
 
 [[nodiscard]]
@@ -90,16 +103,19 @@ runtime::Result<std::string> nativePath(
 [[nodiscard]]
 runtime::Result<bool> runPathOperation(
     const std::filesystem::path& path,
-    nexora_status_t (*operation)(const char*)
+    nexora_status_t (*operation)(const char*),
+    const char* operationName
 )
 {
     auto converted = nativePath(path);
     if (converted.hasError()) {
+        logFilesystemFailure(operationName);
         return runtime::Result<bool>::failure(converted.error());
     }
 
     const nexora_status_t status = operation(converted.value().c_str());
     if (status != NEXORA_STATUS_OK) {
+        logFilesystemFailure(operationName);
         return runtime::Result<bool>::failure(mapStatus(status));
     }
 
@@ -114,6 +130,7 @@ runtime::Result<std::vector<std::uint8_t>> FileSystem::readFile(
 {
     auto converted = nativePath(path);
     if (converted.hasError()) {
+        logFilesystemFailure("read");
         return runtime::Result<std::vector<std::uint8_t>>::failure(
             converted.error()
         );
@@ -126,6 +143,7 @@ runtime::Result<std::vector<std::uint8_t>> FileSystem::readFile(
 
     if (queryStatus != NEXORA_STATUS_BUFFER_TOO_SMALL &&
         queryStatus != NEXORA_STATUS_OK) {
+        logFilesystemFailure("read");
         return runtime::Result<std::vector<std::uint8_t>>::failure(
             mapStatus(queryStatus)
         );
@@ -133,6 +151,7 @@ runtime::Result<std::vector<std::uint8_t>> FileSystem::readFile(
 
     if (requiredSize > static_cast<std::size_t>(
             std::numeric_limits<std::ptrdiff_t>::max())) {
+        logFilesystemFailure("read-size-limit");
         return runtime::Result<std::vector<std::uint8_t>>::failure(
             makeFilesystemError(
                 runtime::ErrorCode::ResourceLimitExceeded,
@@ -141,7 +160,19 @@ runtime::Result<std::vector<std::uint8_t>> FileSystem::readFile(
         );
     }
 
-    std::vector<std::uint8_t> contents(requiredSize);
+    std::vector<std::uint8_t> contents;
+    try {
+        contents.resize(requiredSize);
+    } catch (...) {
+        logFilesystemFailure("read-allocation");
+        return runtime::Result<std::vector<std::uint8_t>>::failure(
+            makeFilesystemError(
+                runtime::ErrorCode::ResourceLimitExceeded,
+                "Memory allocation failed while reading the file."
+            )
+        );
+    }
+
     const nexora_status_t readStatus = nexora_fs_file_read(
         converted.value().c_str(),
         contents.empty() ? nullptr : contents.data(),
@@ -149,9 +180,14 @@ runtime::Result<std::vector<std::uint8_t>> FileSystem::readFile(
         &requiredSize
     );
 
-    if (readStatus != NEXORA_STATUS_OK) {
+    if (readStatus != NEXORA_STATUS_OK ||
+        requiredSize != contents.size()) {
+        logFilesystemFailure("read-changed-during-operation");
         return runtime::Result<std::vector<std::uint8_t>>::failure(
-            mapStatus(readStatus)
+            makeFilesystemError(
+                runtime::ErrorCode::PlatformOperationFailed,
+                "File changed while it was being read; no partial result was returned."
+            )
         );
     }
 
@@ -167,6 +203,7 @@ runtime::Result<bool> FileSystem::writeFile(
 {
     auto converted = nativePath(path);
     if (converted.hasError()) {
+        logFilesystemFailure("write");
         return runtime::Result<bool>::failure(converted.error());
     }
 
@@ -177,6 +214,7 @@ runtime::Result<bool> FileSystem::writeFile(
     );
 
     if (status != NEXORA_STATUS_OK) {
+        logFilesystemFailure("write");
         return runtime::Result<bool>::failure(mapStatus(status));
     }
     return runtime::Result<bool>::success(true);
@@ -188,6 +226,7 @@ runtime::Result<Metadata> FileSystem::metadata(
 {
     auto converted = nativePath(path);
     if (converted.hasError()) {
+        logFilesystemFailure("metadata");
         return runtime::Result<Metadata>::failure(converted.error());
     }
 
@@ -196,6 +235,7 @@ runtime::Result<Metadata> FileSystem::metadata(
         converted.value().c_str(), &nativeMetadata
     );
     if (status != NEXORA_STATUS_OK) {
+        logFilesystemFailure("metadata");
         return runtime::Result<Metadata>::failure(mapStatus(status));
     }
 
@@ -217,21 +257,21 @@ runtime::Result<bool> FileSystem::createDirectory(
     const std::filesystem::path& path
 )
 {
-    return runPathOperation(path, nexora_fs_directory_create);
+    return runPathOperation(path, nexora_fs_directory_create, "create-directory");
 }
 
 runtime::Result<bool> FileSystem::removeDirectory(
     const std::filesystem::path& path
 )
 {
-    return runPathOperation(path, nexora_fs_directory_remove);
+    return runPathOperation(path, nexora_fs_directory_remove, "remove-directory");
 }
 
 runtime::Result<bool> FileSystem::removeFile(
     const std::filesystem::path& path
 )
 {
-    return runPathOperation(path, nexora_fs_file_remove);
+    return runPathOperation(path, nexora_fs_file_remove, "remove-file");
 }
 
 } // namespace nexora::filesystem

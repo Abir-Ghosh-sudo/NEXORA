@@ -1,5 +1,6 @@
 #include <nexora/filesystem/sandbox_root.hpp>
 
+#include <atomic>
 #include <cerrno>
 #include <limits>
 #include <string>
@@ -61,7 +62,8 @@ bool validRelativePath(const std::filesystem::path& path) noexcept
         return false;
     }
     for (const auto& component : path) {
-        if (component == ".." || component == "." || component.empty() || component.native().find(char{0}) != std::string::npos) {
+        if (component == ".." || component == "." || component.empty() ||
+            component.native().find(char{0}) != std::string::npos) {
             return false;
         }
     }
@@ -365,48 +367,89 @@ runtime::Result<bool> SandboxRoot::writeFile(
         return runtime::Result<bool>::failure(parentResult.error());
     }
     auto parent = std::move(parentResult).value();
-    const int file = ::openat(
-        parent.value, parent.filename.c_str(),
-        O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK,
-        S_IRUSR | S_IWUSR
-    );
+
+    static std::atomic<std::uint64_t> temporarySequence{0U};
+    int file = -1;
+    std::string temporaryName;
+
+    // Create a private sibling file. O_EXCL prevents collisions and O_NOFOLLOW
+    // prevents a pre-existing symlink from redirecting the temporary write.
+    for (unsigned int attempt = 0U; attempt < 32U; ++attempt) {
+        const auto sequence = temporarySequence.fetch_add(
+            1U, std::memory_order_relaxed
+        );
+        temporaryName = ".nexora-tmp-" + std::to_string(::getpid()) +
+            "-" + std::to_string(sequence);
+
+        file = ::openat(
+            parent.value,
+            temporaryName.c_str(),
+            O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
+            S_IRUSR | S_IWUSR
+        );
+
+        if (file >= 0 || errno != EEXIST) {
+            break;
+        }
+    }
+
     if (file < 0) {
         return runtime::Result<bool>::failure(
             securityError(runtime::ErrorCode::AccessRestricted,
-                          "Sandbox write target could not be opened without following symlinks.")
+                          "Could not create a private sandbox temporary file.")
         );
     }
 
-    struct stat info {};
-    if (::fstat(file, &info) != 0 || !S_ISREG(info.st_mode) || info.st_nlink > 1 ||
-        ::fchmod(file, S_IRUSR | S_IWUSR) != 0 ||
-        ::ftruncate(file, 0) != 0) {
-        (void)::close(file);
-        return runtime::Result<bool>::failure(
-            securityError(runtime::ErrorCode::AccessRestricted,
-                          "Sandbox write target must be a regular file with permitted access.")
-        );
-    }
-
+    bool writeSucceeded = true;
     std::size_t offset = 0U;
     while (offset < contents.size()) {
-        const ssize_t count = ::write(file, contents.data() + offset, contents.size() - offset);
+        const ssize_t count = ::write(
+            file, contents.data() + offset, contents.size() - offset
+        );
         if (count < 0 && errno == EINTR) continue;
         if (count <= 0) {
-            (void)::close(file);
-            return runtime::Result<bool>::failure(
-                securityError(runtime::ErrorCode::PlatformOperationFailed,
-                              "Sandbox file write was interrupted or incomplete.")
-            );
+            writeSucceeded = false;
+            break;
         }
         offset += static_cast<std::size_t>(count);
     }
+
+    if (writeSucceeded && ::fsync(file) != 0) {
+        writeSucceeded = false;
+    }
+
     if (::close(file) != 0) {
+        writeSucceeded = false;
+    }
+
+    if (!writeSucceeded) {
+        (void)::unlinkat(parent.value, temporaryName.c_str(), 0);
         return runtime::Result<bool>::failure(
             securityError(runtime::ErrorCode::PlatformOperationFailed,
-                          "Sandbox file close failed after writing.")
+                          "Sandbox temporary file write did not complete.")
         );
     }
+
+    // renameat replaces the destination directory entry atomically. It does
+    // not follow a destination symlink and never truncates a hard-linked file.
+    if (::renameat(
+            parent.value, temporaryName.c_str(),
+            parent.value, parent.filename.c_str()
+        ) != 0) {
+        (void)::unlinkat(parent.value, temporaryName.c_str(), 0);
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::PlatformOperationFailed,
+                          "Atomic sandbox file replacement failed.")
+        );
+    }
+
+    if (::fsync(parent.value) != 0) {
+        return runtime::Result<bool>::failure(
+            securityError(runtime::ErrorCode::PlatformOperationFailed,
+                          "Sandbox directory sync failed after atomic replacement.")
+        );
+    }
+
     return runtime::Result<bool>::success(true);
 #endif
 }
