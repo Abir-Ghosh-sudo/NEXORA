@@ -224,7 +224,13 @@ LocalIpcConnection::LocalIpcConnection(std::unique_ptr<Impl> impl) noexcept
     : impl_(std::move(impl)) {}
 LocalIpcConnection::~LocalIpcConnection() { close(); }
 LocalIpcConnection::LocalIpcConnection(LocalIpcConnection&&) noexcept = default;
-LocalIpcConnection& LocalIpcConnection::operator=(LocalIpcConnection&&) noexcept = default;
+LocalIpcConnection& LocalIpcConnection::operator=(LocalIpcConnection&& other) noexcept {
+    if (this != &other) {
+        close();
+        impl_ = std::move(other.impl_);
+    }
+    return *this;
+}
 
 bool LocalIpcConnection::isOpen() const noexcept {
     if (!impl_) return false;
@@ -297,7 +303,13 @@ LocalIpcServer::LocalIpcServer(std::string endpoint, std::size_t maxPayloadSize)
 }
 LocalIpcServer::~LocalIpcServer() { close(); }
 LocalIpcServer::LocalIpcServer(LocalIpcServer&&) noexcept = default;
-LocalIpcServer& LocalIpcServer::operator=(LocalIpcServer&&) noexcept = default;
+LocalIpcServer& LocalIpcServer::operator=(LocalIpcServer&& other) noexcept {
+    if (this != &other) {
+        close();
+        impl_ = std::move(other.impl_);
+    }
+    return *this;
+}
 
 void LocalIpcServer::start(int backlog) {
     if (!impl_) throw TransportError("IPC server has no implementation");
