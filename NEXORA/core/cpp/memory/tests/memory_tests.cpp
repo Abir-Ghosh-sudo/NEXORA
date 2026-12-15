@@ -52,11 +52,11 @@ int main() {
     void* first = tracker.allocate(128, alignof(std::max_align_t));
     void* second = tracker.allocate(64, alignof(std::max_align_t));
     stats = tracker.stats();
-    assert(stats.currentBytes == 192 && stats.peakBytes == 192 && stats.currentAllocations == 2 && stats.totalAllocations == 2);
+    assert(stats.currentBytes == 192 && stats.peakBytes == 192 && stats.currentAllocations == 2 && stats.totalAllocations == 3 && stats.totalDeallocations == 1);
     tracker.deallocate(first, 128, alignof(std::max_align_t));
     tracker.deallocate(second, 64, alignof(std::max_align_t));
     stats = tracker.stats();
-    assert(stats.currentBytes == 0 && stats.currentAllocations == 0 && stats.totalDeallocations == 2 && stats.peakBytes == 192);
+    assert(stats.currentBytes == 0 && stats.currentAllocations == 0 && stats.totalDeallocations == 3 && stats.peakBytes == 192);
     constexpr std::size_t overAlignment = 64;
     void* aligned = tracker.allocate(256, overAlignment);
     assert(reinterpret_cast<std::uintptr_t>(aligned) % overAlignment == 0);
