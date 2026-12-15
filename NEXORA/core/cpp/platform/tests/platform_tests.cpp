@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <string>
 
 int main()
 {
@@ -23,7 +24,7 @@ int main()
     const auto emptyNameResult = Environment::get("");
     assert(emptyNameResult.hasError());
 
-    const std::string embeddedNulName("PATH\\0IGNORED", 12);
+    const std::string embeddedNulName("PATH\0IGNORED", 12);
     const auto embeddedNulResult = Environment::get(embeddedNulName);
     assert(embeddedNulResult.hasError());
     assert(embeddedNulResult.error().code == nexora::runtime::ErrorCode::ConfigurationInvalid);
