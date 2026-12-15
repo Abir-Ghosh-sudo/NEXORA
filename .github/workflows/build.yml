@@ -1,9 +1,8 @@
-
+name: NEXORA CI
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-name: NEXORA CI
 
 on:
   push:
@@ -13,8 +12,37 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    name: Build and Test
+  build-and-test:
+    name: ${{ matrix.build_type }} Build and Test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure NEXORA
+        run: |
+          cmake -S NEXORA -B NEXORA/build -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DNEXORA_BUILD_TESTS=ON
+
+      - name: Build NEXORA
+        run: cmake --build NEXORA/build --parallel
+
+      - name: Run Tests
+        run: ctest --test-dir NEXORA/build --output-on-failure
+
+  sanitizers:
+    name: AddressSanitizer + UndefinedBehaviorSanitizer
     runs-on: ubuntu-latest
 
     steps:
@@ -26,17 +54,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++
 
-      - name: Clean stale CMake cache
-        run: rm -rf NEXORA/build NEXORA/build-ninja
-
-      - name: Configure NEXORA
+      - name: Configure sanitized build
         run: |
-          cmake -S NEXORA -B NEXORA/build -G Ninja \
+          cmake -S NEXORA -B NEXORA/build-sanitized -G Ninja \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DNEXORA_BUILD_TESTS=ON
+            -DNEXORA_BUILD_TESTS=ON \
+            -DNEXORA_ENABLE_SANITIZERS=ON
 
-      - name: Build NEXORA
-        run: cmake --build NEXORA/build --parallel
+      - name: Build sanitized targets
+        run: cmake --build NEXORA/build-sanitized --parallel
 
-      - name: Run Tests
-        run: ctest --test-dir NEXORA/build --output-on-failure
+      - name: Run sanitized tests
+        run: ctest --test-dir NEXORA/build-sanitized --output-on-failure
