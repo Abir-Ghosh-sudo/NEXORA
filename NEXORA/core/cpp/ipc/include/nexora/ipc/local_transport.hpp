@@ -14,7 +14,7 @@ public:
 
 class LocalIpcConnection final {
 public:
-    LocalIpcConnection() noexcept = default;
+    LocalIpcConnection() noexcept;
     ~LocalIpcConnection();
     LocalIpcConnection(const LocalIpcConnection&) = delete;
     LocalIpcConnection& operator=(const LocalIpcConnection&) = delete;

@@ -220,6 +220,7 @@ struct LocalIpcServer::Impl {
         : endpoint(std::move(value)), maxPayloadSize(limit) {}
 };
 
+LocalIpcConnection::LocalIpcConnection() noexcept = default;
 LocalIpcConnection::LocalIpcConnection(std::unique_ptr<Impl> impl) noexcept
     : impl_(std::move(impl)) {}
 LocalIpcConnection::~LocalIpcConnection() { close(); }
