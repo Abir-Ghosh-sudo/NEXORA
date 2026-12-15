@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Solution>
+	<Configurations>
+		<BuildType Name="Debug"/>
+		<BuildType Name="Release"/>
+		<BuildType Name="MinSizeRel"/>
+		<BuildType Name="RelWithDebInfo"/>
+		<Platform Name="x64"/>
+	</Configurations>
+	<Project Path="ALL_BUILD.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7d8957cd-3169-3c60-8bca-2f5ba6a61b8b" DefaultStartup="true">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem_tests.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation_tests.vcxproj"/>
+		<BuildDependency Project="core/c/platform/nexora_c_platform.vcxproj"/>
+		<BuildDependency Project="core/c/platform/nexora_c_platform_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_config_defaults_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_config_manager_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_config_validator_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_defaults_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_entry_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_error_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_file_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_loader_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_manager_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_parser_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_result_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_schema_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_section_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_serializer_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_snapshot_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_store_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_type_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_validator_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_value_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_config_watcher_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_environment_config_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_json_config_parser_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/configuration/nexora_configuration_json_config_serializer_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_console_diagnostic_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_console_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography_algorithm_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography_key_lifecycle_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography_policy_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography_registry_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_code_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_collector_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_context_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_dispatcher_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_event_factory_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_event_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_filter_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_formatter_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_location_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_macros_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_manager_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_reporter_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_result_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_severity_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_diagnostic_statistics_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_error_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/events/nexora_event_bus_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_exception_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_file_diagnostic_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_file_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/filesystem/nexora_filesystem.vcxproj"/>
+		<BuildDependency Project="core/cpp/filesystem/nexora_filesystem_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/ipc/nexora_ipc.vcxproj"/>
+		<BuildDependency Project="core/cpp/ipc/nexora_ipc_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_json_diagnostic_formatter_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_json_file_diagnostic_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_log_formatter_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_log_level_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_log_record_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/logging/nexora_logger_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/memory/nexora_memory_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/diagnostics/nexora_multi_diagnostic_sink_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/platform/nexora_platform.vcxproj"/>
+		<BuildDependency Project="core/cpp/platform/nexora_platform_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_result_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime_c_api_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime_concurrency_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime_info_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/filesystem/nexora_sandbox_root_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_status_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/task_scheduler/nexora_task_scheduler_tests.vcxproj"/>
+		<BuildDependency Project="core/cpp/threading/nexora_thread_tests.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="Continuous.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="1e7dabd4-2e6f-3657-9c84-1fe6437423f0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="Experimental.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="00161461-9f20-3485-a893-4dea97624e4f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="Nightly.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9fab774a-1f42-3812-b311-e7db4d048781">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="NightlyMemoryCheck.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="3df1cbc1-e411-398b-b0f6-8c3c942c8da9">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="RUN_TESTS.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a59b8582-ac79-32c6-92bd-25aa79131fac">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<Build Solution="Debug|*" Project="false"/>
+		<Build Solution="Release|*" Project="false"/>
+		<Build Solution="MinSizeRel|*" Project="false"/>
+		<Build Solution="RelWithDebInfo|*" Project="false"/>
+	</Project>
+	<Project Path="ZERO_CHECK.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a3500e32-a407-30ae-b2d5-bf8ce89a454f"/>
+	<Project Path="core/c/filesystem/nexora_c_filesystem.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b8ae84a1-aa07-3ed8-848d-1bee066fff74">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+	</Project>
+	<Project Path="core/c/filesystem/nexora_c_filesystem_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f6a3f157-88a2-3541-996c-d1cfbcd98cae">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+	</Project>
+	<Project Path="core/c/foundation/nexora_c_foundation.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c5e2d6ef-d467-3181-a7db-442a9be22640">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/c/foundation/nexora_c_foundation_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="5d454f83-48dd-32c3-83e5-9170ca2e65d6">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+	</Project>
+	<Project Path="core/c/platform/nexora_c_platform.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="74b2f3d8-b4d1-3235-ab6d-d7f7a652bbaa">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+	</Project>
+	<Project Path="core/c/platform/nexora_c_platform_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0caf6c4f-51ef-337a-8603-8d10cbb8720f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/c/platform/nexora_c_platform.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_config_defaults_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e5f042e0-180f-3231-ae75-e26865a2274e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_config_manager_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="65f15e51-ba12-36df-939d-fbeda957f027">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_config_validator_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="84e2364c-394a-3a64-96f5-0ce15085b01f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_defaults_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7bb6a353-9464-3780-b6df-6697653ae924">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_entry_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fccc2e2e-dfe5-3df0-a3f1-c80b05883e7a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_error_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f3f00594-7e97-3032-a9e8-8a15b2e87ae8">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_file_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="7ff3d864-a443-3cbc-88f4-6ee8d0c6b0b1">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_loader_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bd548231-df3a-3287-8d34-5b89c50ee4fb">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_manager_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="708b6842-1716-308f-83bd-96085b2e3caa">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_parser_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="492087fe-90c9-38d7-a301-4c46f2620096">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_result_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="8a504971-c32a-38ca-91c0-54abba25db41">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_schema_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fff7e481-4409-340b-a4ff-ae83ece7ec8d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_section_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="af06b323-41b9-3dc0-8665-026f71178545">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_serializer_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a32fb893-22c7-3f2e-8fc4-702cc7671591">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_snapshot_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bddbbf15-529b-3152-8d49-275a03c588de">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_store_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b8185e2d-530d-35d6-899a-60e398646b46">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_type_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="fdcf7bec-5555-31b2-859b-92884835a640">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_validator_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="59971921-345b-33e8-ad1a-94f11a684b65">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_value_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a9b9925c-ba69-3cb5-ac87-fe66b6146378">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_config_watcher_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="563244cc-3bd8-320d-9027-d20e2204605c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_environment_config_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f0eb4ea6-2d11-35f1-9179-e7b970d580b2">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_json_config_parser_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="897e3ceb-c20e-354d-bd00-d467e0e24874">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/configuration/nexora_configuration_json_config_serializer_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="13937bc4-768a-30b3-8511-28fd855fd72d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_console_diagnostic_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="14751e30-8843-3bc7-8e2b-7c32752a3b68">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_console_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f671a32d-11d2-3078-9f4b-3be75e7368a4">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/cryptography/nexora_cryptography.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="1a964162-c8b2-3c9e-bb91-b24c891eb532">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/cryptography/nexora_cryptography_algorithm_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="405828f8-f12b-369d-bf00-c8d4d6d7e207">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/cryptography/nexora_cryptography_key_lifecycle_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d35a21e7-f962-3b87-aeee-40ba94361ced">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/cryptography/nexora_cryptography_policy_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9387b10e-9b81-394c-be08-8d247298c051">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/cryptography/nexora_cryptography_registry_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="45509ff4-63a7-3619-a632-ec6cc7264519">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/cryptography/nexora_cryptography.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_code_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e929c108-7eea-36d8-8c17-bc2804cb7e2c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_collector_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="6c06167f-b190-3002-b9c7-67f9daa9ffaf">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_context_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d4632f09-4a16-3486-af62-95fa93b4abd3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_dispatcher_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="52b80f18-4128-3df0-9ace-4afa1f122fb4">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_event_factory_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b939af76-2b45-3575-bb5e-b9edede1675c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_event_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="04959137-c48c-3502-9987-e3456fd95be0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_filter_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e04d35c8-b432-3ec4-9e9e-bf49885d8bfd">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_formatter_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="ad112d52-1597-3920-855a-277facb42d94">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_location_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="98c13ab8-26fc-3b18-81a9-112c0e40c03b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_macros_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="172950a6-5ede-3050-bc51-90e61fee292e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_manager_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="778dbbb6-17ba-3abf-80c7-722546c3289d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_reporter_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="745e8261-889c-35a2-81a0-c6480df88aef">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_result_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="d76300cf-8982-312a-912a-52d7e6e5065b">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_severity_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="541123e0-f5a0-31c9-8d00-24eec4a6083d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="0127618b-6367-360d-aecd-ffb79af09eb3">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_diagnostic_statistics_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4b720afb-9f82-3aad-9d7f-b878a6d7320e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_error_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="dac348a6-b5fd-3385-b91a-b2b75341eb68">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/events/nexora_event_bus_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="14deb7a0-04bd-3320-b16d-40dd006a72be">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_exception_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="53b835cc-36b1-3d71-8705-d5486e310541">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_file_diagnostic_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="56708386-42a6-3bb9-aa07-95167be94cff">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_file_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c49eb8a8-6863-3d7b-a163-b0770a230884">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/filesystem/nexora_filesystem.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="5762d3dd-879b-3f57-ac68-10d2814b95fb">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/filesystem/nexora_filesystem_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="69d1150e-a31a-3567-a66c-39d98e29a312">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/filesystem/nexora_filesystem.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/ipc/nexora_ipc.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="b8fee928-657e-3d3f-bf9e-1198a729dc6c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/ipc/nexora_ipc_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="bc537f8f-c1dd-35d8-89e3-e69bd45e314f">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/cpp/ipc/nexora_ipc.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_json_diagnostic_formatter_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="c8c44690-5c3a-3c94-b54b-ba3d1fbe5804">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_json_file_diagnostic_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4d57602f-b1a9-3894-9cb6-7d0a3f85f92c">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_log_formatter_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4ecfa51c-a2b3-324d-a67b-7600700d1438">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_log_level_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="50b81c25-479c-37c9-a05d-78f832c5d803">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_log_record_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="82725803-13d0-3aca-9e0e-50a2007a59c7">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/logging/nexora_logger_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="15bb2e4c-04c5-3ba9-82cc-abdc85190cf0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/memory/nexora_memory_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f79fc8ba-c7b4-3d81-bdfb-52d538f82e59">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/diagnostics/nexora_multi_diagnostic_sink_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="cccb165a-8701-3f38-9d9f-ae6b4fe6024a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/platform/nexora_platform.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="55865c86-e374-3031-aeea-0adac652b341">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/c/platform/nexora_c_platform.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/platform/nexora_platform_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="deba2008-b73b-313d-9261-13d8d5f17a4a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/c/platform/nexora_c_platform.vcxproj"/>
+		<BuildDependency Project="core/cpp/platform/nexora_platform.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_result_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="134ec97a-945b-3a78-80ca-b171ca48370e">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_runtime.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="9111c003-0928-3b96-a4dd-d77a73dc0d0a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_runtime_c_api_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="a19ea474-a042-3e9d-bc36-9b525039bf4a">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_runtime_concurrency_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="f0614fe9-f8f0-300a-b248-24b1d087d6c0">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_runtime_info_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="e41097a5-e665-33ea-ae05-d73a87058209">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_runtime_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4b73b190-9298-3aae-84af-24fe1204d2c4">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/filesystem/nexora_sandbox_root_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="586ac780-4937-3644-9696-98b356560c44">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/filesystem/nexora_c_filesystem.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/filesystem/nexora_filesystem.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/runtime/nexora_status_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="543248d3-104f-3374-88b0-782a3cdfae15">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+		<BuildDependency Project="core/c/foundation/nexora_c_foundation.vcxproj"/>
+		<BuildDependency Project="core/cpp/runtime/nexora_runtime.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/task_scheduler/nexora_task_scheduler_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="12b3d284-ccc1-3ea0-b8d3-0ba10ab6f6d6">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+	<Project Path="core/cpp/threading/nexora_thread_tests.vcxproj" Type="8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942" Id="4aba042f-1f8d-3045-b7b2-6dfd6298628d">
+		<BuildDependency Project="ZERO_CHECK.vcxproj"/>
+	</Project>
+</Solution>

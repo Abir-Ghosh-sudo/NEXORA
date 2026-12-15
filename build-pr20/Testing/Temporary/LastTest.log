@@ -1,0 +1,1626 @@
+Start testing: Dec 16 01:41 India Standard Time
+----------------------------------------------------------
+1/73 Testing: NEXORA.C.Foundation.ByteBuffer
+1/73 Test: NEXORA.C.Foundation.ByteBuffer
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/foundation/Debug/nexora_c_foundation_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/foundation
+"NEXORA.C.Foundation.ByteBuffer" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA C Foundation tests passed.
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.C.Foundation.ByteBuffer" end time: Dec 16 01:41 India Standard Time
+"NEXORA.C.Foundation.ByteBuffer" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/73 Testing: NEXORA.C.Platform.SystemInfo
+2/73 Test: NEXORA.C.Platform.SystemInfo
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/platform/Debug/nexora_c_platform_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/platform
+"NEXORA.C.Platform.SystemInfo" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA C Platform tests passed.
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.C.Platform.SystemInfo" end time: Dec 16 01:41 India Standard Time
+"NEXORA.C.Platform.SystemInfo" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/73 Testing: NEXORA.C.Filesystem
+3/73 Test: NEXORA.C.Filesystem
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/filesystem/Debug/nexora_c_filesystem_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/c/filesystem
+"NEXORA.C.Filesystem" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA C Filesystem tests passed.
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.C.Filesystem" end time: Dec 16 01:41 India Standard Time
+"NEXORA.C.Filesystem" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/73 Testing: NEXORA.Logging.LogLevel
+4/73 Test: NEXORA.Logging.LogLevel
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_log_level_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.LogLevel" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Trace level name is correct
+[PASS] Debug level name is correct
+[PASS] Info level name is correct
+[PASS] Warning level name is correct
+[PASS] Error level name is correct
+[PASS] Critical level name is correct
+[PASS] Off level name is correct
+[PASS] Trace is valid
+[PASS] Debug is valid
+[PASS] Info is valid
+[PASS] Warning is valid
+[PASS] Error is valid
+[PASS] Critical is valid
+[PASS] Off is valid
+[PASS] Invalid log level is rejected
+[PASS] Unknown log level returns fallback name
+
+Log Level Test Summary
+Passed: 16
+Failed: 0
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.LogLevel" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.LogLevel" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/73 Testing: NEXORA.Logging.LogRecord
+5/73 Test: NEXORA.Logging.LogRecord
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_log_record_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.LogRecord" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Default log level should be INFO
+[PASS] Default message should be empty
+[PASS] Default timestamp should be initialized
+[PASS] Default thread ID should be initialized
+[PASS] LogRecord should preserve its timestamp
+[PASS] LogRecord should preserve its log level
+[PASS] LogRecord should preserve its message
+[PASS] LogRecord should preserve its thread ID
+
+================================
+LogRecord Tests Summary
+Passed: 8
+Failed: 0
+================================
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.LogRecord" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.LogRecord" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/73 Testing: NEXORA.Logging.Formatter
+6/73 Test: NEXORA.Logging.Formatter
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_log_formatter_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.Formatter" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Formatted log should contain the log level
+[PASS] Formatted log should contain the original message
+[PASS] Formatted log should contain thread information
+[PASS] Formatted log should start with a timestamp bracket
+[PASS] Formatted log should follow the expected structure
+
+================================
+LogFormatter Tests Summary
+Passed: 5
+Failed: 0
+================================
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.Formatter" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.Formatter" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/73 Testing: NEXORA.Logging.ConsoleSink
+7/73 Test: NEXORA.Logging.ConsoleSink
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_console_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.ConsoleSink" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConsoleSink should write a single message
+[PASS] ConsoleSink should write multiple messages
+[PASS] ConsoleSink should handle an empty message
+
+================================
+ConsoleSink Tests Summary
+Passed: 3
+Failed: 0
+================================
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.ConsoleSink" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.ConsoleSink" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/73 Testing: NEXORA.Logging.FileSink
+8/73 Test: NEXORA.Logging.FileSink
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_file_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.FileSink" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] FileSink should create the log file
+[PASS] FileSink should write a message
+[PASS] FileSink should append multiple messages
+[PASS] FileSink should create missing parent directories
+[PASS] FileSink should reject an existing directory as a log file
+
+================================
+FileSink Tests Summary
+Passed: 5
+Failed: 0
+================================
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.FileSink" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.FileSink" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/73 Testing: NEXORA.Logging.Logger
+9/73 Test: NEXORA.Logging.Logger
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging/Debug/nexora_logger_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/logging
+"NEXORA.Logging.Logger" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Logger should write a single message
+[PASS] Logger should preserve the original message
+[PASS] Logger should filter messages below minimum level
+[PASS] Logger should not write messages when minimum level is OFF
+[PASS] Logger should ignore messages with OFF level
+[PASS] Logger should dispatch messages to multiple sinks
+[PASS] Logger should safely ignore a null sink
+[PASS] Logger should update its minimum log level
+[PASS] Updated minimum level should affect log filtering
+[PASS] All logger convenience methods should work
+
+================================
+Logger Tests Summary
+Passed: 10
+Failed: 0
+================================
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Logging.Logger" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Logging.Logger" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/73 Testing: NEXORA.Runtime.Lifecycle
+10/73 Test: NEXORA.Runtime.Lifecycle
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_runtime_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Lifecycle" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[2026-12-16 01:41:30.888] [INFO] [Thread: 32004] NEXORA runtime initialization started
+[2026-12-16 01:41:30.889] [INFO] [Thread: 32004] NEXORA runtime initialized
+[2026-12-16 01:41:30.889] [INFO] [Thread: 32004] NEXORA runtime shutting down
+[PASS] Runtime starts in Uninitialized state
+[PASS] Runtime is not initialized initially
+[PASS] Runtime initializes successfully
+[PASS] Runtime enters Initialized state
+[PASS] Runtime reports initialized
+[PASS] Repeated initialization is rejected
+[PASS] Runtime shuts down successfully
+[PASS] Runtime enters Stopped state
+[PASS] Runtime is no longer initialized
+[PASS] Repeated shutdown is handled
+
+Runtime Test Summary
+Passed: 10
+Failed: 0
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Lifecycle" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Lifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/73 Testing: NEXORA.Runtime.ConcurrentLifecycle
+11/73 Test: NEXORA.Runtime.ConcurrentLifecycle
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_runtime_concurrency_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.ConcurrentLifecycle" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[2026-12-16 01:41:31.033] [INFO] [Thread: 22928] NEXORA runtime initialization started
+[2026-12-16 01:41:31.034] [INFO] [Thread: 22928] NEXORA runtime initialized
+[2026-12-16 01:41:31.035] [INFO] [Thread: 5480] NEXORA runtime shutting down
+[PASS] Concurrent runtime lifecycle transitions are serialized.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.ConcurrentLifecycle" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.ConcurrentLifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/73 Testing: NEXORA.Runtime.Information
+12/73 Test: NEXORA.Runtime.Information
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_runtime_info_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Information" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Runtime version matches project version
+[PASS] Runtime version string matches
+[PASS] Runtime major version is correct
+[PASS] Platform is detected
+[PASS] Platform name is not empty
+[PASS] Compiler is detected
+[PASS] Build configuration is recognized
+[PASS] C++20 or newer is enabled
+
+Runtime Information Test Summary
+Passed: 8
+Failed: 0
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Information" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Information" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/73 Testing: NEXORA.Runtime.Errors
+13/73 Test: NEXORA.Runtime.Errors
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_error_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Errors" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Error is not marked as successful
+[PASS] Error converts to true
+[PASS] Error message is preserved
+[PASS] Error category is preserved
+[PASS] Error severity is preserved
+[PASS] Error code is preserved
+[PASS] Error code name is correct
+[PASS] Error category name is correct
+[PASS] Error severity name is correct
+[PASS] None error code represents success
+[PASS] Success converts to false
+
+Error Test Summary
+Passed: 11
+Failed: 0
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Errors" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Errors" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/73 Testing: NEXORA.Runtime.Result
+14/73 Test: NEXORA.Runtime.Result
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_result_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Result" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Success result contains a value
+[PASS] Success result has no error
+[PASS] Success result converts to true
+[PASS] Success value is preserved
+[PASS] Failure result has no value
+[PASS] Failure result contains an error
+[PASS] Failure result converts to false
+[PASS] Failure error code is preserved
+[PASS] Failure error message is preserved
+[PASS] valueIf returns a valid pointer
+[PASS] valueIf provides the stored value
+[PASS] errorIf returns a valid pointer
+[PASS] errorIf provides the stored error
+[PASS] Result supports std::string values
+[PASS] Result supports moving its stored value
+
+Result Test Summary
+Passed: 15
+Failed: 0
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Result" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Result" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/73 Testing: NEXORA.Runtime.Exceptions
+15/73 Test: NEXORA.Runtime.Exceptions
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_exception_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Exceptions" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Exception message is preserved
+[PASS] Exception error code is preserved
+[PASS] Exception category is preserved
+[PASS] Exception severity is preserved
+[PASS] Exception converts back to Error
+[PASS] Converted Error retains its message
+[PASS] Converted Error retains its severity
+
+Exception Test Summary
+Passed: 7
+Failed: 0
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Exceptions" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Exceptions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/73 Testing: NEXORA.Runtime.Status
+16/73 Test: NEXORA.Runtime.Status
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_status_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.Status" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.Status" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.Status" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/73 Testing: NEXORA.Runtime.ConfigValidator
+17/73 Test: NEXORA.Runtime.ConfigValidator
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_config_validator_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.ConfigValidator" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.ConfigValidator" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.ConfigValidator" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/73 Testing: NEXORA.Runtime.ConfigManager
+18/73 Test: NEXORA.Runtime.ConfigManager
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_config_manager_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.ConfigManager" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.ConfigManager" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.ConfigManager" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/73 Testing: NEXORA.Runtime.ConfigDefaults
+19/73 Test: NEXORA.Runtime.ConfigDefaults
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_config_defaults_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.ConfigDefaults" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.ConfigDefaults" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.ConfigDefaults" time elapsed: 00:00:00
+----------------------------------------------------------
+
+20/73 Testing: NEXORA.Runtime.C17ABI
+20/73 Test: NEXORA.Runtime.C17ABI
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime/Debug/nexora_runtime_c_api_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/runtime
+"NEXORA.Runtime.C17ABI" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[2026-12-16 01:41:32.798] [INFO] [Thread: 17572] NEXORA runtime initialization started
+[2026-12-16 01:41:32.798] [INFO] [Thread: 17572] NEXORA runtime initialized
+[2026-12-16 01:41:32.798] [INFO] [Thread: 17572] NEXORA runtime shutting down
+[PASS] C API reports the runtime initially stopped
+[PASS] C API reports no initialization failure initially
+[PASS] C17 can initialize the C++20 runtime
+[PASS] C API observes the initialized C++20 runtime
+[PASS] C API reports repeated initialization
+[PASS] C17 can shut down the C++20 runtime
+[PASS] C API observes runtime shutdown
+[PASS] C API reports repeated shutdown
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Runtime.C17ABI" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Runtime.C17ABI" time elapsed: 00:00:00
+----------------------------------------------------------
+
+21/73 Testing: nexora_diagnostic_severity_tests
+21/73 Test: nexora_diagnostic_severity_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_severity_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_severity_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Trace severity name
+[PASS] Info severity name
+[PASS] Warning severity name
+[PASS] Error severity name
+[PASS] Critical severity name
+[PASS] Trace is valid
+[PASS] Critical is valid
+[PASS] Invalid severity is rejected
+
+================================
+Diagnostic Severity Test Results
+Passed: 8
+Failed: 0
+================================
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_severity_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_severity_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+22/73 Testing: nexora_diagnostic_code_tests
+22/73 Test: nexora_diagnostic_code_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_code_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_code_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Code Tests ===
+
+[PASS] Unknown diagnostic code
+[PASS] General failure code
+[PASS] Invalid argument code
+[PASS] Invalid state code
+[PASS] Operation failed code
+[PASS] Runtime initialization failed code
+[PASS] Runtime shutdown failed code
+[PASS] Runtime configuration failed code
+[PASS] Memory allocation failed code
+[PASS] Memory limit exceeded code
+[PASS] Unrecognized diagnostic code fallback
+
+-----------------------------
+Total failures: 0
+All diagnostic code tests passed!
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_code_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_code_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+23/73 Testing: nexora_diagnostic_location_tests
+23/73 Test: nexora_diagnostic_location_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_location_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_location_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Location Tests ===
+
+[PASS] Valid diagnostic location
+[PASS] File name stored correctly
+[PASS] Function name stored correctly
+[PASS] Line number stored correctly
+[PASS] Column number stored correctly
+[PASS] Empty location is invalid
+[PASS] Location with file and line is valid
+
+-----------------------------
+Total failures: 0
+All diagnostic location tests passed!
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_location_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_location_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+24/73 Testing: nexora_diagnostic_event_tests
+24/73 Test: nexora_diagnostic_event_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_event_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_event_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Event Tests ===
+
+[PASS] Default diagnostic event is invalid
+[PASS] Default event has empty message
+[PASS] Valid diagnostic event
+[PASS] Event severity stored
+[PASS] Event code stored
+[PASS] Event message stored
+[PASS] Event location stored
+[PASS] Event thread ID stored
+[PASS] Event with empty message is invalid
+
+-----------------------------
+Total failures: 0
+All diagnostic event tests passed!
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_event_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_event_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+25/73 Testing: nexora_diagnostic_result_tests
+25/73 Test: nexora_diagnostic_result_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_result_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_result_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Result Tests ===
+
+[PASS] Success result reports succeeded
+[PASS] Success result does not report failed
+[PASS] Success result has no event
+[PASS] Failure result reports failed
+[PASS] Failure result does not report succeeded
+[PASS] Failure result contains event
+[PASS] Failure event message preserved
+[PASS] Failure result accepts moved event
+
+-----------------------------
+Total failures: 0
+All diagnostic result tests passed!
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_result_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_result_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+26/73 Testing: nexora_diagnostic_context_tests
+26/73 Test: nexora_diagnostic_context_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_context_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_context_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Context Tests ===
+
+[PASS] Context contains inserted key
+[PASS] Context retrieves stored value
+[PASS] Context retrieves second value
+[PASS] Existing context value can be updated
+[PASS] Updating key does not increase size
+[PASS] Missing key is not contained
+[PASS] Missing key returns nullptr
+[PASS] Clear makes context empty
+[PASS] Clear resets context size
+[PASS] Metadata exposes stored entries
+[PASS] Metadata contains expected service value
+
+-----------------------------
+Total failures: 0
+All diagnostic context tests passed!
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_context_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_context_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+27/73 Testing: nexora_diagnostic_formatter_tests
+27/73 Test: nexora_diagnostic_formatter_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_formatter_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_formatter_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Formatter Tests ===
+
+[PASS] Formatter produces non-empty output
+[PASS] Formatted output contains diagnostic message
+[PASS] Formatted output contains severity
+[PASS] Formatted output contains source file
+[PASS] Formatted output contains function name
+[PASS] Formatter handles event without source location
+
+-----------------------------
+Total failures: 0
+All diagnostic formatter tests passed!
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_formatter_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_formatter_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+28/73 Testing: nexora_diagnostic_collector_tests
+28/73 Test: nexora_diagnostic_collector_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_collector_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_collector_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Collector Tests ===
+
+[PASS] Collector stores two events
+[PASS] Collector is not empty
+[PASS] Snapshot contains all collected events
+[PASS] Snapshot preserves first event
+[PASS] Snapshot preserves second event
+[PASS] Existing snapshot remains unchanged after collection
+[PASS] Collector stores newly collected event
+[PASS] Clear removes all events
+[PASS] Clear resets collector size
+
+-----------------------------
+Total failures: 0
+All diagnostic collector tests passed!
+<end of output>
+Test time =   0.19 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_collector_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_collector_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+29/73 Testing: nexora_diagnostic_filter_tests
+29/73 Test: nexora_diagnostic_filter_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_filter_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_filter_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Filter Tests ===
+
+[PASS] Trace event is filtered out
+[PASS] Info event is filtered out
+[PASS] Warning event is accepted
+[PASS] Error event is accepted
+[PASS] Critical event is accepted
+[PASS] Filter returns two matching events
+[PASS] Filtered results preserve error event
+[PASS] Filtered results preserve critical event
+[PASS] Trace minimum severity accepts trace event
+[PASS] Trace minimum severity accepts critical event
+
+-----------------------------
+Total failures: 0
+All diagnostic filter tests passed!
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_filter_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_filter_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+30/73 Testing: nexora_diagnostic_statistics_tests
+30/73 Test: nexora_diagnostic_statistics_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_statistics_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_statistics_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Statistics Tests ===
+
+[PASS] Initial total count is zero
+[PASS] Initial trace count is zero
+[PASS] Initial error count is zero
+[PASS] Info severity count is correct
+[PASS] Warning severity count is correct
+[PASS] Error severity count is correct
+[PASS] Critical severity count is correct
+[PASS] Total diagnostic count is correct
+[PASS] Reset clears total count
+[PASS] Reset clears error count
+[PASS] Reset clears critical count
+
+-----------------------------
+Total failures: 0
+All diagnostic statistics tests passed!
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_statistics_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_statistics_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+31/73 Testing: nexora_diagnostic_manager_tests
+31/73 Test: nexora_diagnostic_manager_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_manager_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_manager_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Manager Tests ===
+
+[PASS] Manager records two events
+[PASS] Manager total count is correct
+[PASS] Info count is correct
+[PASS] Error count is correct
+[PASS] Manager retrieves all events
+[PASS] First event is preserved
+[PASS] Second event is preserved
+[PASS] Manager filters events by minimum severity
+[PASS] Filtered events contain warning
+[PASS] Filtered events contain error
+[PASS] Clear removes stored events
+[PASS] Clear resets total statistics
+[PASS] Clear returns empty event collection
+
+-----------------------------
+Total failures: 0
+All diagnostic manager tests passed!
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_manager_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_manager_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+32/73 Testing: nexora_diagnostic_reporter_tests
+32/73 Test: nexora_diagnostic_reporter_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_reporter_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_reporter_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Reporter Tests ===
+
+[PASS] Reporter generates expected report
+[PASS] Reporter works through base interface
+[PASS] Reporter handles empty diagnostic message
+
+-----------------------------
+Total failures: 0
+All diagnostic reporter tests passed!
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_reporter_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_reporter_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+33/73 Testing: nexora_diagnostic_sink_tests
+33/73 Test: nexora_diagnostic_sink_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_sink_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Sink Tests ===
+
+[PASS] Sink receives one event
+[PASS] Sink preserves event message
+[PASS] Sink receives multiple events
+[PASS] Sink preserves event order
+[PASS] Sink flush is invoked
+[PASS] Sink supports repeated flush
+[PASS] Sink works through base interface
+[PASS] Base interface invokes flush
+
+-----------------------------
+Total failures: 0
+All diagnostic sink tests passed!
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_sink_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_sink_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+34/73 Testing: nexora_console_diagnostic_sink_tests
+34/73 Test: nexora_console_diagnostic_sink_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_console_diagnostic_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_console_diagnostic_sink_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Console Diagnostic Sink Tests ===
+
+[PASS] Console sink produces output
+[PASS] Console output contains event message
+[PASS] Console output contains severity
+[PASS] Console sink writes multiple events
+[PASS] Console sink preserves event order
+[PASS] Console sink flush preserves written output
+
+-----------------------------
+Total failures: 0
+All console diagnostic sink tests passed!
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_console_diagnostic_sink_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_console_diagnostic_sink_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+35/73 Testing: nexora_file_diagnostic_sink_tests
+35/73 Test: nexora_file_diagnostic_sink_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_file_diagnostic_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_file_diagnostic_sink_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA File Diagnostic Sink Tests ===
+
+[PASS] File sink opens output file
+[PASS] File contains written diagnostic event
+[PASS] Append mode preserves existing content
+[PASS] Append mode writes new content
+[PASS] File contains all written events
+[PASS] File preserves event order
+
+-----------------------------
+Total failures: 0
+All file diagnostic sink tests passed!
+<end of output>
+Test time =   0.21 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_file_diagnostic_sink_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_file_diagnostic_sink_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+36/73 Testing: nexora_json_diagnostic_formatter_tests
+36/73 Test: nexora_json_diagnostic_formatter_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_json_diagnostic_formatter_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_json_diagnostic_formatter_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA JSON Diagnostic Formatter Tests ===
+
+[PASS] JSON formatter produces output
+[PASS] JSON output has object boundaries
+[PASS] JSON output contains message field
+[PASS] JSON output contains event message
+[PASS] JSON output contains severity field
+[PASS] JSON output contains source file
+[PASS] JSON output contains function name
+[PASS] JSON formatter escapes quotation marks
+[PASS] JSON formatter escapes backslashes
+[PASS] JSON formatter handles empty message
+
+-----------------------------
+Total failures: 0
+All JSON diagnostic formatter tests passed!
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_json_diagnostic_formatter_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_json_diagnostic_formatter_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+37/73 Testing: nexora_json_file_diagnostic_sink_tests
+37/73 Test: nexora_json_file_diagnostic_sink_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_json_file_diagnostic_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_json_file_diagnostic_sink_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA JSON File Diagnostic Sink Tests ===
+
+[PASS] JSON diagnostic file opens
+[PASS] JSON diagnostic file contains data
+[PASS] JSON diagnostic file contains written event
+[PASS] Append mode preserves first event
+[PASS] Append mode writes second event
+[PASS] JSON sink writes multiple events
+[PASS] JSON events retain write order
+
+-----------------------------
+Total failures: 0
+All JSON file diagnostic sink tests passed!
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_json_file_diagnostic_sink_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_json_file_diagnostic_sink_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+38/73 Testing: nexora_multi_diagnostic_sink_tests
+38/73 Test: nexora_multi_diagnostic_sink_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_multi_diagnostic_sink_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_multi_diagnostic_sink_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Multi Diagnostic Sink Tests ===
+
+[PASS] Adding a sink increases sink count
+[PASS] First sink receives event
+[PASS] Second sink receives event
+[PASS] All sinks receive the same event message
+[PASS] Flush reaches first sink
+[PASS] Flush reaches second sink
+[PASS] Clearing sinks resets sink count
+[PASS] Adding a null sink throws invalid_argument
+
+-----------------------------
+Total failures: 0
+All multi diagnostic sink tests passed!
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_multi_diagnostic_sink_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_multi_diagnostic_sink_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+39/73 Testing: nexora_diagnostic_dispatcher_tests
+39/73 Test: nexora_diagnostic_dispatcher_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_dispatcher_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_dispatcher_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Dispatcher Tests ===
+
+[PASS] Dispatcher records event in manager
+[PASS] Dispatcher sends event to sink
+[PASS] Sink receives correct event message
+[PASS] Manager records multiple dispatched events
+[PASS] Sink receives multiple dispatched events
+[PASS] Dispatcher forwards flush to sink
+
+-----------------------------
+Total failures: 0
+All diagnostic dispatcher tests passed!
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_dispatcher_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_dispatcher_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+40/73 Testing: nexora_diagnostic_event_factory_tests
+40/73 Test: nexora_diagnostic_event_factory_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_event_factory_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_event_factory_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Event Factory Tests ===
+
+[PASS] Factory creates event with correct message
+[PASS] Factory sets correct severity
+[PASS] Factory sets correct diagnostic code
+[PASS] Factory supports default location
+[PASS] Factory preserves source file
+[PASS] Factory preserves function name
+[PASS] Factory preserves source position
+[PASS] Factory assigns current timestamp
+[PASS] Factory assigns current thread ID
+
+-----------------------------
+Total failures: 0
+All diagnostic event factory tests passed!
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_event_factory_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_event_factory_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+41/73 Testing: nexora_diagnostic_macros_tests
+41/73 Test: nexora_diagnostic_macros_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics/Debug/nexora_diagnostic_macros_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/diagnostics
+"nexora_diagnostic_macros_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+
+=== NEXORA Diagnostic Macros Tests ===
+
+[PASS] Default macro captures source file
+[PASS] Default macro captures function name
+[PASS] Default macro captures line number
+[PASS] Explicit macro captures column number
+[PASS] Explicit macro captures source file
+[PASS] Explicit macro captures function name
+
+-----------------------------
+Total failures: 0
+All diagnostic macros tests passed!
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_diagnostic_macros_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_diagnostic_macros_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+42/73 Testing: nexora_configuration_config_value_tests
+42/73 Test: nexora_configuration_config_value_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_value_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_value_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigValue tests completed successfully.
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_value_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_value_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+43/73 Testing: nexora_configuration_config_type_tests
+43/73 Test: nexora_configuration_config_type_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_type_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_type_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigType tests completed successfully.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_type_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_type_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+44/73 Testing: nexora_configuration_config_error_tests
+44/73 Test: nexora_configuration_config_error_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_error_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_error_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigError tests completed successfully.
+<end of output>
+Test time =   0.33 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_error_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_error_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+45/73 Testing: nexora_configuration_config_result_tests
+45/73 Test: nexora_configuration_config_result_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_result_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_result_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigResult tests completed successfully.
+<end of output>
+Test time =   0.31 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_result_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_result_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+46/73 Testing: nexora_configuration_config_entry_tests
+46/73 Test: nexora_configuration_config_entry_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_entry_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_entry_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigEntry tests completed successfully.
+<end of output>
+Test time =   0.31 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_entry_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_entry_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+47/73 Testing: nexora_configuration_config_store_tests
+47/73 Test: nexora_configuration_config_store_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_store_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_store_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigStore tests completed successfully.
+<end of output>
+Test time =   0.38 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_store_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_store_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+48/73 Testing: nexora_configuration_config_defaults_tests
+48/73 Test: nexora_configuration_config_defaults_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_defaults_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_defaults_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigDefaults tests completed successfully.
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_defaults_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_defaults_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+49/73 Testing: nexora_configuration_config_validator_tests
+49/73 Test: nexora_configuration_config_validator_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_validator_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_validator_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigValidator tests completed successfully.
+<end of output>
+Test time =   0.21 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_validator_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_validator_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+50/73 Testing: nexora_configuration_config_parser_tests
+50/73 Test: nexora_configuration_config_parser_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_parser_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_parser_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigParser interface tests
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_parser_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_parser_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+51/73 Testing: nexora_configuration_config_serializer_tests
+51/73 Test: nexora_configuration_config_serializer_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_serializer_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_serializer_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigSerializer interface tests
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_serializer_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_serializer_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+52/73 Testing: nexora_configuration_json_config_parser_tests
+52/73 Test: nexora_configuration_json_config_parser_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_json_config_parser_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_json_config_parser_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] JsonConfigParser tests
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_json_config_parser_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_json_config_parser_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+53/73 Testing: nexora_configuration_json_config_serializer_tests
+53/73 Test: nexora_configuration_json_config_serializer_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_json_config_serializer_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_json_config_serializer_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] JsonConfigSerializer tests
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_json_config_serializer_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_json_config_serializer_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+54/73 Testing: nexora_configuration_environment_config_tests
+54/73 Test: nexora_configuration_environment_config_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_environment_config_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_environment_config_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] EnvironmentConfig tests
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_environment_config_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_environment_config_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+55/73 Testing: nexora_configuration_config_file_tests
+55/73 Test: nexora_configuration_config_file_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_file_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_file_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigFile tests
+<end of output>
+Test time =   0.19 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_file_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_file_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+56/73 Testing: nexora_configuration_config_loader_tests
+56/73 Test: nexora_configuration_config_loader_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_loader_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_loader_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigLoader tests
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_loader_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_loader_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/73 Testing: nexora_configuration_config_watcher_tests
+57/73 Test: nexora_configuration_config_watcher_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_watcher_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_watcher_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigWatcher tests
+<end of output>
+Test time =   0.58 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_watcher_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_watcher_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/73 Testing: nexora_configuration_config_manager_tests
+58/73 Test: nexora_configuration_config_manager_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_manager_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_manager_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigManager tests
+<end of output>
+Test time =   0.26 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_manager_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_manager_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/73 Testing: nexora_configuration_config_section_tests
+59/73 Test: nexora_configuration_config_section_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_section_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_section_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigSection tests
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_section_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_section_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/73 Testing: nexora_configuration_config_schema_tests
+60/73 Test: nexora_configuration_config_schema_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_schema_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_schema_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigSchema tests
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_schema_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_schema_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/73 Testing: nexora_configuration_config_snapshot_tests
+61/73 Test: nexora_configuration_config_snapshot_tests
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration/Debug/nexora_configuration_config_snapshot_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/configuration
+"nexora_configuration_config_snapshot_tests" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] ConfigSnapshot tests
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"nexora_configuration_config_snapshot_tests" end time: Dec 16 01:41 India Standard Time
+"nexora_configuration_config_snapshot_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/73 Testing: NEXORA.Events.EventBus
+62/73 Test: NEXORA.Events.EventBus
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/events/Debug/nexora_event_bus_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/events
+"NEXORA.Events.EventBus" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] EventBus tests completed successfully.
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Events.EventBus" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Events.EventBus" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/73 Testing: NEXORA.Threading.Thread
+63/73 Test: NEXORA.Threading.Thread
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/threading/Debug/nexora_thread_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/threading
+"NEXORA.Threading.Thread" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Thread tests completed successfully.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Threading.Thread" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Threading.Thread" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/73 Testing: NEXORA.Threading.TaskScheduler
+64/73 Test: NEXORA.Threading.TaskScheduler
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/task_scheduler/Debug/nexora_task_scheduler_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/task_scheduler
+"NEXORA.Threading.TaskScheduler" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Task Scheduler tests completed successfully.
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Threading.TaskScheduler" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Threading.TaskScheduler" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/73 Testing: NEXORA.Memory.MemoryManagement
+65/73 Test: NEXORA.Memory.MemoryManagement
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/memory/Debug/nexora_memory_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/memory
+"NEXORA.Memory.MemoryManagement" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] Memory management tests completed successfully.
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Memory.MemoryManagement" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Memory.MemoryManagement" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/73 Testing: NEXORA.IPC.FrameCodec
+66/73 Test: NEXORA.IPC.FrameCodec
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/ipc/Debug/nexora_ipc_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/ipc
+"NEXORA.IPC.FrameCodec" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+[PASS] IPC frame codec tests completed successfully.
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.IPC.FrameCodec" end time: Dec 16 01:41 India Standard Time
+"NEXORA.IPC.FrameCodec" time elapsed: 00:00:00
+----------------------------------------------------------
+
+67/73 Testing: NEXORA.Platform.CppBridge
+67/73 Test: NEXORA.Platform.CppBridge
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/platform/Debug/nexora_platform_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/platform
+"NEXORA.Platform.CppBridge" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA C++ Platform bridge tests passed.
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Platform.CppBridge" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Platform.CppBridge" time elapsed: 00:00:00
+----------------------------------------------------------
+
+68/73 Testing: NEXORA.Filesystem.CppBridge
+68/73 Test: NEXORA.Filesystem.CppBridge
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/filesystem/Debug/nexora_filesystem_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/filesystem
+"NEXORA.Filesystem.CppBridge" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA C++ Filesystem bridge tests passed.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Filesystem.CppBridge" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Filesystem.CppBridge" time elapsed: 00:00:00
+----------------------------------------------------------
+
+69/73 Testing: NEXORA.Filesystem.SandboxPathPolicy
+69/73 Test: NEXORA.Filesystem.SandboxPathPolicy
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/filesystem/Debug/nexora_sandbox_root_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/filesystem
+"NEXORA.Filesystem.SandboxPathPolicy" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+NEXORA sandbox handle tests passed.
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Filesystem.SandboxPathPolicy" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Filesystem.SandboxPathPolicy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+70/73 Testing: NEXORA.Cryptography.KeyLifecycle
+70/73 Test: NEXORA.Cryptography.KeyLifecycle
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography/Debug/nexora_cryptography_key_lifecycle_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography
+"NEXORA.Cryptography.KeyLifecycle" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+Key lifecycle validation, rotation, revocation and rollback tests passed.
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Cryptography.KeyLifecycle" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Cryptography.KeyLifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+71/73 Testing: NEXORA.Cryptography.algorithm
+71/73 Test: NEXORA.Cryptography.algorithm
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography/Debug/nexora_cryptography_algorithm_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography
+"NEXORA.Cryptography.algorithm" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+Cryptography algorithm tests passed.
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Cryptography.algorithm" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Cryptography.algorithm" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/73 Testing: NEXORA.Cryptography.policy
+72/73 Test: NEXORA.Cryptography.policy
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography/Debug/nexora_cryptography_policy_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography
+"NEXORA.Cryptography.policy" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+Cryptography policy tests passed.
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Cryptography.policy" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Cryptography.policy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+73/73 Testing: NEXORA.Cryptography.registry
+73/73 Test: NEXORA.Cryptography.registry
+Command: "C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography/Debug/nexora_cryptography_registry_tests.exe"
+Directory: C:/Users/ABIR/OneDrive/Desktop/hacathon/Nexora/build-pr20/core/cpp/cryptography
+"NEXORA.Cryptography.registry" start time: Dec 16 01:41 India Standard Time
+Output:
+----------------------------------------------------------
+Cryptography registry tests passed.
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"NEXORA.Cryptography.registry" end time: Dec 16 01:41 India Standard Time
+"NEXORA.Cryptography.registry" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 16 01:41 India Standard Time
+
+cryptography =   0.65 sec*proc
+
+security =   0.65 sec*proc
+

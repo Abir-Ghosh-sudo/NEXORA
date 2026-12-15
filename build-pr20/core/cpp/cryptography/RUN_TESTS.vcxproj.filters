@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\ABIR\OneDrive\Desktop\hacathon\Nexora\build-pr20\CMakeFiles\3cfabec4fa3d67cb12000c33f9d5f847\RUN_TESTS_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{648B4913-EB3C-336D-B20A-C9A4CBA84E03}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
