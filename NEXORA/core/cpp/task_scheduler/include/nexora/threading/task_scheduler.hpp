@@ -176,6 +176,8 @@ public:
                 );
             }
 
+            // Never wrap the FIFO tie-breaker: after exhaustion, reject new
+            // submissions rather than allowing older tasks to sort after newer ones.
             if (nextSequence_ == std::numeric_limits<std::size_t>::max()) {
                 throw std::overflow_error("NEXORA TaskScheduler task sequence exhausted");
             }
@@ -217,6 +219,8 @@ public:
         // Only one caller may transition shutdown or join the worker set.
         // Check worker context before taking this lock: a worker must never
         // block behind an external shutdown that is waiting to join it.
+        // The lifecycle lock covers the state transition and every worker join.
+        // A second caller waits here and observes an already-joined worker set.
         std::lock_guard<std::mutex> shutdownLock(shutdownMutex_);
 
         std::vector<std::function<void()>> cancellations;
