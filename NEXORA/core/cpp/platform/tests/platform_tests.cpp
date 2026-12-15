@@ -23,6 +23,11 @@ int main()
     const auto emptyNameResult = Environment::get("");
     assert(emptyNameResult.hasError());
 
+    const std::string embeddedNulName("PATH\\0IGNORED", 12);
+    const auto embeddedNulResult = Environment::get(embeddedNulName);
+    assert(embeddedNulResult.hasError());
+    assert(embeddedNulResult.error().code == nexora::runtime::ErrorCode::ConfigurationInvalid);
+
     const auto missingResult =
         Environment::get("NEXORA_CPP_TEST_MISSING_ENV_9A31");
     assert(missingResult.hasError());

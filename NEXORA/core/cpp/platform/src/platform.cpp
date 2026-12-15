@@ -86,11 +86,11 @@ runtime::Result<SystemInfo> Platform::systemInfo()
 
 runtime::Result<std::string> Environment::get(const std::string& name)
 {
-    if (name.empty()) {
+    if (name.empty() || name.find('\0') != std::string::npos) {
         return runtime::Result<std::string>::failure(
             makePlatformError(
                 runtime::ErrorCode::ConfigurationInvalid,
-                "Environment variable name cannot be empty."
+                "Environment variable name must be non-empty and cannot contain NUL."
             )
         );
     }

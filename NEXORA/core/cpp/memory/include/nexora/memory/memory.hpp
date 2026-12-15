@@ -2,6 +2,8 @@
 #include <cstddef>
 #include <exception>
 #include <memory_resource>
+#include <limits>
+#include <new>
 #include <mutex>
 #include <stdexcept>
 #include <unordered_map>
@@ -30,6 +32,12 @@ private:
     struct Allocation { std::size_t bytes; std::size_t alignment; };
     void* do_allocate(std::size_t bytes, std::size_t alignment) override {
         std::lock_guard<std::mutex> lock(mutex_);
+        constexpr auto maxValue = std::numeric_limits<std::size_t>::max();
+        if (bytes > maxValue - stats_.currentBytes ||
+            stats_.currentAllocations == maxValue ||
+            stats_.totalAllocations == maxValue) {
+            throw std::bad_alloc();
+        }
         void* pointer = upstream_->allocate(bytes, alignment);
         try {
             const auto inserted = allocations_.emplace(pointer, Allocation{bytes, alignment});
