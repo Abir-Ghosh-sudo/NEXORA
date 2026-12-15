@@ -23,3 +23,12 @@ NEXORA/build-ninja/
 *.DS_Store
 Thumbs.db
 
+
+# Local build output and generated tooling state
+/build-pr*/
+/build-*/
+/cmake-build-*/
+/build/
+/NEXORA/build/
+/website/.wrangler/
+**/.wrangler/
