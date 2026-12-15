@@ -13,33 +13,35 @@ on:
 
 jobs:
   build-and-test:
-    name: ${{ matrix.build_type }} Build and Test
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }} / ${{ matrix.build_type }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         build_type: [Debug, Release, RelWithDebInfo, MinSizeRel]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake and Ninja
+      - name: Install Linux build tools
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++
+          sudo apt-get install -y cmake g++
 
       - name: Configure NEXORA
         run: |
-          cmake -S NEXORA -B NEXORA/build -G Ninja \
+          cmake -S NEXORA -B NEXORA/build \
             -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
             -DNEXORA_BUILD_TESTS=ON
 
       - name: Build NEXORA
-        run: cmake --build NEXORA/build --parallel
+        run: cmake --build NEXORA/build --config ${{ matrix.build_type }} --parallel
 
       - name: Run Tests
-        run: ctest --test-dir NEXORA/build --output-on-failure
+        run: ctest --test-dir NEXORA/build -C ${{ matrix.build_type }} --output-on-failure
 
   sanitizers:
     name: AddressSanitizer + UndefinedBehaviorSanitizer
@@ -49,14 +51,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install CMake and Ninja
+      - name: Install Linux build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++
+          sudo apt-get install -y cmake g++
 
       - name: Configure sanitized build
         run: |
-          cmake -S NEXORA -B NEXORA/build-sanitized -G Ninja \
+          cmake -S NEXORA -B NEXORA/build-sanitized \
             -DCMAKE_BUILD_TYPE=Debug \
             -DNEXORA_BUILD_TESTS=ON \
             -DNEXORA_ENABLE_SANITIZERS=ON
