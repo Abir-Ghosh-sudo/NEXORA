@@ -87,6 +87,32 @@ cmake --build NEXORA/build --parallel
 ctest --test-dir NEXORA/build --output-on-failure
 ```
 
+### CMake presets
+
+The repository also provides portable configure, build, and test presets. They use the platform's default CMake generator:
+
+```bash
+# Configure and build Debug
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+
+# Configure and build Release
+cmake --preset release
+cmake --build --preset release
+
+# Configure and build with AddressSanitizer + UndefinedBehaviorSanitizer
+cmake --preset sanitized
+cmake --build --preset sanitized
+ctest --preset sanitized
+
+# Configure and build without test targets
+cmake --preset production
+cmake --build --preset production
+```
+
+Use `CMakeUserPresets.json` for machine-specific local overrides; it is intentionally ignored by Git.
+
 ### Windows (Visual Studio)
 
 ```powershell
