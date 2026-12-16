@@ -168,9 +168,20 @@ if(NEXORA_BUILD_TESTS)
     function(nexora_enable_test_assertions target_name)
         if(MSVC)
             target_compile_options(${target_name} PRIVATE /UNDEBUG)
-        elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
-               CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(${target_name} PRIVATE -UNDEBUG)
+        else()
+            # Select flags independently for C and C++ so mixed compiler
+            # configurations do not silently skip assertion enablement.
+            if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+                target_compile_options(${target_name} PRIVATE
+                    "$<$<COMPILE_LANGUAGE:C>:-UNDEBUG>"
+                )
+            endif()
+
+            if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+                target_compile_options(${target_name} PRIVATE
+                    "$<$<COMPILE_LANGUAGE:CXX>:-UNDEBUG>"
+                )
+            endif()
         endif()
     endfunction()
 
