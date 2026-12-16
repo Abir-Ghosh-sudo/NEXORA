@@ -39,6 +39,8 @@ if(NEXORA_BUILD_TESTS)
             ${source}
         )
 
+        nexora_enable_test_assertions(${target})
+
         target_link_libraries(
             ${target}
             PRIVATE
