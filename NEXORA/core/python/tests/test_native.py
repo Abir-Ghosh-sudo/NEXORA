@@ -11,7 +11,7 @@ class ByteBufferTests(unittest.TestCase):
         self.assertEqual(buffer.to_bytes(), b"")
 
     def test_create_buffer_from_bytes_like_data(self):
-        payload = bytearray(b"NEXORA\\x00Python")
+        payload = bytearray(b"NEXORA\x00Python")
         buffer = create_buffer(memoryview(payload))
 
         self.assertEqual(buffer.to_bytes(), bytes(payload))
