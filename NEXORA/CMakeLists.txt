@@ -74,6 +74,13 @@ else()
             RelWithDebInfo
             MinSizeRel
     )
+
+    if(NOT CMAKE_BUILD_TYPE MATCHES "^(Debug|Release|RelWithDebInfo|MinSizeRel)$")
+        message(FATAL_ERROR
+            "Unsupported CMAKE_BUILD_TYPE='${CMAKE_BUILD_TYPE}'. "
+            "Choose Debug, Release, RelWithDebInfo, or MinSizeRel."
+        )
+    endif()
 endif()
 
 # ============================================================
