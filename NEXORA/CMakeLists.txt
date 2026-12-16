@@ -149,6 +149,12 @@ if(NEXORA_ENABLE_SANITIZERS)
     include(CheckCXXCompilerFlag)
     include(CheckLinkerFlag)
 
+    # Compiler-flag probes also link a small test executable. Supply the
+    # sanitizer runtime at link time so the probe measures compiler support,
+    # rather than failing on unresolved sanitizer runtime symbols.
+    set(_NEXORA_SAVED_REQUIRED_LINK_OPTIONS "${CMAKE_REQUIRED_LINK_OPTIONS}")
+    list(APPEND CMAKE_REQUIRED_LINK_OPTIONS "-fsanitize=address,undefined")
+
     check_c_compiler_flag(
         "-fsanitize=address,undefined"
         NEXORA_C_HAS_ADDRESS_UNDEFINED_SANITIZERS
@@ -157,6 +163,9 @@ if(NEXORA_ENABLE_SANITIZERS)
         "-fsanitize=address,undefined"
         NEXORA_CXX_HAS_ADDRESS_UNDEFINED_SANITIZERS
     )
+
+    set(CMAKE_REQUIRED_LINK_OPTIONS "${_NEXORA_SAVED_REQUIRED_LINK_OPTIONS}")
+    unset(_NEXORA_SAVED_REQUIRED_LINK_OPTIONS)
     check_c_compiler_flag(
         "-fno-omit-frame-pointer"
         NEXORA_C_HAS_FRAME_POINTER_FLAG
