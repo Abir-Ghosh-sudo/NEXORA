@@ -16,6 +16,8 @@ if(NEXORA_BUILD_TESTS)
     add_executable(nexora_c_foundation_tests
         tests/byte_buffer_tests.c
     )
+
+    nexora_enable_test_assertions(nexora_c_foundation_tests)
     target_link_libraries(nexora_c_foundation_tests
         PRIVATE NEXORA::CFoundation NEXORA::BuildOptions
     )
