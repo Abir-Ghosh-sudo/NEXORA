@@ -15,7 +15,7 @@
 
 static int nexora_environment_name_valid(const char *name)
 {
-    return name != NULL && name[0] != '\\0' && strchr(name, '=') == NULL;
+    return name != NULL && name[0] != '\0' && strchr(name, '=') == NULL;
 }
 
 nexora_status_t nexora_environment_set(const char *name, const char *value)
