@@ -92,7 +92,7 @@ static void test_self_append_without_growth(void)
     assert(nexora_byte_buffer_append(&buffer, buffer.data + 1U, 2U) ==
         NEXORA_STATUS_OK);
     assert(buffer.size == 6U);
-    assert(memcmp(buffer.data, "\\x01\\x02\\x03\\x04\\x02\\x03", 6U) == 0);
+    assert(memcmp(buffer.data, "\x01\x02\x03\x04\x02\x03", 6U) == 0);
 
     nexora_byte_buffer_dispose(&buffer);
 }
