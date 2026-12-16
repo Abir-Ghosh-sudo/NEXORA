@@ -32,6 +32,10 @@ nexora_status_t nexora_byte_buffer_reserve(
     size_t minimum_capacity
 );
 
+/*
+ * Append bytes to the buffer. data may refer to an initialized range within
+ * buffer->data; that range remains valid even when append grows the buffer.
+ */
 nexora_status_t nexora_byte_buffer_append(
     nexora_byte_buffer_t *buffer,
     const uint8_t *data,
