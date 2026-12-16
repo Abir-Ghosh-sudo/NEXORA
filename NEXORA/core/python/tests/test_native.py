@@ -161,7 +161,7 @@ class FileSystemTests(unittest.TestCase):
             read_file("")
 
         with self.assertRaises(ValueError):
-            read_file("invalid\\x00path")
+            read_file("invalid\x00path")
 
     def test_directory_cannot_be_removed_as_a_file(self):
         with tempfile.TemporaryDirectory() as directory:
