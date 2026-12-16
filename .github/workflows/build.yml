@@ -39,6 +39,28 @@ jobs:
       - name: Run Tests
         run: ctest --test-dir NEXORA/build -C ${{ matrix.build_type }} --output-on-failure
 
+  minimum-cmake:
+    name: Ubuntu / Minimum CMake 3.25
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake 3.25
+        run: |
+          python -m pip install --user cmake==3.25.2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify minimum CMake version
+        run: cmake --version
+
+      - name: Configure minimum-version build
+        run: cmake -S NEXORA -B NEXORA/build-minimum-cmake -DCMAKE_BUILD_TYPE=Debug -DNEXORA_BUILD_TESTS=ON
+
+      - name: Build minimum-version targets
+        run: cmake --build NEXORA/build-minimum-cmake --parallel
+
   production-build:
     name: Linux / Tests Disabled
     runs-on: ubuntu-latest
