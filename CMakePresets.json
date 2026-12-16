@@ -10,7 +10,6 @@
       "name": "debug",
       "displayName": "NEXORA Debug",
       "description": "Configure the full NEXORA development build with tests enabled.",
-      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
