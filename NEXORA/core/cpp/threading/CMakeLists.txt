@@ -13,6 +13,7 @@ target_link_libraries(nexora_threading INTERFACE NEXORA::BuildOptions Threads::T
 
 if(NEXORA_BUILD_TESTS)
     add_executable(nexora_thread_tests tests/thread_tests.cpp)
+    nexora_enable_test_assertions(nexora_thread_tests)
     target_link_libraries(nexora_thread_tests PRIVATE NEXORA::Threading NEXORA::BuildOptions)
     add_test(NAME NEXORA.Threading.Thread COMMAND nexora_thread_tests)
 endif()
