@@ -49,6 +49,21 @@ class ByteBufferTests(unittest.TestCase):
         buffer.append(b"reused")
         self.assertEqual(buffer.to_bytes(), b"reused")
 
+    def test_reserve_grows_capacity_without_changing_contents(self):
+        buffer = ByteBuffer()
+        buffer.append(b"keep")
+
+        buffer.reserve(256)
+
+        self.assertGreaterEqual(buffer.capacity, 256)
+        self.assertEqual(buffer.to_bytes(), b"keep")
+
+    def test_reserve_rejects_negative_capacity(self):
+        buffer = ByteBuffer()
+
+        with self.assertRaises(ValueError):
+            buffer.reserve(-1)
+
     def test_empty_append_is_a_noop(self):
         buffer = ByteBuffer()
         buffer.append(b"")
