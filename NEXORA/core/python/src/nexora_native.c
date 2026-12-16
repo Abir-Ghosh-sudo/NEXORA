@@ -162,9 +162,7 @@ static Py_ssize_t nexora_byte_buffer_length(NexoraByteBufferObject *self)
     return (Py_ssize_t)self->buffer.size;
 }
 
-static PySequenceMethods nexora_byte_buffer_sequence_methods = {
-    .sq_length = (lenfunc)nexora_byte_buffer_length
-};
+static PySequenceMethods nexora_byte_buffer_sequence_methods = {0};
 
 static PyObject *nexora_byte_buffer_get_size(
     NexoraByteBufferObject *self,
@@ -255,6 +253,9 @@ static PyModuleDef nexora_native_module = {
 PyMODINIT_FUNC PyInit__native(void)
 {
     PyObject *module;
+
+    nexora_byte_buffer_sequence_methods.sq_length =
+        (lenfunc)nexora_byte_buffer_length;
 
     NexoraByteBufferType.tp_name = "nexora.ByteBuffer";
     NexoraByteBufferType.tp_basicsize = sizeof(NexoraByteBufferObject);
