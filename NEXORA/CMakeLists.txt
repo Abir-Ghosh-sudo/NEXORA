@@ -290,6 +290,11 @@ if(NEXORA_BUILD_TESTS)
             target_compile_options(${target_name} PRIVATE
                 "$<$<COMPILE_LANGUAGE:C>:-UNDEBUG>"
             )
+        else()
+            message(FATAL_ERROR
+                "Cannot guarantee enabled assert() checks for C compiler "
+                "'${CMAKE_C_COMPILER_ID}'."
+            )
         endif()
 
         if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
@@ -299,6 +304,11 @@ if(NEXORA_BUILD_TESTS)
         elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
             target_compile_options(${target_name} PRIVATE
                 "$<$<COMPILE_LANGUAGE:CXX>:-UNDEBUG>"
+            )
+        else()
+            message(FATAL_ERROR
+                "Cannot guarantee enabled assert() checks for C++ compiler "
+                "'${CMAKE_CXX_COMPILER_ID}'."
             )
         endif()
     endfunction()
