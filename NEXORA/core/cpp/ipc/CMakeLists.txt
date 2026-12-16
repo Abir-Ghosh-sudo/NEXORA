@@ -14,6 +14,7 @@ target_link_libraries(nexora_ipc PUBLIC NEXORA::BuildOptions Threads::Threads)
 
 if(NEXORA_BUILD_TESTS)
     add_executable(nexora_ipc_tests tests/ipc_tests.cpp)
+    nexora_enable_test_assertions(nexora_ipc_tests)
     target_link_libraries(nexora_ipc_tests PRIVATE NEXORA::IPC NEXORA::BuildOptions Threads::Threads)
     add_test(NAME NEXORA.IPC.LocalTransport COMMAND nexora_ipc_tests)
 endif()
