@@ -91,6 +91,28 @@ jobs:
       - name: Build production targets
         run: cmake --build NEXORA/build-production --parallel
 
+  thread-sanitizer:
+    name: ThreadSanitizer
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ python3-dev
+
+      - name: Configure ThreadSanitizer build
+        run: cmake -S NEXORA -B NEXORA/build-tsan -DCMAKE_BUILD_TYPE=Debug -DNEXORA_BUILD_TESTS=ON -DNEXORA_ENABLE_THREAD_SANITIZER=ON
+
+      - name: Build ThreadSanitizer targets
+        run: cmake --build NEXORA/build-tsan --parallel
+
+      - name: Run ThreadSanitizer tests
+        run: ctest --test-dir NEXORA/build-tsan --output-on-failure
+
   sanitizers:
     name: AddressSanitizer + UndefinedBehaviorSanitizer
     runs-on: ubuntu-latest
