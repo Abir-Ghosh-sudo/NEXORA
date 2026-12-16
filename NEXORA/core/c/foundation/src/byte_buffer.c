@@ -82,6 +82,8 @@ nexora_status_t nexora_byte_buffer_append(
 )
 {
     size_t required_size;
+    size_t source_offset = 0U;
+    int source_is_internal = 0;
     nexora_status_t status;
 
     if (buffer == NULL || (data == NULL && length != 0U)) {
@@ -90,6 +92,26 @@ nexora_status_t nexora_byte_buffer_append(
 
     if (length == 0U) {
         return NEXORA_STATUS_OK;
+    }
+
+    /*
+     * Preserve the offset when appending a slice of this buffer: reserve may
+     * move the allocation, invalidating the caller's original data pointer.
+     * Only initialized bytes are valid as an internal append source.
+     */
+    if (buffer->data != NULL) {
+        const uintptr_t base_address = (uintptr_t)buffer->data;
+        const uintptr_t source_address = (uintptr_t)data;
+
+        if (source_address >= base_address &&
+            source_address - base_address < buffer->capacity) {
+            source_offset = (size_t)(source_address - base_address);
+            if (source_offset > buffer->size ||
+                length > buffer->size - source_offset) {
+                return NEXORA_STATUS_INVALID_ARGUMENT;
+            }
+            source_is_internal = 1;
+        }
     }
 
     if (nexora_size_add_overflows(buffer->size, length)) {
@@ -102,12 +124,15 @@ nexora_status_t nexora_byte_buffer_append(
         return status;
     }
 
-    /*
-     * The source range must not alias buffer->data: reserve may move the
-     * allocation. Callers that append existing contents should copy them
-     * to a separate temporary buffer first.
-     */
-    (void)memcpy(buffer->data + buffer->size, data, length);
+    if (source_is_internal) {
+        (void)memmove(
+            buffer->data + buffer->size,
+            buffer->data + source_offset,
+            length
+        );
+    } else {
+        (void)memcpy(buffer->data + buffer->size, data, length);
+    }
     buffer->size = required_size;
     return NEXORA_STATUS_OK;
 }
