@@ -49,9 +49,7 @@ if(NEXORA_BUILD_TESTS)
         add_executable(${target}
             ${source}
         )
-    nexora_enable_test_assertions(add_executable(${target}
-            ${source}
-        ))
+        nexora_enable_test_assertions(${target})
 
         target_link_libraries(${target}
             PRIVATE
@@ -130,10 +128,7 @@ if(NEXORA_BUILD_TESTS)
         nexora_runtime_c_api_tests
         tests/runtime_c_api_tests.c
     )
-    nexora_enable_test_assertions(add_executable(
-        nexora_runtime_c_api_tests
-        tests/runtime_c_api_tests.c
-    ))
+    nexora_enable_test_assertions(nexora_runtime_c_api_tests)
 
     target_link_libraries(
         nexora_runtime_c_api_tests
