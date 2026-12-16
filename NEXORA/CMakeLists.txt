@@ -108,8 +108,8 @@ if(MSVC)
         )
     endif()
 
-elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang" AND
-       CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM" AND
+       CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
     include(CheckCCompilerFlag)
     include(CheckCXXCompilerFlag)
 
