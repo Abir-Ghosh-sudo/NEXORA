@@ -26,6 +26,12 @@ add_library(
     ALIAS nexora_configuration
 )
 
+target_link_libraries(
+    nexora_configuration
+    INTERFACE
+        NEXORA::BuildOptions
+)
+
 # ============================================================
 # Configuration Tests
 # ============================================================
