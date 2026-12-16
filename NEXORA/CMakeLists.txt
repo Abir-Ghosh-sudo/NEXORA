@@ -43,6 +43,15 @@ option(
     OFF
 )
 
+set(
+    NEXORA_TEST_TIMEOUT
+    "120"
+    CACHE STRING "Default timeout in seconds for NEXORA tests"
+)
+if(NOT NEXORA_TEST_TIMEOUT MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "NEXORA_TEST_TIMEOUT must be a positive integer.")
+endif()
+
 # ============================================================
 # Build Configuration
 # ============================================================
@@ -65,6 +74,13 @@ else()
             RelWithDebInfo
             MinSizeRel
     )
+
+    if(NOT CMAKE_BUILD_TYPE MATCHES "^(Debug|Release|RelWithDebInfo|MinSizeRel)$")
+        message(FATAL_ERROR
+            "Unsupported CMAKE_BUILD_TYPE='${CMAKE_BUILD_TYPE}'. "
+            "Choose Debug, Release, RelWithDebInfo, or MinSizeRel."
+        )
+    endif()
 endif()
 
 # ============================================================
@@ -108,25 +124,39 @@ if(MSVC)
         )
     endif()
 
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(
-        nexora_build_options
-        INTERFACE
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wall>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wextra>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wpedantic>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wconversion>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wsign-conversion>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wshadow>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wformat=2>
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM" AND
+       CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
+    include(CheckCCompilerFlag)
+    include(CheckCXXCompilerFlag)
+    include(CMakePushCheckState)
+
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_FLAGS "-Werror")
+
+    function(nexora_add_checked_warning_flag flag)
+        string(MAKE_C_IDENTIFIER "${flag}" flag_id)
+        check_c_compiler_flag("${flag}" "NEXORA_C_SUPPORTS_${flag_id}")
+        if(NEXORA_C_SUPPORTS_${flag_id})
+            target_compile_options(nexora_build_options INTERFACE
+                "$<$<COMPILE_LANGUAGE:C>:${flag}>")
+        endif()
+        check_cxx_compiler_flag("${flag}" "NEXORA_CXX_SUPPORTS_${flag_id}")
+        if(NEXORA_CXX_SUPPORTS_${flag_id})
+            target_compile_options(nexora_build_options INTERFACE
+                "$<$<COMPILE_LANGUAGE:CXX>:${flag}>")
+        endif()
+    endfunction()
+
+    foreach(warning_flag IN ITEMS
+        -Wall -Wextra -Wpedantic -Wconversion
+        -Wsign-conversion -Wshadow -Wformat=2
     )
+        nexora_add_checked_warning_flag("${warning_flag}")
+    endforeach()
+    cmake_pop_check_state()
 
     if(NEXORA_WARNINGS_AS_ERRORS)
-        target_compile_options(
-            nexora_build_options
-            INTERFACE
-                -Werror
-        )
+        target_compile_options(nexora_build_options INTERFACE -Werror)
     endif()
 endif()
 
@@ -135,24 +165,27 @@ endif()
 # ============================================================
 
 if(NEXORA_ENABLE_SANITIZERS)
-    # The current sanitizer configuration is intentionally limited to
-    # GCC/Clang toolchains using the GNU-style driver interface.
     if(MSVC OR
-       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR
-       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang" OR
+       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         message(FATAL_ERROR
-            "NEXORA_ENABLE_SANITIZERS requires GCC or Clang for both C and C++."
+            "NEXORA_ENABLE_SANITIZERS requires GCC, Clang, or AppleClang for both C and C++."
         )
     endif()
 
     include(CheckCCompilerFlag)
     include(CheckCXXCompilerFlag)
     include(CheckLinkerFlag)
+    include(CMakePushCheckState)
 
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_LINK_OPTIONS "-fsanitize=address,undefined")
     check_c_compiler_flag("-fsanitize=address,undefined"
         NEXORA_C_HAS_ADDRESS_UNDEFINED_SANITIZERS)
     check_cxx_compiler_flag("-fsanitize=address,undefined"
         NEXORA_CXX_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+    cmake_pop_check_state()
+
     check_c_compiler_flag("-fno-omit-frame-pointer"
         NEXORA_C_HAS_FRAME_POINTER_FLAG)
     check_cxx_compiler_flag("-fno-omit-frame-pointer"
@@ -175,12 +208,9 @@ if(NEXORA_ENABLE_SANITIZERS)
     endif()
 
     target_compile_options(nexora_build_options INTERFACE
-        -fsanitize=address,undefined
-        -fno-omit-frame-pointer
-    )
+        -fsanitize=address,undefined -fno-omit-frame-pointer)
     target_link_options(nexora_build_options INTERFACE
-        -fsanitize=address,undefined
-    )
+        -fsanitize=address,undefined)
 endif()
 
 # ============================================================
@@ -194,19 +224,26 @@ if(NEXORA_BUILD_TESTS)
     # Keep assert()-based checks enabled only in test executables.
     # This avoids leaking /UNDEBUG or -UNDEBUG into production targets.
     function(nexora_enable_test_assertions target_name)
-        if(MSVC)
-            target_compile_options(${target_name} PRIVATE /UNDEBUG)
+        if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:C>:/UNDEBUG>")
+        elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:C>:-UNDEBUG>")
         else()
-            if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-                target_compile_options(${target_name} PRIVATE
-                    "$<$<COMPILE_LANGUAGE:C>:-UNDEBUG>"
-                )
-            endif()
-            if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-                target_compile_options(${target_name} PRIVATE
-                    "$<$<COMPILE_LANGUAGE:CXX>:-UNDEBUG>"
-                )
-            endif()
+            message(FATAL_ERROR
+                "Cannot guarantee enabled assert() checks for C compiler '${CMAKE_C_COMPILER_ID}'.")
+        endif()
+
+        if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:CXX>:/UNDEBUG>")
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:CXX>:-UNDEBUG>")
+        else()
+            message(FATAL_ERROR
+                "Cannot guarantee enabled assert() checks for C++ compiler '${CMAKE_CXX_COMPILER_ID}'.")
         endif()
     endfunction()
 
@@ -227,7 +264,9 @@ message(STATUS "Version       : ${PROJECT_VERSION}")
 message(STATUS "C Standard    : C${CMAKE_C_STANDARD}")
 message(STATUS "C++ Standard  : C++${CMAKE_CXX_STANDARD}")
 message(STATUS "Build Type    : ${CMAKE_BUILD_TYPE}")
-message(STATUS "Compiler      : ${CMAKE_CXX_COMPILER_ID}")
+message(STATUS "Generator     : ${CMAKE_GENERATOR}")
+message(STATUS "C Compiler    : ${CMAKE_C_COMPILER_ID} ${CMAKE_C_COMPILER_VERSION}")
+message(STATUS "C++ Compiler  : ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "Tests         : ${NEXORA_BUILD_TESTS}")
 message(STATUS "Sanitizers    : ${NEXORA_ENABLE_SANITIZERS}")
 
@@ -278,6 +317,42 @@ if(NEXORA_BUILD_PYTHON)
             "CPython 3.12+ development files not found; skipping Python bindings"
         )
     endif()
+endif()
+
+# ============================================================
+# Build Options Propagation Audit
+# ============================================================
+
+function(nexora_verify_build_options_dependency target_name)
+    get_target_property(target_links ${target_name} INTERFACE_LINK_LIBRARIES)
+    if(NOT target_links OR NOT "NEXORA::BuildOptions" IN_LIST target_links)
+        message(FATAL_ERROR
+            "Core target '${target_name}' must publicly propagate NEXORA::BuildOptions.")
+    endif()
+endfunction()
+
+set(NEXORA_CORE_PUBLIC_TARGETS
+    nexora_c_foundation nexora_c_platform nexora_c_filesystem
+    nexora_logging nexora_runtime nexora_diagnostics nexora_configuration
+    nexora_events nexora_threading nexora_task_scheduler nexora_memory
+    nexora_ipc nexora_platform nexora_filesystem nexora_cryptography
+)
+
+foreach(core_target IN LISTS NEXORA_CORE_PUBLIC_TARGETS)
+    if(NOT TARGET ${core_target})
+        message(FATAL_ERROR "Expected NEXORA core target was not created: ${core_target}")
+    endif()
+    nexora_verify_build_options_dependency(${core_target})
+endforeach()
+
+if(NEXORA_BUILD_TESTS)
+    get_property(NEXORA_REGISTERED_TESTS DIRECTORY PROPERTY TESTS)
+    foreach(test_name IN LISTS NEXORA_REGISTERED_TESTS)
+        get_property(test_timeout TEST ${test_name} PROPERTY TIMEOUT)
+        if(NOT test_timeout)
+            set_tests_properties(${test_name} PROPERTIES TIMEOUT ${NEXORA_TEST_TIMEOUT})
+        endif()
+    endforeach()
 endif()
 
 # ============================================================
