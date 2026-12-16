@@ -22,6 +22,9 @@ if(NEXORA_BUILD_TESTS)
     add_executable(nexora_platform_tests
         tests/platform_tests.cpp
     )
+    nexora_enable_test_assertions(add_executable(nexora_platform_tests
+        tests/platform_tests.cpp
+    ))
 
     target_link_libraries(nexora_platform_tests
         PRIVATE
