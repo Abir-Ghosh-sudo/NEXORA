@@ -98,6 +98,34 @@ static PyObject *nexora_byte_buffer_append(
     Py_RETURN_NONE;
 }
 
+static PyObject *nexora_byte_buffer_reserve(
+    NexoraByteBufferObject *self,
+    PyObject *args
+)
+{
+    Py_ssize_t requested_capacity;
+    nexora_status_t status;
+
+    if (!PyArg_ParseTuple(args, "n:reserve", &requested_capacity)) {
+        return NULL;
+    }
+
+    if (requested_capacity < 0) {
+        PyErr_SetString(PyExc_ValueError, "capacity must be non-negative");
+        return NULL;
+    }
+
+    status = nexora_byte_buffer_reserve(
+        &self->buffer,
+        (size_t)requested_capacity
+    );
+    if (status != NEXORA_STATUS_OK) {
+        return nexora_status_to_exception(status);
+    }
+
+    Py_RETURN_NONE;
+}
+
 static PyObject *nexora_py_byte_buffer_clear(NexoraByteBufferObject *self, PyObject *args)
 {
     (void)args;
@@ -147,6 +175,12 @@ static PyMethodDef nexora_byte_buffer_methods[] = {
         (PyCFunction)nexora_byte_buffer_append,
         METH_VARARGS,
         PyDoc_STR("Append bytes-like data to this buffer.")
+    },
+    {
+        "reserve",
+        (PyCFunction)nexora_byte_buffer_reserve,
+        METH_VARARGS,
+        PyDoc_STR("Ensure the buffer has at least the requested capacity.")
     },
     {
         "clear",
