@@ -76,7 +76,7 @@ if(NEXORA_BUILD_TESTS)
         tests/runtime_concurrency_tests.cpp
     )
 
-        nexora_enable_test_assertions(nexora_runtime_concurrency_tests)
+    nexora_enable_test_assertions(nexora_runtime_concurrency_tests)
     target_link_libraries(
         nexora_runtime_concurrency_tests
         PRIVATE
@@ -142,7 +142,7 @@ if(NEXORA_BUILD_TESTS)
         tests/runtime_c_api_tests.c
     )
 
-        nexora_enable_test_assertions(nexora_runtime_c_api_tests)
+    nexora_enable_test_assertions(nexora_runtime_c_api_tests)
 
     target_link_libraries(
         nexora_runtime_c_api_tests
