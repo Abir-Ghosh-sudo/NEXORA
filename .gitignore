@@ -38,3 +38,6 @@ Thumbs.db
 .env.*
 !.env.example
 **/.dev.vars
+
+# Per-developer CMake preset overrides
+CMakeUserPresets.json
