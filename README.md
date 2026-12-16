@@ -178,3 +178,20 @@ GitHub Actions workflows configure and build the CMake project on Ubuntu. The pr
 ## License
 
 A license has not yet been selected for this repository. Until a license is added, do not assume that the code is available for unrestricted reuse or redistribution.
+
+
+## Optional Python core binding
+
+When Python 3.12+ and its development headers are available, CMake builds the
+`nexora` Python package with a native `ByteBuffer` type backed by the C17
+Foundation implementation. The Python binding is optional; native C/C++ builds
+continue when CPython development files are unavailable.
+
+Disable it explicitly with `-DNEXORA_BUILD_PYTHON=OFF`. When enabled and tests
+are on, the Python binding tests are registered with CTest.
+
+After building, the package can be exercised from the repository root:
+
+```bash
+PYTHONPATH=NEXORA/build/core/python/python python -c "from nexora import ByteBuffer; b = ByteBuffer(); b.append(b'NEXORA'); print(b.to_bytes())"
+```
