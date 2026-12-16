@@ -3,7 +3,15 @@
 The package is available when the optional CPython extension has been built.
 """
 
-from ._native import ByteBuffer
+from ._native import (
+    ByteBuffer,
+    directory_create,
+    directory_remove,
+    file_remove,
+    metadata,
+    read_file,
+    write_file,
+)
 
 
 def create_buffer(initial_data=None):
@@ -27,4 +35,13 @@ def create_buffer(initial_data=None):
     return buffer
 
 
-__all__ = ["ByteBuffer", "create_buffer"]
+__all__ = [
+    "ByteBuffer",
+    "create_buffer",
+    "read_file",
+    "write_file",
+    "metadata",
+    "directory_create",
+    "directory_remove",
+    "file_remove",
+]
