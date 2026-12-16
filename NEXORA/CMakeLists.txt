@@ -172,10 +172,10 @@ if(NEXORA_ENABLE_SANITIZERS)
     # The current sanitizer configuration is intentionally limited to
     # GCC/Clang toolchains using the GNU-style driver interface.
     if(MSVC OR
-       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR
-       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang" OR
+       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         message(FATAL_ERROR
-            "NEXORA_ENABLE_SANITIZERS requires GCC or Clang for both C and C++."
+            "NEXORA_ENABLE_SANITIZERS requires GCC, Clang, or AppleClang for both C and C++."
         )
     endif()
 
