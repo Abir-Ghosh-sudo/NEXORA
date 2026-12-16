@@ -24,6 +24,8 @@ if(NEXORA_BUILD_TESTS)
         tests/filesystem_tests.cpp
     )
 
+        nexora_enable_test_assertions(nexora_filesystem_tests)
+
     target_link_libraries(nexora_filesystem_tests
         PRIVATE
             NEXORA::Filesystem
@@ -38,6 +40,8 @@ if(NEXORA_BUILD_TESTS)
     add_executable(nexora_sandbox_root_tests
         tests/sandbox_root_tests.cpp
     )
+
+        nexora_enable_test_assertions(nexora_sandbox_root_tests)
 
     target_link_libraries(nexora_sandbox_root_tests
         PRIVATE
