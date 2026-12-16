@@ -60,6 +60,8 @@ if(NEXORA_BUILD_TESTS)
             tests/${test_name}_tests.cpp
         )
 
+        nexora_enable_test_assertions(${test_target})
+
         target_link_libraries(
             ${test_target}
             PRIVATE
