@@ -127,7 +127,7 @@ class FileSystemTests(unittest.TestCase):
     def test_binary_file_round_trip_and_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "payload.bin")
-            payload = b"NEXORA\\x00filesystem\\xff"
+            payload = b"NEXORA\x00filesystem\xff"
 
             write_file(path, memoryview(payload))
 
