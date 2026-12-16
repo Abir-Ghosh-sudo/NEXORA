@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "nexora/foundation/byte_buffer.h"
+#include "nexora/filesystem/filesystem.h"
 
 typedef struct {
     PyObject_HEAD
@@ -238,12 +239,207 @@ static PyTypeObject NexoraByteBufferType = {
     PyVarObject_HEAD_INIT(NULL, 0)
 };
 
+
+
+static int nexora_fs_path_argument(PyObject *object, PyObject **path_bytes)
+{
+    if (!PyUnicode_FSConverter(object, path_bytes)) {
+        return 0;
+    }
+    if (PyBytes_GET_SIZE(*path_bytes) == 0) {
+        Py_DECREF(*path_bytes);
+        *path_bytes = NULL;
+        PyErr_SetString(PyExc_ValueError, "path must not be empty");
+        return 0;
+    }
+    return 1;
+}
+
+static PyObject *nexora_fs_status_error(nexora_status_t status, const char *operation)
+{
+    if (status == NEXORA_STATUS_NOT_FOUND) {
+        PyErr_Format(PyExc_FileNotFoundError, "%s: path not found", operation);
+    } else if (status == NEXORA_STATUS_OUT_OF_MEMORY) {
+        return PyErr_NoMemory();
+    } else if (status == NEXORA_STATUS_INVALID_ARGUMENT) {
+        PyErr_Format(PyExc_ValueError, "%s: invalid argument", operation);
+    } else if (status == NEXORA_STATUS_OVERFLOW) {
+        PyErr_Format(PyExc_OverflowError, "%s: size overflow", operation);
+    } else {
+        PyErr_Format(PyExc_OSError, "%s failed (NEXORA status %d)", operation, (int)status);
+    }
+    return NULL;
+}
+
+static PyObject *nexora_py_fs_read_file(PyObject *module, PyObject *args)
+{
+    PyObject *path_bytes = NULL;
+    PyObject *result = NULL;
+    size_t required = 0U;
+    nexora_status_t status;
+    (void)module;
+
+    if (!PyArg_ParseTuple(args, "O:read_file", &path_bytes) ||
+        !nexora_fs_path_argument(path_bytes, &path_bytes)) {
+        return NULL;
+    }
+
+    status = nexora_fs_file_read(
+        PyBytes_AS_STRING(path_bytes), NULL, 0U, &required
+    );
+    if (status == NEXORA_STATUS_OK && required == 0U) {
+        result = PyBytes_FromStringAndSize("", 0);
+    } else if (status == NEXORA_STATUS_BUFFER_TOO_SMALL) {
+        if (required > (size_t)PY_SSIZE_T_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "file is too large for Python bytes");
+        } else {
+            result = PyBytes_FromStringAndSize(NULL, (Py_ssize_t)required);
+            if (result != NULL) {
+                size_t actual = 0U;
+                status = nexora_fs_file_read(
+                    PyBytes_AS_STRING(path_bytes),
+                    (uint8_t *)PyBytes_AS_STRING(result),
+                    required,
+                    &actual
+                );
+                if (status != NEXORA_STATUS_OK || actual != required) {
+                    Py_DECREF(result);
+                    result = NULL;
+                    if (status == NEXORA_STATUS_OK) {
+                        PyErr_SetString(PyExc_OSError, "file changed while being read");
+                    } else {
+                        (void)nexora_fs_status_error(status, "read_file");
+                    }
+                }
+            }
+        }
+    } else {
+        (void)nexora_fs_status_error(status, "read_file");
+    }
+
+    Py_DECREF(path_bytes);
+    return result;
+}
+
+static PyObject *nexora_py_fs_write_file(PyObject *module, PyObject *args)
+{
+    PyObject *path_object;
+    PyObject *path_bytes = NULL;
+    PyObject *data_object;
+    Py_buffer view;
+    nexora_status_t status;
+    (void)module;
+
+    if (!PyArg_ParseTuple(args, "OO:write_file", &path_object, &data_object) ||
+        !nexora_fs_path_argument(path_object, &path_bytes)) {
+        return NULL;
+    }
+    if (PyObject_GetBuffer(data_object, &view, PyBUF_SIMPLE) < 0) {
+        Py_DECREF(path_bytes);
+        return NULL;
+    }
+    status = nexora_fs_file_write(
+        PyBytes_AS_STRING(path_bytes),
+        (const uint8_t *)view.buf,
+        (size_t)view.len
+    );
+    PyBuffer_Release(&view);
+    Py_DECREF(path_bytes);
+    if (status != NEXORA_STATUS_OK) {
+        return nexora_fs_status_error(status, "write_file");
+    }
+    Py_RETURN_NONE;
+}
+
+static PyObject *nexora_py_fs_metadata(PyObject *module, PyObject *args)
+{
+    PyObject *path_object;
+    PyObject *path_bytes = NULL;
+    PyObject *result;
+    nexora_fs_metadata_t metadata;
+    nexora_status_t status;
+    const char *type_name;
+    (void)module;
+
+    if (!PyArg_ParseTuple(args, "O:metadata", &path_object) ||
+        !nexora_fs_path_argument(path_object, &path_bytes)) {
+        return NULL;
+    }
+    status = nexora_fs_metadata_get(PyBytes_AS_STRING(path_bytes), &metadata);
+    Py_DECREF(path_bytes);
+    if (status != NEXORA_STATUS_OK) {
+        return nexora_fs_status_error(status, "metadata");
+    }
+
+    switch (metadata.type) {
+    case NEXORA_FS_ENTRY_REGULAR_FILE: type_name = "file"; break;
+    case NEXORA_FS_ENTRY_DIRECTORY: type_name = "directory"; break;
+    default: type_name = "other"; break;
+    }
+    result = Py_BuildValue(
+        "{s:K,s:L,s:s}",
+        "size_bytes", (unsigned long long)metadata.size_bytes,
+        "modified_time", (long long)metadata.modified_time_unix_seconds,
+        "type", type_name
+    );
+    return result;
+}
+
+static PyObject *nexora_py_fs_directory_create(PyObject *module, PyObject *args)
+{
+    PyObject *path_object, *path_bytes = NULL;
+    nexora_status_t status;
+    (void)module;
+    if (!PyArg_ParseTuple(args, "O:directory_create", &path_object) ||
+        !nexora_fs_path_argument(path_object, &path_bytes)) return NULL;
+    status = nexora_fs_directory_create(PyBytes_AS_STRING(path_bytes));
+    Py_DECREF(path_bytes);
+    if (status != NEXORA_STATUS_OK) return nexora_fs_status_error(status, "directory_create");
+    Py_RETURN_NONE;
+}
+
+static PyObject *nexora_py_fs_directory_remove(PyObject *module, PyObject *args)
+{
+    PyObject *path_object, *path_bytes = NULL;
+    nexora_status_t status;
+    (void)module;
+    if (!PyArg_ParseTuple(args, "O:directory_remove", &path_object) ||
+        !nexora_fs_path_argument(path_object, &path_bytes)) return NULL;
+    status = nexora_fs_directory_remove(PyBytes_AS_STRING(path_bytes));
+    Py_DECREF(path_bytes);
+    if (status != NEXORA_STATUS_OK) return nexora_fs_status_error(status, "directory_remove");
+    Py_RETURN_NONE;
+}
+
+static PyObject *nexora_py_fs_file_remove(PyObject *module, PyObject *args)
+{
+    PyObject *path_object, *path_bytes = NULL;
+    nexora_status_t status;
+    (void)module;
+    if (!PyArg_ParseTuple(args, "O:file_remove", &path_object) ||
+        !nexora_fs_path_argument(path_object, &path_bytes)) return NULL;
+    status = nexora_fs_file_remove(PyBytes_AS_STRING(path_bytes));
+    Py_DECREF(path_bytes);
+    if (status != NEXORA_STATUS_OK) return nexora_fs_status_error(status, "file_remove");
+    Py_RETURN_NONE;
+}
+
+static PyMethodDef nexora_native_methods[] = {
+    {"read_file", nexora_py_fs_read_file, METH_VARARGS, PyDoc_STR("Read a complete file and return its contents as bytes.")},
+    {"write_file", nexora_py_fs_write_file, METH_VARARGS, PyDoc_STR("Write bytes-like data to a file, replacing existing contents.")},
+    {"metadata", nexora_py_fs_metadata, METH_VARARGS, PyDoc_STR("Return file or directory metadata.")},
+    {"directory_create", nexora_py_fs_directory_create, METH_VARARGS, PyDoc_STR("Create one directory level.")},
+    {"directory_remove", nexora_py_fs_directory_remove, METH_VARARGS, PyDoc_STR("Remove an empty directory.")},
+    {"file_remove", nexora_py_fs_file_remove, METH_VARARGS, PyDoc_STR("Remove a regular file.")},
+    {NULL, NULL, 0, NULL}
+};
+
 static PyModuleDef nexora_native_module = {
     PyModuleDef_HEAD_INIT,
     "_native",
     "Native CPython bindings for the NEXORA C core.",
     -1,
-    NULL,
+    nexora_native_methods,
     NULL,
     NULL,
     NULL,
