@@ -23,3 +23,6 @@ NEXORA/build-ninja/
 *.DS_Store
 Thumbs.db
 
+
+# Per-developer CMake preset overrides
+CMakeUserPresets.json
