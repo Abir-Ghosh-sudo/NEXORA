@@ -38,6 +38,17 @@ option(
 )
 
 option(
+    NEXORA_ENABLE_THREAD_SANITIZER
+    "Enable ThreadSanitizer"
+    OFF
+)
+
+if(NEXORA_ENABLE_SANITIZERS AND NEXORA_ENABLE_THREAD_SANITIZER)
+    message(FATAL_ERROR
+        "Address/UndefinedBehavior sanitizers and ThreadSanitizer cannot be enabled together.")
+endif()
+
+option(
     NEXORA_WARNINGS_AS_ERRORS
     "Treat compiler warnings as errors"
     OFF
@@ -213,6 +224,18 @@ if(NEXORA_ENABLE_SANITIZERS)
         -fsanitize=address,undefined)
 endif()
 
+if(NEXORA_ENABLE_THREAD_SANITIZER)
+    if(MSVC OR
+       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang" OR
+       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+        message(FATAL_ERROR
+            "ThreadSanitizer currently requires GCC or Clang for both C and C++.")
+    endif()
+    target_compile_options(nexora_build_options INTERFACE
+        -fsanitize=thread -fno-omit-frame-pointer)
+    target_link_options(nexora_build_options INTERFACE -fsanitize=thread)
+endif()
+
 # ============================================================
 # Testing Configuration
 # ============================================================
@@ -281,8 +304,8 @@ add_subdirectory(core/c)
 
 # Runtime exposes Logger in its public C++ API.
 add_subdirectory(core/cpp/logging)
-add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/diagnostics)
+add_subdirectory(core/cpp/runtime)
 add_subdirectory(core/cpp/configuration)
 add_subdirectory(core/cpp/events)
 add_subdirectory(core/cpp/threading)
