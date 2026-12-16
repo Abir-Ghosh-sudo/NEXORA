@@ -108,18 +108,52 @@ if(MSVC)
         )
     endif()
 
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(
-        nexora_build_options
-        INTERFACE
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wall>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wextra>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wpedantic>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wconversion>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wsign-conversion>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wshadow>
-            $<$<COMPILE_LANGUAGE:C,CXX>:-Wformat=2>
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang" AND
+       CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+    include(CheckCCompilerFlag)
+    include(CheckCXXCompilerFlag)
+
+    # Probe warning flags independently for C and C++; compiler families
+    # can differ in supported diagnostics even within one toolchain setup.
+    function(nexora_add_checked_warning_flag flag)
+        string(MAKE_C_IDENTIFIER "${flag}" flag_id)
+
+        check_c_compiler_flag(
+            "${flag}"
+            "NEXORA_C_SUPPORTS_${flag_id}"
+        )
+        if(NEXORA_C_SUPPORTS_${flag_id})
+            target_compile_options(
+                nexora_build_options
+                INTERFACE
+                    "$<$<COMPILE_LANGUAGE:C>:${flag}>"
+            )
+        endif()
+
+        check_cxx_compiler_flag(
+            "${flag}"
+            "NEXORA_CXX_SUPPORTS_${flag_id}"
+        )
+        if(NEXORA_CXX_SUPPORTS_${flag_id})
+            target_compile_options(
+                nexora_build_options
+                INTERFACE
+                    "$<$<COMPILE_LANGUAGE:CXX>:${flag}>"
+            )
+        endif()
+    endfunction()
+
+    foreach(warning_flag IN ITEMS
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+        -Wsign-conversion
+        -Wshadow
+        -Wformat=2
     )
+        nexora_add_checked_warning_flag("${warning_flag}")
+    endforeach()
 
     if(NEXORA_WARNINGS_AS_ERRORS)
         target_compile_options(
