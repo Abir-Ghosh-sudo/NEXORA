@@ -94,10 +94,10 @@ if(MSVC)
         nexora_build_options
         INTERFACE
             /W4
-            /permissive-
-            /Zc:preprocessor
-            /Zc:__cplusplus
             /utf-8
+            "$<$<COMPILE_LANGUAGE:CXX>:/permissive->"
+            "$<$<COMPILE_LANGUAGE:CXX>:/Zc:preprocessor>"
+            "$<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>"
     )
 
     if(NEXORA_WARNINGS_AS_ERRORS)
