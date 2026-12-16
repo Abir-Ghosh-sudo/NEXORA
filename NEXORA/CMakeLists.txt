@@ -207,6 +207,32 @@ add_subdirectory(core/cpp/filesystem)
 add_subdirectory(core/cpp/cryptography)
 
 # ============================================================
+# Optional Python Native Bindings
+# ============================================================
+
+option(
+    NEXORA_BUILD_PYTHON
+    "Build the optional CPython native bindings"
+    ON
+)
+
+if(NEXORA_BUILD_PYTHON)
+    find_package(
+        Python3 3.12
+        COMPONENTS Interpreter Development.Module
+        QUIET
+    )
+
+    if(Python3_Interpreter_FOUND AND Python3_Development.Module_FOUND)
+        add_subdirectory(core/python)
+    else()
+        message(STATUS
+            "CPython 3.12+ development files not found; skipping Python bindings"
+        )
+    endif()
+endif()
+
+# ============================================================
 # Future Components
 # ============================================================
 
