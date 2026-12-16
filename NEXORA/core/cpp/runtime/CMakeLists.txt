@@ -68,6 +68,23 @@ if(NEXORA_BUILD_TESTS)
         NEXORA.Runtime.Lifecycle
     )
 
+    find_package(Threads REQUIRED)
+    add_executable(
+        nexora_runtime_concurrency_tests
+        tests/runtime_concurrency_tests.cpp
+    )
+    target_link_libraries(
+        nexora_runtime_concurrency_tests
+        PRIVATE
+            NEXORA::Runtime
+            NEXORA::BuildOptions
+            Threads::Threads
+    )
+    add_test(
+        NAME NEXORA.Runtime.ConcurrentLifecycle
+        COMMAND nexora_runtime_concurrency_tests
+    )
+
     add_nexora_runtime_test(
         nexora_runtime_info_tests
         tests/runtime_info_tests.cpp

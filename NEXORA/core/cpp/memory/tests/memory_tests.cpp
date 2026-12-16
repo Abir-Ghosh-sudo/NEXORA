@@ -11,19 +11,52 @@
 #include <vector>
 using nexora::memory::TrackingMemoryResource;
 using nexora::memory::UniqueBuffer;
+
+namespace {
+class FailingMemoryResource final : public std::pmr::memory_resource {
+private:
+    void* do_allocate(std::size_t, std::size_t) override {
+        throw std::bad_alloc();
+    }
+    void do_deallocate(void*, std::size_t, std::size_t) override {}
+    bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
+        return this == &other;
+    }
+};
+} // namespace
+
 int main() {
     TrackingMemoryResource tracker;
     auto stats = tracker.stats();
     assert(stats.currentBytes == 0 && stats.peakBytes == 0 && stats.currentAllocations == 0);
     assert(stats.totalAllocations == 0 && stats.totalDeallocations == 0 && !tracker.hasOutstandingAllocations());
+
+    // Zero-byte PMR allocations still have an allocation identity and must be tracked.
+    void* zeroByte = tracker.allocate(0, alignof(std::max_align_t));
+    assert(tracker.stats().currentAllocations == 1 && tracker.stats().currentBytes == 0);
+    tracker.deallocate(zeroByte, 0, alignof(std::max_align_t));
+    assert(!tracker.hasOutstandingAllocations());
+
+    FailingMemoryResource failingUpstream;
+    TrackingMemoryResource failingTracker(&failingUpstream);
+    bool allocationFailed = false;
+    try {
+        (void)failingTracker.allocate(32, alignof(std::max_align_t));
+    } catch (const std::bad_alloc&) {
+        allocationFailed = true;
+    }
+    const auto failedStats = failingTracker.stats();
+    assert(allocationFailed && failedStats.currentBytes == 0 &&
+           failedStats.currentAllocations == 0 && failedStats.totalAllocations == 0);
+
     void* first = tracker.allocate(128, alignof(std::max_align_t));
     void* second = tracker.allocate(64, alignof(std::max_align_t));
     stats = tracker.stats();
-    assert(stats.currentBytes == 192 && stats.peakBytes == 192 && stats.currentAllocations == 2 && stats.totalAllocations == 2);
+    assert(stats.currentBytes == 192 && stats.peakBytes == 192 && stats.currentAllocations == 2 && stats.totalAllocations == 3 && stats.totalDeallocations == 1);
     tracker.deallocate(first, 128, alignof(std::max_align_t));
     tracker.deallocate(second, 64, alignof(std::max_align_t));
     stats = tracker.stats();
-    assert(stats.currentBytes == 0 && stats.currentAllocations == 0 && stats.totalDeallocations == 2 && stats.peakBytes == 192);
+    assert(stats.currentBytes == 0 && stats.currentAllocations == 0 && stats.totalDeallocations == 3 && stats.peakBytes == 192);
     constexpr std::size_t overAlignment = 64;
     void* aligned = tracker.allocate(256, overAlignment);
     assert(reinterpret_cast<std::uintptr_t>(aligned) % overAlignment == 0);
@@ -39,6 +72,9 @@ int main() {
         UniqueBuffer buffer(512, &tracker);
         assert(static_cast<bool>(buffer) && buffer.data() != nullptr && buffer.size() == 512);
         assert(tracker.outstandingBytes() == 512);
+        buffer.reset();
+        buffer.reset();
+        assert(!static_cast<bool>(buffer) && tracker.outstandingBytes() == 0);
     }
     assert(tracker.outstandingBytes() == 0);
     {
@@ -56,6 +92,8 @@ int main() {
         UniqueBuffer source(80, &tracker), destination(40, &tracker);
         destination = std::move(source);
         assert(!static_cast<bool>(source) && destination.size() == 80 && tracker.outstandingBytes() == 80);
+        destination = std::move(destination);
+        assert(destination.size() == 80 && tracker.outstandingBytes() == 80);
     }
     assert(tracker.outstandingBytes() == 0);
     bool rejected = false;
