@@ -8,6 +8,8 @@ target_link_libraries(nexora_memory INTERFACE NEXORA::BuildOptions)
 if(NEXORA_BUILD_TESTS)
     find_package(Threads REQUIRED)
     add_executable(nexora_memory_tests tests/memory_tests.cpp)
+
+        nexora_enable_test_assertions(nexora_memory_tests)
     target_link_libraries(nexora_memory_tests PRIVATE NEXORA::Memory NEXORA::BuildOptions Threads::Threads)
     add_test(NAME NEXORA.Memory.MemoryManagement COMMAND nexora_memory_tests)
 endif()

@@ -163,17 +163,18 @@ if(NEXORA_BUILD_TESTS)
     include(CTest)
     enable_testing()
 
-    # CMake's Release and RelWithDebInfo configurations define NDEBUG.
-    # NEXORA's current test suite uses assert() for runtime checks, so keep
-    # assertions active in test builds regardless of the selected build type.
-    if(MSVC)
-        add_compile_options(/UNDEBUG)
-    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
-           CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        add_compile_options(-UNDEBUG)
-    endif()
+    # Keep assert()-based checks enabled only in test executables.
+    # This avoids leaking /UNDEBUG or -UNDEBUG into production targets.
+    function(nexora_enable_test_assertions target_name)
+        if(MSVC)
+            target_compile_options(${target_name} PRIVATE /UNDEBUG)
+        elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
+               CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(${target_name} PRIVATE -UNDEBUG)
+        endif()
+    endfunction()
 
-    message(STATUS "NEXORA testing enabled (assertions forced on)")
+    message(STATUS "NEXORA testing enabled (assertions enabled per test target)")
 else()
     message(STATUS "NEXORA testing disabled")
 endif()

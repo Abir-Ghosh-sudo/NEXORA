@@ -22,6 +22,8 @@ if(NEXORA_BUILD_TESTS)
         tests/filesystem_tests.c
     )
 
+    nexora_enable_test_assertions(nexora_c_filesystem_tests)
+
     target_link_libraries(nexora_c_filesystem_tests
         PRIVATE
             NEXORA::CFilesystem
