@@ -60,10 +60,7 @@ if(NEXORA_BUILD_TESTS)
             ${test_target}
             tests/${test_name}_tests.cpp
         )
-    nexora_enable_test_assertions(add_executable(
-            ${test_target}
-            tests/${test_name}_tests.cpp
-        ))
+        nexora_enable_test_assertions(${test_target})
 
         target_link_libraries(
             ${test_target}
