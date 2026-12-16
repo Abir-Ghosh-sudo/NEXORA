@@ -48,19 +48,23 @@
   "buildPresets": [
     {
       "name": "debug",
-      "configurePreset": "debug"
+      "configurePreset": "debug",
+      "configuration": "Debug"
     },
     {
       "name": "release",
-      "configurePreset": "release"
+      "configurePreset": "release",
+      "configuration": "Release"
     },
     {
       "name": "sanitized",
-      "configurePreset": "sanitized"
+      "configurePreset": "sanitized",
+      "configuration": "Debug"
     },
     {
       "name": "production",
-      "configurePreset": "production"
+      "configurePreset": "production",
+      "configuration": "Release"
     }
   ],
   "testPresets": [
@@ -69,14 +73,16 @@
       "configurePreset": "debug",
       "output": {
         "outputOnFailure": true
-      }
+      },
+      "configuration": "Debug"
     },
     {
       "name": "sanitized",
       "configurePreset": "sanitized",
       "output": {
         "outputOnFailure": true
-      }
+      },
+      "configuration": "Debug"
     }
   ]
 }
