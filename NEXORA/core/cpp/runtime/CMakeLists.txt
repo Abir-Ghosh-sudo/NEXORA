@@ -23,6 +23,7 @@ target_link_libraries(nexora_runtime
         NEXORA::BuildOptions
         NEXORA::CFoundation
         NEXORA::Logging
+        NEXORA::Diagnostics
 )
 
 set_target_properties(nexora_runtime PROPERTIES
@@ -71,25 +72,10 @@ if(NEXORA_BUILD_TESTS)
         NEXORA.Runtime.Lifecycle
     )
 
-    find_package(Threads REQUIRED)
-    add_executable(
-        nexora_runtime_concurrency_tests
-        tests/runtime_concurrency_tests.cpp
-    )
-    nexora_enable_test_assertions(add_executable(
-        nexora_runtime_concurrency_tests
-        tests/runtime_concurrency_tests.cpp
-    ))
-    target_link_libraries(
-        nexora_runtime_concurrency_tests
-        PRIVATE
-            NEXORA::Runtime
-            NEXORA::BuildOptions
-            Threads::Threads
-    )
-    add_test(
-        NAME NEXORA.Runtime.ConcurrentLifecycle
-        COMMAND nexora_runtime_concurrency_tests
+    add_nexora_runtime_test(
+        nexora_runtime_diagnostics_tests
+        tests/runtime_diagnostics_tests.cpp
+        NEXORA.Runtime.Diagnostics
     )
 
     add_nexora_runtime_test(
