@@ -2,7 +2,12 @@
 
 #include <atomic>
 #include <cstdint>
+#include <string>
 
+#include <nexora/diagnostics/diagnostic_dispatcher.hpp>
+#include <nexora/diagnostics/diagnostic_manager.hpp>
+#include <nexora/diagnostics/logger_diagnostic_sink.hpp>
+#include <nexora/diagnostics/diagnostic_severity.hpp>
 #include <nexora/logging/logger.hpp>
 
 namespace nexora::runtime {
@@ -58,9 +63,26 @@ public:
      */
     [[nodiscard]] static logging::Logger& logger() noexcept;
 
+    /** Returns the process-wide diagnostic event manager. */
+    [[nodiscard]] static diagnostics::DiagnosticManager& diagnostics() noexcept;
+
+    /** Records a diagnostic and forwards it to the process-wide logger. */
+    [[nodiscard]] static bool reportDiagnostic(
+        diagnostics::DiagnosticSeverity severity,
+        diagnostics::DiagnosticCode code,
+        std::string message,
+        diagnostics::DiagnosticLocation location = {}
+    ) noexcept;
+
+    /** Flushes the configured diagnostic output sink. */
+    static void flushDiagnostics() noexcept;
+
 private:
     static std::atomic<RuntimeState> state_;
     static logging::Logger logger_;
+    static diagnostics::DiagnosticManager diagnostics_;
+    static diagnostics::LoggerDiagnosticSink diagnostic_sink_;
+    static diagnostics::DiagnosticDispatcher diagnostic_dispatcher_;
 };
 
 } // namespace nexora::runtime
