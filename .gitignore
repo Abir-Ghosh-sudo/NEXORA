@@ -32,3 +32,19 @@ Thumbs.db
 /NEXORA/build/
 /website/.wrangler/
 **/.wrangler/
+
+# Generated local build directories
+/build-*/
+/build-pr*/
+/cmake-build-*/
+
+# Next.js and Cloudflare/OpenNext generated output
+**/.next/
+**/.open-next/
+**/.wrangler/
+
+# Local-only environment files
+.env
+.env.*
+!.env.example
+**/.dev.vars
