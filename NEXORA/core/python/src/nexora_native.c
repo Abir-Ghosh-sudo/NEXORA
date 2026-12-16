@@ -248,7 +248,7 @@ static int nexora_fs_path_argument(PyObject *object, PyObject **path_bytes)
         return 0;
     }
     if (PyBytes_GET_SIZE(*path_bytes) == 0 ||
-        memchr(PyBytes_AS_STRING(*path_bytes), '\\0',
+        memchr(PyBytes_AS_STRING(*path_bytes), '\0',
                (size_t)PyBytes_GET_SIZE(*path_bytes)) != NULL) {
         Py_DECREF(*path_bytes);
         *path_bytes = NULL;
