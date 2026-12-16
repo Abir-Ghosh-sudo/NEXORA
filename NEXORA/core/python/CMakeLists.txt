@@ -34,7 +34,7 @@ set_target_properties(nexora_python_native PROPERTIES
 )
 
 target_compile_features(nexora_python_native PRIVATE c_std_17)
-target_link_libraries(nexora_python_native PRIVATE NEXORA::CFoundation)
+target_link_libraries(nexora_python_native PRIVATE NEXORA::CFoundation NEXORA::CFilesystem)
 
 if(NEXORA_BUILD_TESTS)
     add_test(
