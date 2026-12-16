@@ -115,6 +115,12 @@ cmake --build --preset production
 
 Use `CMakeUserPresets.json` for machine-specific local overrides; it is intentionally ignored by Git.
 
+### Build quality controls
+
+- Set `-DNEXORA_WARNINGS_AS_ERRORS=ON` to treat supported compiler warnings as errors.
+- Set `-DNEXORA_TEST_TIMEOUT=180` to change the default CTest timeout to 180 seconds. Tests with an explicit module-specific timeout keep that override.
+- Set `-DNEXORA_ENABLE_SANITIZERS=ON` on supported GCC/Clang toolchains to enable AddressSanitizer and UndefinedBehaviorSanitizer.
+
 ### Windows (Visual Studio)
 
 ```powershell
