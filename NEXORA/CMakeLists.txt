@@ -121,6 +121,12 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM" AND
        CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
     include(CheckCCompilerFlag)
     include(CheckCXXCompilerFlag)
+    include(CMakePushCheckState)
+
+    # Treat unknown-option diagnostics as errors. Some compilers otherwise
+    # accept and silently ignore unsupported warning flags during probes.
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_FLAGS "-Werror")
 
     # Probe warning flags independently for C and C++; compiler families
     # can differ in supported diagnostics even within one toolchain setup.
@@ -163,6 +169,8 @@ elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM" AND
     )
         nexora_add_checked_warning_flag("${warning_flag}")
     endforeach()
+
+    cmake_pop_check_state()
 
     if(NEXORA_WARNINGS_AS_ERRORS)
         target_compile_options(
