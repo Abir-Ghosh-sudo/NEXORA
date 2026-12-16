@@ -44,8 +44,11 @@ static PyObject *nexora_byte_buffer_new(
 {
     NexoraByteBufferObject *self;
 
-    (void)args;
-    (void)keywords;
+    if (PyTuple_GET_SIZE(args) != 0 ||
+        (keywords != NULL && PyDict_Size(keywords) != 0)) {
+        PyErr_SetString(PyExc_TypeError, "ByteBuffer() takes no arguments");
+        return NULL;
+    }
 
     self = (NexoraByteBufferObject *)type->tp_alloc(type, 0);
     if (self == NULL) {
@@ -95,7 +98,7 @@ static PyObject *nexora_byte_buffer_append(
     Py_RETURN_NONE;
 }
 
-static PyObject *nexora_byte_buffer_clear(NexoraByteBufferObject *self, PyObject *args)
+static PyObject *nexora_py_byte_buffer_clear(NexoraByteBufferObject *self, PyObject *args)
 {
     (void)args;
     nexora_byte_buffer_clear(&self->buffer);
@@ -147,7 +150,7 @@ static PyMethodDef nexora_byte_buffer_methods[] = {
     },
     {
         "clear",
-        (PyCFunction)nexora_byte_buffer_clear,
+        (PyCFunction)nexora_py_byte_buffer_clear,
         METH_NOARGS,
         PyDoc_STR("Clear the buffer while retaining its allocated capacity.")
     },
