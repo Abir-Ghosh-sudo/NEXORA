@@ -43,6 +43,12 @@ option(
     OFF
 )
 
+option(
+    NEXORA_BUILD_PYTHON
+    "Build the optional CPython bindings when Python development headers are available"
+    ON
+)
+
 set(
     NEXORA_TEST_TIMEOUT
     "120"
@@ -344,6 +350,17 @@ message(STATUS "======================================")
 
 # C17 core targets must exist before C++20 Runtime consumes them.
 add_subdirectory(core/c)
+
+# Python bindings are optional: the native C/C++ platform remains buildable
+# on systems that do not have CPython development headers installed.
+if(NEXORA_BUILD_PYTHON)
+    find_package(Python3 COMPONENTS Interpreter Development.Module QUIET)
+    if(Python3_Interpreter_FOUND AND Python3_Development.Module_FOUND)
+        add_subdirectory(core/python)
+    else()
+        message(STATUS "CPython development module not found; skipping Python bindings")
+    endif()
+endif()
 
 # Runtime exposes Logger in its public C++ API.
 add_subdirectory(core/cpp/logging)
