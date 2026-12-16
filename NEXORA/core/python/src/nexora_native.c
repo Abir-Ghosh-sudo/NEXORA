@@ -2,6 +2,7 @@
 #include <Python.h>
 
 #include <stdint.h>
+#include <string.h>
 
 #include "nexora/foundation/byte_buffer.h"
 #include "nexora/filesystem/filesystem.h"
@@ -246,10 +247,12 @@ static int nexora_fs_path_argument(PyObject *object, PyObject **path_bytes)
     if (!PyUnicode_FSConverter(object, path_bytes)) {
         return 0;
     }
-    if (PyBytes_GET_SIZE(*path_bytes) == 0) {
+    if (PyBytes_GET_SIZE(*path_bytes) == 0 ||
+        memchr(PyBytes_AS_STRING(*path_bytes), '\\0',
+               (size_t)PyBytes_GET_SIZE(*path_bytes)) != NULL) {
         Py_DECREF(*path_bytes);
         *path_bytes = NULL;
-        PyErr_SetString(PyExc_ValueError, "path must not be empty");
+        PyErr_SetString(PyExc_ValueError, "path must be non-empty and contain no null bytes");
         return 0;
     }
     return 1;
