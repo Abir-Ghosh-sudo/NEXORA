@@ -17,6 +17,23 @@ class ByteBufferTests(unittest.TestCase):
         self.assertEqual(buffer.size, 0)
         self.assertEqual(buffer.to_bytes(), b"")
 
+    def test_len_reports_current_size(self):
+        buffer = ByteBuffer()
+        buffer.append(b"abc")
+
+        self.assertEqual(len(buffer), 3)
+
+        buffer.clear()
+        self.assertEqual(len(buffer), 0)
+
+    def test_bytes_protocol_returns_a_copy_of_contents(self):
+        buffer = ByteBuffer()
+        payload = b"NEXORA\\x00Python"
+        buffer.append(payload)
+
+        self.assertEqual(bytes(buffer), payload)
+        self.assertEqual(buffer.to_bytes(), payload)
+
     def test_append_preserves_binary_data(self):
         buffer = ByteBuffer()
         payload = b"nexora\x00core\xff"
