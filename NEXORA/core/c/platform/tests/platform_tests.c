@@ -27,10 +27,34 @@ static void test_environment(void)
         assert(tiny[0] == '\0');
     }
 }
+
+static void test_environment_mutation(void)
+{
+    size_t required = 0U;
+    char value[32];
+
+    assert(nexora_environment_set("NEXORA_C_TEST_VALUE", "runtime-value") == NEXORA_STATUS_OK);
+    assert(nexora_environment_get("NEXORA_C_TEST_VALUE", value, sizeof(value),
+        &required) == NEXORA_STATUS_OK);
+    assert(strcmp(value, "runtime-value") == 0);
+    assert(nexora_environment_set("NEXORA_C_TEST_VALUE", "updated") == NEXORA_STATUS_OK);
+    assert(nexora_environment_get("NEXORA_C_TEST_VALUE", value, sizeof(value),
+        &required) == NEXORA_STATUS_OK);
+    assert(strcmp(value, "updated") == 0);
+    assert(nexora_environment_unset("NEXORA_C_TEST_VALUE") == NEXORA_STATUS_OK);
+    assert(nexora_environment_unset("NEXORA_C_TEST_VALUE") == NEXORA_STATUS_OK);
+    assert(nexora_environment_get("NEXORA_C_TEST_VALUE", value, sizeof(value),
+        &required) == NEXORA_STATUS_NOT_FOUND);
+    assert(nexora_environment_set("", "x") == NEXORA_STATUS_INVALID_ARGUMENT);
+    assert(nexora_environment_set("BAD=NAME", "x") == NEXORA_STATUS_INVALID_ARGUMENT);
+    assert(nexora_environment_set("NEXORA_C_TEST_VALUE", NULL) == NEXORA_STATUS_INVALID_ARGUMENT);
+}
+
 int main(void)
 {
     test_system_info();
     test_environment();
+    test_environment_mutation();
     puts("NEXORA C Platform tests passed.");
     return 0;
 }

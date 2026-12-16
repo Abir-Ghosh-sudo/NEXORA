@@ -1,5 +1,6 @@
 #include "nexora/foundation/byte_buffer.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,6 +37,70 @@ void nexora_byte_buffer_clear(nexora_byte_buffer_t *buffer)
     }
 
     buffer->size = 0U;
+}
+
+nexora_status_t nexora_byte_buffer_resize(nexora_byte_buffer_t *buffer, size_t new_size)
+{
+    size_t old_size;
+    nexora_status_t status;
+
+    if (buffer == NULL) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    old_size = buffer->size;
+    if (new_size > old_size) {
+        status = nexora_byte_buffer_reserve(buffer, new_size);
+        if (status != NEXORA_STATUS_OK) {
+            return status;
+        }
+
+        (void)memset(buffer->data + old_size, 0, new_size - old_size);
+    }
+
+    buffer->size = new_size;
+    return NEXORA_STATUS_OK;
+}
+
+nexora_status_t nexora_byte_buffer_shrink_to_fit(nexora_byte_buffer_t *buffer)
+{
+    uint8_t *new_data;
+
+    if (buffer == NULL) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
+    if (buffer->size == buffer->capacity) {
+        return NEXORA_STATUS_OK;
+    }
+
+    if (buffer->size == 0U) {
+        free(buffer->data);
+        buffer->data = NULL;
+        buffer->capacity = 0U;
+        return NEXORA_STATUS_OK;
+    }
+
+    new_data = (uint8_t *)realloc(buffer->data, buffer->size);
+    if (new_data == NULL) {
+        return NEXORA_STATUS_OUT_OF_MEMORY;
+    }
+
+    buffer->data = new_data;
+    buffer->capacity = buffer->size;
+    return NEXORA_STATUS_OK;
 }
 
 nexora_status_t nexora_byte_buffer_reserve(
@@ -82,6 +147,8 @@ nexora_status_t nexora_byte_buffer_append(
 )
 {
     size_t required_size;
+    size_t source_offset = 0U;
+    int source_is_internal = 0;
     nexora_status_t status;
 
     if (buffer == NULL || (data == NULL && length != 0U)) {
@@ -92,8 +159,41 @@ nexora_status_t nexora_byte_buffer_append(
         return NEXORA_STATUS_OK;
     }
 
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
     if (nexora_size_add_overflows(buffer->size, length)) {
         return NEXORA_STATUS_OVERFLOW;
+    }
+
+    /*
+     * Detect a source range inside the buffer using integer addresses rather
+     * than relational comparisons between unrelated C pointers. Internal
+     * sources must refer entirely to initialized bytes, not spare capacity.
+     */
+    if (buffer->data != NULL) {
+        const uintptr_t base = (uintptr_t)buffer->data;
+        const uintptr_t source = (uintptr_t)data;
+
+        if (buffer->capacity > (size_t)(UINTPTR_MAX - base) ||
+            length > (size_t)(UINTPTR_MAX - source)) {
+            return NEXORA_STATUS_INVALID_ARGUMENT;
+        }
+
+        if (source >= base && source < base + (uintptr_t)buffer->capacity) {
+            const uintptr_t offset = source - base;
+
+            if (offset > (uintptr_t)buffer->size ||
+                length > buffer->size - (size_t)offset) {
+                return NEXORA_STATUS_INVALID_ARGUMENT;
+            }
+
+            source_offset = (size_t)offset;
+            source_is_internal = 1;
+        }
     }
 
     required_size = buffer->size + length;
@@ -102,12 +202,13 @@ nexora_status_t nexora_byte_buffer_append(
         return status;
     }
 
-    /*
-     * The source range must not alias buffer->data: reserve may move the
-     * allocation. Callers that append existing contents should copy them
-     * to a separate temporary buffer first.
-     */
-    (void)memcpy(buffer->data + buffer->size, data, length);
+    if (source_is_internal != 0) {
+        data = buffer->data + source_offset;
+        (void)memmove(buffer->data + buffer->size, data, length);
+    } else {
+        (void)memcpy(buffer->data + buffer->size, data, length);
+    }
+
     buffer->size = required_size;
     return NEXORA_STATUS_OK;
 }
