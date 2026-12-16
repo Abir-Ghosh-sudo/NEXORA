@@ -65,7 +65,7 @@ static void nexora_byte_buffer_dealloc(NexoraByteBufferObject *self)
     Py_TYPE(self)->tp_free((PyObject *)self);
 }
 
-static PyObject *nexora_byte_buffer_append(
+static PyObject *nexora_py_byte_buffer_append(
     NexoraByteBufferObject *self,
     PyObject *args
 )
@@ -99,7 +99,7 @@ static PyObject *nexora_byte_buffer_append(
     Py_RETURN_NONE;
 }
 
-static PyObject *nexora_byte_buffer_reserve(
+static PyObject *nexora_py_byte_buffer_reserve(
     NexoraByteBufferObject *self,
     PyObject *args
 )
@@ -185,13 +185,13 @@ static PyObject *nexora_byte_buffer_get_capacity(
 static PyMethodDef nexora_byte_buffer_methods[] = {
     {
         "append",
-        (PyCFunction)nexora_byte_buffer_append,
+        (PyCFunction)nexora_py_byte_buffer_append,
         METH_VARARGS,
         PyDoc_STR("Append bytes-like data to this buffer.")
     },
     {
         "reserve",
-        (PyCFunction)nexora_byte_buffer_reserve,
+        (PyCFunction)nexora_py_byte_buffer_reserve,
         METH_VARARGS,
         PyDoc_STR("Ensure the buffer has at least the requested capacity.")
     },
