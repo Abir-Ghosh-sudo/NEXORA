@@ -49,6 +49,8 @@ if(NEXORA_BUILD_TESTS)
             ${source}
         )
 
+        nexora_enable_test_assertions(${target})
+
         target_link_libraries(${target}
             PRIVATE
                 NEXORA::Runtime
@@ -73,6 +75,8 @@ if(NEXORA_BUILD_TESTS)
         nexora_runtime_concurrency_tests
         tests/runtime_concurrency_tests.cpp
     )
+
+        nexora_enable_test_assertions(nexora_runtime_concurrency_tests)
     target_link_libraries(
         nexora_runtime_concurrency_tests
         PRIVATE
@@ -137,6 +141,8 @@ if(NEXORA_BUILD_TESTS)
         nexora_runtime_c_api_tests
         tests/runtime_c_api_tests.c
     )
+
+        nexora_enable_test_assertions(nexora_runtime_c_api_tests)
 
     target_link_libraries(
         nexora_runtime_c_api_tests
