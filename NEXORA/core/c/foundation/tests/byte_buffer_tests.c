@@ -56,6 +56,47 @@ static void test_reserve_and_clear(void)
     nexora_byte_buffer_dispose(&buffer);
 }
 
+static void test_self_append_with_growth(void)
+{
+    nexora_byte_buffer_t buffer;
+    uint8_t values[16];
+    size_t index;
+
+    for (index = 0U; index < sizeof(values); ++index) {
+        values[index] = (uint8_t)(index + 1U);
+    }
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_append(&buffer, values, sizeof(values)) ==
+        NEXORA_STATUS_OK);
+    assert(buffer.capacity == sizeof(values));
+
+    /* This append forces growth while its source points into the old buffer. */
+    assert(nexora_byte_buffer_append(&buffer, buffer.data, buffer.size) ==
+        NEXORA_STATUS_OK);
+    assert(buffer.size == sizeof(values) * 2U);
+    assert(memcmp(buffer.data, values, sizeof(values)) == 0);
+    assert(memcmp(buffer.data + sizeof(values), values, sizeof(values)) == 0);
+
+    nexora_byte_buffer_dispose(&buffer);
+}
+
+static void test_self_append_without_growth(void)
+{
+    nexora_byte_buffer_t buffer;
+    const uint8_t values[] = {1U, 2U, 3U, 4U};
+
+    nexora_byte_buffer_init(&buffer);
+    assert(nexora_byte_buffer_append(&buffer, values, sizeof(values)) ==
+        NEXORA_STATUS_OK);
+    assert(nexora_byte_buffer_append(&buffer, buffer.data + 1U, 2U) ==
+        NEXORA_STATUS_OK);
+    assert(buffer.size == 6U);
+    assert(memcmp(buffer.data, "\\x01\\x02\\x03\\x04\\x02\\x03", 6U) == 0);
+
+    nexora_byte_buffer_dispose(&buffer);
+}
+
 static void test_invalid_arguments(void)
 {
     nexora_byte_buffer_t buffer;
@@ -92,6 +133,8 @@ int main(void)
     test_reserve_and_clear();
     test_invalid_arguments();
     test_repeated_growth();
+    test_self_append_with_growth();
+    test_self_append_without_growth();
 
     puts("NEXORA C Foundation tests passed.");
     return 0;
