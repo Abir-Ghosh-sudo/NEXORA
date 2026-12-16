@@ -6,6 +6,7 @@
 #include <functional>
 #include <future>
 #include <memory>
+#include <limits>
 #include <mutex>
 #include <queue>
 #include <stdexcept>
@@ -106,6 +107,12 @@ public:
         std::decay_t<Function>,
         std::decay_t<Args>...
     >> {
+        if (priority != TaskPriority::High &&
+            priority != TaskPriority::Normal &&
+            priority != TaskPriority::Low) {
+            throw std::invalid_argument("NEXORA TaskScheduler received an invalid task priority");
+        }
+
         using Result = std::invoke_result_t<
             std::decay_t<Function>,
             std::decay_t<Args>...
@@ -169,6 +176,12 @@ public:
                 );
             }
 
+            // Never wrap the FIFO tie-breaker: after exhaustion, reject new
+            // submissions rather than allowing older tasks to sort after newer ones.
+            if (nextSequence_ == std::numeric_limits<std::size_t>::max()) {
+                throw std::overflow_error("NEXORA TaskScheduler task sequence exhausted");
+            }
+
             task.sequence = nextSequence_++;
             tasks_.push(std::move(task));
         }
@@ -197,11 +210,18 @@ public:
      * are allowed to finish. Repeated calls after shutdown are harmless.
      */
     void shutdown(ShutdownMode mode = ShutdownMode::Drain) {
-        if (isWorkerThread()) {
+        if (activeScheduler_ == this) {
             throw std::logic_error(
                 "TaskScheduler::shutdown cannot be called from a worker task"
             );
         }
+
+        // Only one caller may transition shutdown or join the worker set.
+        // Check worker context before taking this lock: a worker must never
+        // block behind an external shutdown that is waiting to join it.
+        // The lifecycle lock covers the state transition and every worker join.
+        // A second caller waits here and observes an already-joined worker set.
+        std::lock_guard<std::mutex> shutdownLock(shutdownMutex_);
 
         std::vector<std::function<void()>> cancellations;
         {
@@ -275,6 +295,17 @@ private:
     }
 
     void workerLoop() {
+        struct ActiveSchedulerGuard final {
+            explicit ActiveSchedulerGuard(TaskScheduler* scheduler) noexcept
+                : previous(activeScheduler_) {
+                activeScheduler_ = scheduler;
+            }
+            ~ActiveSchedulerGuard() {
+                activeScheduler_ = previous;
+            }
+            TaskScheduler* previous;
+        } activeGuard(this);
+
         while (true) {
             Task task;
             {
@@ -296,11 +327,14 @@ private:
     }
 
     mutable std::mutex mutex_;
+    std::mutex shutdownMutex_;
     std::condition_variable condition_;
     std::priority_queue<Task, std::vector<Task>, TaskOrder> tasks_;
     std::vector<std::jthread> workers_;
     std::size_t nextSequence_{0};
     bool accepting_{true};
+
+    inline static thread_local TaskScheduler* activeScheduler_{nullptr};
 };
 
 } // namespace nexora::threading

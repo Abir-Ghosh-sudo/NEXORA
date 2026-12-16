@@ -1,6 +1,7 @@
 #include "nexora/threading/task_scheduler.hpp"
 
 #include <atomic>
+#include <barrier>
 #include <cassert>
 #include <chrono>
 #include <future>
@@ -40,6 +41,14 @@ int main() {
     });
     voidTask.get();
     assert(sideEffect.load(std::memory_order_relaxed) == 7);
+
+    bool invalidPriorityRejected = false;
+    try {
+        (void)scheduler.submit(static_cast<TaskPriority>(99), [] {});
+    } catch (const std::invalid_argument&) {
+        invalidPriorityRejected = true;
+    }
+    assert(invalidPriorityRejected);
 
     auto failed = scheduler.submit([]() -> int {
         throw std::runtime_error("scheduled task failure");
@@ -136,6 +145,53 @@ int main() {
     }
     assert(cancellationObserved);
     assert(!cancellationScheduler.isAccepting());
+
+    // A worker cannot synchronously shut down and join its own scheduler.
+    TaskScheduler selfShutdownScheduler(1);
+    auto selfShutdown = selfShutdownScheduler.submit([&] {
+        selfShutdownScheduler.shutdown();
+    });
+    bool selfShutdownRejected = false;
+    try {
+        selfShutdown.get();
+    } catch (const std::logic_error&) {
+        selfShutdownRejected = true;
+    }
+    assert(selfShutdownRejected);
+    selfShutdownScheduler.shutdown();
+
+    // Concurrent external shutdown callers are serialized; workers are joined
+    // exactly once while active work is allowed to finish.
+    TaskScheduler concurrentShutdownScheduler(1);
+    std::promise<void> concurrentWorkerStarted;
+    std::promise<void> releaseConcurrentWorker;
+    auto concurrentRelease = releaseConcurrentWorker.get_future().share();
+    auto concurrentActive = concurrentShutdownScheduler.submit([&] {
+        concurrentWorkerStarted.set_value();
+        concurrentRelease.wait();
+    });
+    concurrentWorkerStarted.get_future().wait();
+
+    constexpr std::size_t shutdownCallerCount = 8;
+    std::barrier shutdownGate(static_cast<std::ptrdiff_t>(shutdownCallerCount));
+    std::vector<std::thread> shutdownCallers;
+    shutdownCallers.reserve(shutdownCallerCount);
+    for (std::size_t index = 0; index < shutdownCallerCount; ++index) {
+        shutdownCallers.emplace_back([&] {
+            shutdownGate.arrive_and_wait();
+            concurrentShutdownScheduler.shutdown(ShutdownMode::Drain);
+        });
+    }
+
+    while (concurrentShutdownScheduler.isAccepting()) {
+        std::this_thread::yield();
+    }
+    releaseConcurrentWorker.set_value();
+    concurrentActive.get();
+    for (auto& caller : shutdownCallers) {
+        caller.join();
+    }
+    assert(!concurrentShutdownScheduler.isAccepting());
 
     // Shutdown is idempotent.
     cancellationScheduler.shutdown();
