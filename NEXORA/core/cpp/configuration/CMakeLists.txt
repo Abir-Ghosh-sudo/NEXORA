@@ -77,6 +77,7 @@ if(NEXORA_BUILD_TESTS)
             ${test_target}
             "${test_source}"
         )
+        nexora_enable_test_assertions(${test_target})
 
         target_link_libraries(
             ${test_target}
