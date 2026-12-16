@@ -256,12 +256,13 @@ if(NEXORA_BUILD_TESTS)
     # Keep assert()-based checks enabled only in test executables.
     # This avoids leaking /UNDEBUG or -UNDEBUG into production targets.
     function(nexora_enable_test_assertions target_name)
-        if(MSVC)
-            target_compile_options(${target_name} PRIVATE /UNDEBUG)
-        elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
-               CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(${target_name} PRIVATE -UNDEBUG)
-        endif()
+        target_compile_options(${target_name}
+            PRIVATE
+                "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/UNDEBUG>"
+                "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/UNDEBUG>"
+                "$<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-UNDEBUG>"
+                "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-UNDEBUG>"
+        )
     endfunction()
 
     message(STATUS "NEXORA testing enabled (assertions enabled per test target)")
