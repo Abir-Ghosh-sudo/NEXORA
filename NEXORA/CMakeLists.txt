@@ -135,24 +135,52 @@ endif()
 # ============================================================
 
 if(NEXORA_ENABLE_SANITIZERS)
-    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(
-            nexora_build_options
-            INTERFACE
-                -fsanitize=address,undefined
-                -fno-omit-frame-pointer
-        )
-
-        target_link_options(
-            nexora_build_options
-            INTERFACE
-                -fsanitize=address,undefined
-        )
-    else()
+    # The current sanitizer configuration is intentionally limited to
+    # GCC/Clang toolchains using the GNU-style driver interface.
+    if(MSVC OR
+       NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" OR
+       NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         message(FATAL_ERROR
-            "Sanitizers currently require GCC or Clang."
+            "NEXORA_ENABLE_SANITIZERS requires GCC or Clang for both C and C++."
         )
     endif()
+
+    include(CheckCCompilerFlag)
+    include(CheckCXXCompilerFlag)
+    include(CheckLinkerFlag)
+
+    check_c_compiler_flag("-fsanitize=address,undefined"
+        NEXORA_C_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+    check_cxx_compiler_flag("-fsanitize=address,undefined"
+        NEXORA_CXX_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+    check_c_compiler_flag("-fno-omit-frame-pointer"
+        NEXORA_C_HAS_FRAME_POINTER_FLAG)
+    check_cxx_compiler_flag("-fno-omit-frame-pointer"
+        NEXORA_CXX_HAS_FRAME_POINTER_FLAG)
+    check_linker_flag(C "-fsanitize=address,undefined"
+        NEXORA_C_LINKER_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+    check_linker_flag(CXX "-fsanitize=address,undefined"
+        NEXORA_CXX_LINKER_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+
+    if(NOT NEXORA_C_HAS_ADDRESS_UNDEFINED_SANITIZERS OR
+       NOT NEXORA_CXX_HAS_ADDRESS_UNDEFINED_SANITIZERS OR
+       NOT NEXORA_C_HAS_FRAME_POINTER_FLAG OR
+       NOT NEXORA_CXX_HAS_FRAME_POINTER_FLAG OR
+       NOT NEXORA_C_LINKER_HAS_ADDRESS_UNDEFINED_SANITIZERS OR
+       NOT NEXORA_CXX_LINKER_HAS_ADDRESS_UNDEFINED_SANITIZERS)
+        message(FATAL_ERROR
+            "The selected C/C++ compiler or linker does not support "
+            "the required AddressSanitizer/UndefinedBehaviorSanitizer flags."
+        )
+    endif()
+
+    target_compile_options(nexora_build_options INTERFACE
+        -fsanitize=address,undefined
+        -fno-omit-frame-pointer
+    )
+    target_link_options(nexora_build_options INTERFACE
+        -fsanitize=address,undefined
+    )
 endif()
 
 # ============================================================
