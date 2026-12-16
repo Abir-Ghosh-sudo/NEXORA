@@ -43,6 +43,54 @@ jobs:
       - name: Run Tests
         run: ctest --test-dir NEXORA/build -C ${{ matrix.build_type }} --output-on-failure
 
+  minimum-cmake:
+    name: Ubuntu / Minimum CMake 3.25
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake 3.25
+        run: |
+          python -m venv "$RUNNER_TEMP/cmake-venv"
+          "$RUNNER_TEMP/cmake-venv/bin/python" -m pip install cmake==3.25.2
+          echo "$RUNNER_TEMP/cmake-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Verify minimum CMake version
+        run: cmake --version
+
+      - name: Configure minimum-version preset
+        working-directory: NEXORA
+        run: cmake --preset debug
+
+      - name: Build minimum-version preset
+        working-directory: NEXORA
+        run: cmake --build --preset debug
+
+      - name: Run minimum-version preset tests
+        working-directory: NEXORA
+        run: ctest --preset debug
+
+  production-build:
+    name: Linux / Tests Disabled
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+
+      - name: Configure production build
+        run: cmake -S NEXORA -B NEXORA/build-production -DCMAKE_BUILD_TYPE=Release -DNEXORA_BUILD_TESTS=OFF
+
+      - name: Build production targets
+        run: cmake --build NEXORA/build-production --parallel
+
   sanitizers:
     name: AddressSanitizer + UndefinedBehaviorSanitizer
     runs-on: ubuntu-latest
