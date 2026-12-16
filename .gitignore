@@ -1,44 +1,68 @@
-# CMake build directories
-build/
-NEXORA/build/
-NEXORA/build-ninja/
+# CMake-generated build output
 **/build/
-**/CMakeCache.txt
+**/build-*/
+**/cmake-build-*/
 **/CMakeFiles/
-**/*.cmake
+**/CMakeCache.txt
 **/cmake_install.cmake
-**/Makefile
+**/compile_commands.json
+**/Testing/
 
-# Compiled binaries
+# Visual Studio / MSVC generated output
+.vs/
+**/*.obj
+**/*.pdb
+**/*.ilk
+**/*.tlog/
+**/*.lastbuildstate
+**/*.recipe
+**/*.lib
+**/*.sln
+**/*.suo
+**/*.user
+**/Debug/
+**/Release/
+**/RelWithDebInfo/
+**/MinSizeRel/
+
+# Compiled artifacts
 *.o
 *.a
 *.so
+*.dylib
 *.dll
 *.exe
 *.out
 
-# IDE / OS
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node.js / frontend build output
+node_modules/
+**/.next/
+**/.open-next/
+**/.wrangler/
+**/out/
+**/dist/
+**/coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/.dev.vars
+
+# IDE / operating system
 .vscode/
 .idea/
 *.DS_Store
 Thumbs.db
 
-
 # Per-developer CMake preset overrides
 CMakeUserPresets.json
-
-# Generated local build directories
-/build-*/
-/build-pr*/
-/cmake-build-*/
-
-# Next.js and Cloudflare/OpenNext generated output
-**/.next/
-**/.open-next/
-**/.wrangler/
-
-# Local-only environment files
-.env
-.env.*
-!.env.example
-**/.dev.vars
