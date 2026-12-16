@@ -256,13 +256,27 @@ if(NEXORA_BUILD_TESTS)
     # Keep assert()-based checks enabled only in test executables.
     # This avoids leaking /UNDEBUG or -UNDEBUG into production targets.
     function(nexora_enable_test_assertions target_name)
-        target_compile_options(${target_name}
-            PRIVATE
-                "$<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_FRONTEND_VARIANT:MSVC>>:/UNDEBUG>"
-                "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:/UNDEBUG>"
-                "$<$<AND:$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang,IntelLLVM>,$<NOT:$<C_COMPILER_FRONTEND_VARIANT:MSVC>>>:-UNDEBUG>"
-                "$<$<AND:$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang,IntelLLVM>,$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:-UNDEBUG>"
-        )
+        # CMake 3.25 is the project's minimum. Use configure-time frontend
+        # detection instead of newer compiler-frontend generator expressions.
+        if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:C>:/UNDEBUG>"
+            )
+        elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:C>:-UNDEBUG>"
+            )
+        endif()
+
+        if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:CXX>:/UNDEBUG>"
+            )
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang|IntelLLVM")
+            target_compile_options(${target_name} PRIVATE
+                "$<$<COMPILE_LANGUAGE:CXX>:-UNDEBUG>"
+            )
+        endif()
     endfunction()
 
     message(STATUS "NEXORA testing enabled (assertions enabled per test target)")
