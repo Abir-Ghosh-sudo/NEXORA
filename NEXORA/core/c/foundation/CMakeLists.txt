@@ -4,6 +4,11 @@ add_library(nexora_c_foundation
 
 add_library(NEXORA::CFoundation ALIAS nexora_c_foundation)
 
+# The optional CPython extension links this static library into a shared module.
+set_target_properties(nexora_c_foundation PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
 target_include_directories(nexora_c_foundation
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
