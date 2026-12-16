@@ -12,7 +12,7 @@ target_link_libraries(nexora_ipc PUBLIC NEXORA::BuildOptions)
 if(NEXORA_BUILD_TESTS)
     add_executable(nexora_ipc_tests tests/ipc_tests.cpp)
 
-        nexora_enable_test_assertions(nexora_ipc_tests)
+    nexora_enable_test_assertions(nexora_ipc_tests)
     target_link_libraries(nexora_ipc_tests PRIVATE NEXORA::IPC NEXORA::BuildOptions)
     add_test(NAME NEXORA.IPC.FrameCodec COMMAND nexora_ipc_tests)
 endif()
