@@ -87,6 +87,42 @@ cmake --build NEXORA/build --parallel
 ctest --test-dir NEXORA/build --output-on-failure
 ```
 
+### CMake presets
+
+The project-level presets are stored in `NEXORA/CMakePresets.json`. Run
+these commands from the `NEXORA/` directory:
+
+```bash
+cd NEXORA
+
+# Configure, build, and test Debug
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+
+# Configure and build Release
+cmake --preset release
+cmake --build --preset release
+
+# Configure and build with AddressSanitizer + UndefinedBehaviorSanitizer
+cmake --preset sanitized
+cmake --build --preset sanitized
+ctest --preset sanitized
+
+# Configure and build without test targets
+cmake --preset production
+cmake --build --preset production
+```
+
+Use `CMakeUserPresets.json` for machine-specific local overrides; it is
+intentionally ignored by Git.
+
+### Build quality controls
+
+- Set `-DNEXORA_WARNINGS_AS_ERRORS=ON` to treat supported compiler warnings as errors.
+- Set `-DNEXORA_TEST_TIMEOUT=180` to change the default CTest timeout to 180 seconds. Tests with explicit module-specific timeouts keep those overrides.
+- Set `-DNEXORA_ENABLE_SANITIZERS=ON` on supported GCC/Clang toolchains to enable AddressSanitizer and UndefinedBehaviorSanitizer.
+
 ### Windows (Visual Studio)
 
 ```powershell
