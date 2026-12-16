@@ -23,7 +23,7 @@ if(NEXORA_BUILD_TESTS)
         tests/platform_tests.cpp
     )
 
-        nexora_enable_test_assertions(nexora_platform_tests)
+    nexora_enable_test_assertions(nexora_platform_tests)
 
     target_link_libraries(nexora_platform_tests
         PRIVATE
