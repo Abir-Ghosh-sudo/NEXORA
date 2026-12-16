@@ -89,9 +89,11 @@ ctest --test-dir NEXORA/build --output-on-failure
 
 ### CMake presets
 
-The repository also provides portable configure, build, and test presets. They use the platform's default CMake generator:
+The project-level presets are stored in `NEXORA/CMakePresets.json`. Run these commands from the `NEXORA/` directory; they use the platform's default CMake generator:
 
 ```bash
+cd NEXORA
+
 # Configure and build Debug
 cmake --preset debug
 cmake --build --preset debug
