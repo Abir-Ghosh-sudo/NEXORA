@@ -17,6 +17,7 @@ target_compile_features(nexora_diagnostics
 target_link_libraries(nexora_diagnostics
     INTERFACE
         NEXORA::BuildOptions
+        NEXORA::Logging
 )
 
 message(STATUS "NEXORA Diagnostics System configured")
