@@ -16,19 +16,13 @@ target_link_libraries(
 
 if(NEXORA_BUILD_TESTS)
     add_executable(nexora_task_scheduler_tests tests/task_scheduler_tests.cpp)
+    nexora_enable_test_assertions(nexora_task_scheduler_tests)
     target_link_libraries(
         nexora_task_scheduler_tests
         PRIVATE
             NEXORA::TaskScheduler
             NEXORA::BuildOptions
     )
-    nexora_enable_test_assertions(add_executable(nexora_task_scheduler_tests tests/task_scheduler_tests.cpp)
-    target_link_libraries(
-        nexora_task_scheduler_tests
-        PRIVATE
-            NEXORA::TaskScheduler
-            NEXORA::BuildOptions
-    ))
     add_test(
         NAME NEXORA.Threading.TaskScheduler
         COMMAND nexora_task_scheduler_tests
