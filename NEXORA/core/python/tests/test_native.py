@@ -1,6 +1,17 @@
+import os
+import tempfile
 import unittest
 
-from nexora import ByteBuffer, create_buffer
+from nexora import (
+    ByteBuffer,
+    create_buffer,
+    directory_create,
+    directory_remove,
+    file_remove,
+    metadata,
+    read_file,
+    write_file,
+)
 
 
 class ByteBufferTests(unittest.TestCase):
@@ -110,6 +121,49 @@ class ByteBufferTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             buffer.append("not bytes")
 
+
+
+class FileSystemTests(unittest.TestCase):
+    def test_binary_file_round_trip_and_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "payload.bin")
+            payload = b"NEXORA\\x00filesystem\\xff"
+
+            write_file(path, memoryview(payload))
+
+            self.assertEqual(read_file(path), payload)
+            info = metadata(path)
+            self.assertEqual(info["size_bytes"], len(payload))
+            self.assertEqual(info["type"], "file")
+            self.assertIsInstance(info["modified_time"], int)
+
+            file_remove(path)
+            with self.assertRaises(FileNotFoundError):
+                read_file(path)
+
+    def test_empty_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "empty.bin")
+            write_file(path, b"")
+            self.assertEqual(read_file(path), b"")
+
+    def test_directory_operations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "child")
+            directory_create(path)
+            self.assertEqual(metadata(path)["type"], "directory")
+            directory_remove(path)
+            with self.assertRaises(FileNotFoundError):
+                metadata(path)
+
+    def test_invalid_paths_are_rejected(self):
+        with self.assertRaises(ValueError):
+            read_file("")
+
+    def test_directory_cannot_be_removed_as_a_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(OSError):
+                file_remove(directory)
 
 if __name__ == "__main__":
     unittest.main()
