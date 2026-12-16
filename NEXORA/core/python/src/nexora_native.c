@@ -78,6 +78,7 @@ static PyObject *nexora_byte_buffer_append(
     }
 
     if (view.len < 0 ||
+        self->buffer.size > (size_t)PY_SSIZE_T_MAX ||
         (size_t)view.len > (size_t)PY_SSIZE_T_MAX - self->buffer.size) {
         PyBuffer_Release(&view);
         PyErr_SetString(PyExc_OverflowError, "Python bytes object is too large");
@@ -151,6 +152,20 @@ static PyObject *nexora_byte_buffer_to_bytes(
     return PyBytes_FromStringAndSize(data, (Py_ssize_t)self->buffer.size);
 }
 
+static Py_ssize_t nexora_byte_buffer_length(NexoraByteBufferObject *self)
+{
+    if (self->buffer.size > (size_t)PY_SSIZE_T_MAX) {
+        PyErr_SetString(PyExc_OverflowError, "NEXORA byte buffer is too large for len()");
+        return -1;
+    }
+
+    return (Py_ssize_t)self->buffer.size;
+}
+
+static PySequenceMethods nexora_byte_buffer_sequence_methods = {
+    .sq_length = (lenfunc)nexora_byte_buffer_length
+};
+
 static PyObject *nexora_byte_buffer_get_size(
     NexoraByteBufferObject *self,
     void *closure
@@ -193,6 +208,12 @@ static PyMethodDef nexora_byte_buffer_methods[] = {
         (PyCFunction)nexora_byte_buffer_to_bytes,
         METH_NOARGS,
         PyDoc_STR("Return a copy of the buffer contents as bytes.")
+    },
+    {
+        "__bytes__",
+        (PyCFunction)nexora_byte_buffer_to_bytes,
+        METH_NOARGS,
+        PyDoc_STR("Return the buffer contents as a bytes object.")
     },
     {NULL, NULL, 0, NULL}
 };
@@ -243,6 +264,7 @@ PyMODINIT_FUNC PyInit__native(void)
     NexoraByteBufferType.tp_new = nexora_byte_buffer_new;
     NexoraByteBufferType.tp_dealloc = (destructor)nexora_byte_buffer_dealloc;
     NexoraByteBufferType.tp_methods = nexora_byte_buffer_methods;
+    NexoraByteBufferType.tp_as_sequence = &nexora_byte_buffer_sequence_methods;
     NexoraByteBufferType.tp_getset = nexora_byte_buffer_getsets;
 
     if (PyType_Ready(&NexoraByteBufferType) < 0) {
