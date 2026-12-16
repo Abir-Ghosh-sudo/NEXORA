@@ -1,9 +1,25 @@
 import unittest
 
-from nexora import ByteBuffer
+from nexora import ByteBuffer, create_buffer
 
 
 class ByteBufferTests(unittest.TestCase):
+    def test_create_buffer_without_initial_data(self):
+        buffer = create_buffer()
+
+        self.assertIsInstance(buffer, ByteBuffer)
+        self.assertEqual(buffer.to_bytes(), b"")
+
+    def test_create_buffer_from_bytes_like_data(self):
+        payload = bytearray(b"NEXORA\\x00Python")
+        buffer = create_buffer(memoryview(payload))
+
+        self.assertEqual(buffer.to_bytes(), bytes(payload))
+
+    def test_create_buffer_rejects_non_bytes_like_data(self):
+        with self.assertRaises(TypeError):
+            create_buffer("not bytes")
+
     def test_constructor_rejects_arguments(self):
         with self.assertRaises(TypeError):
             ByteBuffer(1)
@@ -28,7 +44,7 @@ class ByteBufferTests(unittest.TestCase):
 
     def test_bytes_protocol_returns_a_copy_of_contents(self):
         buffer = ByteBuffer()
-        payload = b"NEXORA\\x00Python"
+        payload = b"NEXORA\x00Python"
         buffer.append(payload)
 
         self.assertEqual(bytes(buffer), payload)
