@@ -24,7 +24,7 @@ if(NEXORA_BUILD_TESTS)
         tests/filesystem_tests.cpp
     )
 
-        nexora_enable_test_assertions(nexora_filesystem_tests)
+    nexora_enable_test_assertions(nexora_filesystem_tests)
 
     target_link_libraries(nexora_filesystem_tests
         PRIVATE
@@ -41,7 +41,7 @@ if(NEXORA_BUILD_TESTS)
         tests/sandbox_root_tests.cpp
     )
 
-        nexora_enable_test_assertions(nexora_sandbox_root_tests)
+    nexora_enable_test_assertions(nexora_sandbox_root_tests)
 
     target_link_libraries(nexora_sandbox_root_tests
         PRIVATE
