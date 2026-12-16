@@ -258,10 +258,10 @@ if(NEXORA_BUILD_TESTS)
     function(nexora_enable_test_assertions target_name)
         target_compile_options(${target_name}
             PRIVATE
-                "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/UNDEBUG>"
-                "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/UNDEBUG>"
-                "$<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-UNDEBUG>"
-                "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-UNDEBUG>"
+                "$<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_FRONTEND_VARIANT:MSVC>>:/UNDEBUG>"
+                "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>:/UNDEBUG>"
+                "$<$<AND:$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang,IntelLLVM>,$<NOT:$<C_COMPILER_FRONTEND_VARIANT:MSVC>>>:-UNDEBUG>"
+                "$<$<AND:$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang,IntelLLVM>,$<NOT:$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>>>:-UNDEBUG>"
         )
     endfunction()
 
