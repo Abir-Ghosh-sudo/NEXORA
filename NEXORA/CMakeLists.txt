@@ -312,6 +312,46 @@ add_subdirectory(core/cpp/filesystem)
 add_subdirectory(core/cpp/cryptography)
 
 # ============================================================
+# Build Options Propagation Audit
+# ============================================================
+
+# Every public core target must propagate the shared language standard,
+# warning policy, and optional sanitizer settings to downstream consumers.
+function(nexora_verify_build_options_dependency target_name)
+    get_target_property(target_links ${target_name} INTERFACE_LINK_LIBRARIES)
+    if(NOT target_links OR NOT "NEXORA::BuildOptions" IN_LIST target_links)
+        message(FATAL_ERROR
+            "Core target '${target_name}' must publicly propagate NEXORA::BuildOptions."
+        )
+    endif()
+endfunction()
+
+set(NEXORA_CORE_PUBLIC_TARGETS
+    nexora_c_foundation
+    nexora_c_platform
+    nexora_c_filesystem
+    nexora_logging
+    nexora_runtime
+    nexora_diagnostics
+    nexora_configuration
+    nexora_events
+    nexora_threading
+    nexora_task_scheduler
+    nexora_memory
+    nexora_ipc
+    nexora_platform
+    nexora_filesystem
+    nexora_cryptography
+)
+
+foreach(core_target IN LISTS NEXORA_CORE_PUBLIC_TARGETS)
+    if(NOT TARGET ${core_target})
+        message(FATAL_ERROR "Expected NEXORA core target was not created: ${core_target}")
+    endif()
+    nexora_verify_build_options_dependency(${core_target})
+endforeach()
+
+# ============================================================
 # Future Components
 # ============================================================
 
