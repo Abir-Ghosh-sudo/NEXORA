@@ -43,6 +43,15 @@ option(
     OFF
 )
 
+set(
+    NEXORA_TEST_TIMEOUT
+    "120"
+    CACHE STRING "Default timeout in seconds for NEXORA tests"
+)
+if(NOT NEXORA_TEST_TIMEOUT MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "NEXORA_TEST_TIMEOUT must be a positive integer.")
+endif()
+
 # ============================================================
 # Build Configuration
 # ============================================================
@@ -364,6 +373,20 @@ foreach(core_target IN LISTS NEXORA_CORE_PUBLIC_TARGETS)
     endif()
     nexora_verify_build_options_dependency(${core_target})
 endforeach()
+
+# Apply a finite default timeout to every registered test while preserving
+# module-specific overrides (for example, longer cryptography test limits).
+if(NEXORA_BUILD_TESTS)
+    get_property(NEXORA_REGISTERED_TESTS DIRECTORY PROPERTY TESTS)
+    foreach(test_name IN LISTS NEXORA_REGISTERED_TESTS)
+        get_property(test_timeout TEST ${test_name} PROPERTY TIMEOUT)
+        if(NOT test_timeout)
+            set_tests_properties(${test_name}
+                PROPERTIES TIMEOUT ${NEXORA_TEST_TIMEOUT}
+            )
+        endif()
+    endforeach()
+endif()
 
 # ============================================================
 # Future Components
