@@ -104,7 +104,7 @@ nexora_status_t nexora_byte_buffer_append(
         const uintptr_t source_address = (uintptr_t)data;
 
         if (source_address >= base_address &&
-            source_address - base_address < buffer->capacity) {
+            source_address - base_address <= buffer->capacity) {
             source_offset = (size_t)(source_address - base_address);
             if (source_offset > buffer->size ||
                 length > buffer->size - source_offset) {
