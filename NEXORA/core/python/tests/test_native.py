@@ -4,6 +4,13 @@ from nexora import ByteBuffer
 
 
 class ByteBufferTests(unittest.TestCase):
+    def test_constructor_rejects_arguments(self):
+        with self.assertRaises(TypeError):
+            ByteBuffer(1)
+
+        with self.assertRaises(TypeError):
+            ByteBuffer(capacity=16)
+
     def test_new_buffer_is_empty(self):
         buffer = ByteBuffer()
 
