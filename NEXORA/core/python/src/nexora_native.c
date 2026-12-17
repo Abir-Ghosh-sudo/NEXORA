@@ -6,6 +6,7 @@
 
 #include "nexora/foundation/byte_buffer.h"
 #include "nexora/filesystem/filesystem.h"
+#include "nexora/runtime/c_api.h"
 
 typedef struct {
     PyObject_HEAD
@@ -427,6 +428,52 @@ static PyObject *nexora_py_fs_file_remove(PyObject *module, PyObject *args)
     Py_RETURN_NONE;
 }
 
+static PyObject *nexora_py_runtime_initialize(PyObject *module, PyObject *args)
+{
+    nexora_status_t status;
+    (void)module;
+    (void)args;
+    status = nexora_runtime_initialize();
+    if (status == NEXORA_STATUS_OK) {
+        Py_RETURN_TRUE;
+    }
+    if (status == NEXORA_STATUS_ALREADY_INITIALIZED) {
+        Py_RETURN_FALSE;
+    }
+    PyErr_Format(PyExc_RuntimeError, "NEXORA runtime initialization failed (status %d)", (int)status);
+    return NULL;
+}
+
+static PyObject *nexora_py_runtime_shutdown(PyObject *module, PyObject *args)
+{
+    nexora_status_t status;
+    (void)module;
+    (void)args;
+    status = nexora_runtime_shutdown();
+    if (status == NEXORA_STATUS_OK) {
+        Py_RETURN_TRUE;
+    }
+    if (status == NEXORA_STATUS_ALREADY_STOPPED) {
+        Py_RETURN_FALSE;
+    }
+    PyErr_Format(PyExc_RuntimeError, "NEXORA runtime shutdown failed (status %d)", (int)status);
+    return NULL;
+}
+
+static PyObject *nexora_py_runtime_is_initialized(PyObject *module, PyObject *args)
+{
+    (void)module;
+    (void)args;
+    return PyBool_FromLong(nexora_runtime_is_initialized() != 0);
+}
+
+static PyObject *nexora_py_runtime_has_failed(PyObject *module, PyObject *args)
+{
+    (void)module;
+    (void)args;
+    return PyBool_FromLong(nexora_runtime_has_failed() != 0);
+}
+
 static PyMethodDef nexora_native_methods[] = {
     {"read_file", nexora_py_fs_read_file, METH_VARARGS, PyDoc_STR("Read a complete file and return its contents as bytes.")},
     {"write_file", nexora_py_fs_write_file, METH_VARARGS, PyDoc_STR("Write bytes-like data to a file, replacing existing contents.")},
@@ -434,6 +481,10 @@ static PyMethodDef nexora_native_methods[] = {
     {"directory_create", nexora_py_fs_directory_create, METH_VARARGS, PyDoc_STR("Create one directory level.")},
     {"directory_remove", nexora_py_fs_directory_remove, METH_VARARGS, PyDoc_STR("Remove an empty directory.")},
     {"file_remove", nexora_py_fs_file_remove, METH_VARARGS, PyDoc_STR("Remove a regular file.")},
+    {"runtime_initialize", nexora_py_runtime_initialize, METH_NOARGS, PyDoc_STR("Initialize the process-wide NEXORA runtime; return false if already initialized.")},
+    {"runtime_shutdown", nexora_py_runtime_shutdown, METH_NOARGS, PyDoc_STR("Shut down the process-wide NEXORA runtime; return false if already stopped.")},
+    {"runtime_is_initialized", nexora_py_runtime_is_initialized, METH_NOARGS, PyDoc_STR("Return whether the NEXORA runtime is initialized.")},
+    {"runtime_has_failed", nexora_py_runtime_has_failed, METH_NOARGS, PyDoc_STR("Return whether the NEXORA runtime has failed.")},
     {NULL, NULL, 0, NULL}
 };
 
