@@ -3,7 +3,9 @@
 The package is available when the optional CPython extension has been built.
 """
 
-from . import paths as paths\n\nfrom ._native import (
+from . import paths
+
+from ._native import (
     ByteBuffer,
     directory_create,
     directory_remove,
@@ -44,4 +46,5 @@ __all__ = [
     "directory_create",
     "directory_remove",
     "file_remove",
+    "paths",
 ]
