@@ -3,7 +3,7 @@
 The package is available when the optional CPython extension has been built.
 """
 
-from ._native import (
+from . import paths as paths\n\nfrom ._native import (
     ByteBuffer,
     directory_create,
     directory_remove,
