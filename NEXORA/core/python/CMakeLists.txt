@@ -63,6 +63,17 @@ if(NEXORA_BUILD_TESTS)
     set_tests_properties(NEXORA.Python.Paths PROPERTIES
         ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python"
     )
+
+    add_test(
+        NAME NEXORA.Python.Runtime
+        COMMAND
+            "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime.py"
+    )
+
+    set_tests_properties(NEXORA.Python.Runtime PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python"
+    )
 endif()
 
 message(STATUS "NEXORA CPython native bindings configured")
