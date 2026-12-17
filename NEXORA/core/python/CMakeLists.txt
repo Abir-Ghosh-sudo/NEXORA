@@ -23,6 +23,11 @@ configure_file(
     "${NEXORA_PYTHON_PACKAGE_DIR}/paths.py"
     COPYONLY
 )
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/nexora/configuration.py"
+    "${NEXORA_PYTHON_PACKAGE_DIR}/configuration.py"
+    COPYONLY
+)
 
 Python3_add_library(
     nexora_python_native
@@ -61,6 +66,17 @@ if(NEXORA_BUILD_TESTS)
     )
 
     set_tests_properties(NEXORA.Python.Paths PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python"
+    )
+
+    add_test(
+        NAME NEXORA.Python.Configuration
+        COMMAND
+            "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_configuration.py"
+    )
+
+    set_tests_properties(NEXORA.Python.Configuration PROPERTIES
         ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python"
     )
 
