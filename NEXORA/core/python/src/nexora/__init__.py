@@ -12,6 +12,10 @@ from ._native import (
     file_remove,
     metadata,
     read_file,
+    runtime_has_failed,
+    runtime_initialize,
+    runtime_is_initialized,
+    runtime_shutdown,
     write_file,
 )
 
@@ -47,4 +51,8 @@ __all__ = [
     "directory_remove",
     "file_remove",
     "paths",
+    "runtime_initialize",
+    "runtime_shutdown",
+    "runtime_is_initialized",
+    "runtime_has_failed",
 ]
