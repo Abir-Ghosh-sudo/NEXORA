@@ -13,7 +13,7 @@ set(NEXORA_PYTHON_PACKAGE_DIR
 )
 
 file(MAKE_DIRECTORY "${NEXORA_PYTHON_PACKAGE_DIR}")
-foreach(module_name IN ITEMS __init__ paths configuration events)
+foreach(module_name IN ITEMS __init__ paths configuration events threading)
     configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/src/nexora/${module_name}.py"
         "${NEXORA_PYTHON_PACKAGE_DIR}/${module_name}.py"
@@ -39,7 +39,7 @@ target_compile_features(nexora_python_native PRIVATE c_std_17)
 target_link_libraries(nexora_python_native PRIVATE NEXORA::CFoundation NEXORA::CFilesystem NEXORA::Runtime)
 
 if(NEXORA_BUILD_TESTS)
-    foreach(test_name IN ITEMS native paths configuration events runtime)
+    foreach(test_name IN ITEMS native paths configuration events threading runtime)
         add_test(
             NAME NEXORA.Python.${test_name}
             COMMAND
