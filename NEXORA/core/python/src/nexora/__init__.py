@@ -1,10 +1,11 @@
 """Python interface for the NEXORA native core.
 
-The package is available when the optional CPython extension has been built.
-Pure-Python helpers (paths and configuration) remain usable independently.
+Pure-Python helpers provide local configuration, events, and path utilities.
+The optional CPython extension provides the native memory, filesystem, and
+runtime lifecycle APIs.
 """
 
-from . import configuration, paths
+from . import configuration, events, paths
 from .configuration import (
     ConfigField,
     ConfigManager,
@@ -14,6 +15,7 @@ from .configuration import (
     ConfigurationParseError,
     ConfigurationValidationError,
 )
+from .events import EventBus, Subscription
 
 from ._native import (
     ByteBuffer,
@@ -40,10 +42,6 @@ def create_buffer(initial_data=None):
 
     Returns:
         ByteBuffer: A newly allocated native NEXORA byte buffer.
-
-    Raises:
-        TypeError: If initial_data does not support the buffer protocol.
-        MemoryError: If the native buffer cannot allocate the requested data.
     """
     buffer = ByteBuffer()
     if initial_data is not None:
@@ -60,7 +58,10 @@ __all__ = [
     "ConfigurationIOError",
     "ConfigurationParseError",
     "ConfigurationValidationError",
+    "EventBus",
+    "Subscription",
     "configuration",
+    "events",
     "create_buffer",
     "read_file",
     "write_file",
