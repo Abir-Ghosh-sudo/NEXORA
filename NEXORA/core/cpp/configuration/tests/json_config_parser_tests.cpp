@@ -74,6 +74,14 @@ int main()
         ConfigErrorCode::ParseError
     );
 
+    auto verticalTabResult = parser.parse("\\vtrue");
+    assert(!verticalTabResult.hasValue());
+    assert(verticalTabResult.error().code() == ConfigErrorCode::ParseError);
+
+    auto formFeedResult = parser.parse("\\ftrue");
+    assert(!formFeedResult.hasValue());
+    assert(formFeedResult.error().code() == ConfigErrorCode::ParseError);
+
     // Test 10: Unsupported array input in the current parser.
     auto arrayResult = parser.parse("[1, 2, 3]");
 
