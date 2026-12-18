@@ -114,12 +114,25 @@ public:
             };
         }
 
-        if (field->validator && !field->validator(value))
+        if (field->validator)
         {
-            return ConfigError{
-                ConfigErrorCode::ValidationFailed,
-                "Custom validation failed for field: " + key
-            };
+            try
+            {
+                if (!field->validator(value))
+                {
+                    return ConfigError{
+                        ConfigErrorCode::ValidationFailed,
+                        "Custom validation failed for field: " + key
+                    };
+                }
+            }
+            catch (...)
+            {
+                return ConfigError{
+                    ConfigErrorCode::ValidationFailed,
+                    "Custom validation threw an exception for field: " + key
+                };
+            }
         }
 
         return true;
