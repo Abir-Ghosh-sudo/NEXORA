@@ -18,11 +18,16 @@ int main(void)
     if (nexora_path_join("a", "b", output, 2U, &required) !=
         NEXORA_STATUS_BUFFER_TOO_SMALL) return 6;
     if (required != 4U) return 7;
-    if (strcmp(nexora_path_basename("a/b\\c.txt"), "c.txt") != 0) return 8;
-    if (strcmp(nexora_path_extension("dir/file.tar.gz"), ".gz") != 0) return 9;
-    if (strcmp(nexora_path_extension("dir/.profile"), "") != 0) return 10;
-    if (strcmp(nexora_path_extension("dir/file."), "") != 0) return 11;
-    if (nexora_path_basename(NULL) != NULL) return 12;
+    {
+        char inPlace[32] = "workspace";
+        if (nexora_path_join(inPlace, "child", inPlace,
+            sizeof(inPlace), &required) != NEXORA_STATUS_INVALID_ARGUMENT) return 8;
+    }
+    if (strcmp(nexora_path_basename("a/b\\c.txt"), "c.txt") != 0) return 13;
+    if (strcmp(nexora_path_extension("dir/file.tar.gz"), ".gz") != 0) return 14;
+    if (strcmp(nexora_path_extension("dir/.profile"), "") != 0) return 15;
+    if (strcmp(nexora_path_extension("dir/file."), "") != 0) return 16;
+    if (nexora_path_basename(NULL) != NULL) return 17;
     puts("NEXORA C path tests passed.");
     return 0;
 }
