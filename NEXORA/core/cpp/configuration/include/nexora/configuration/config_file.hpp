@@ -26,14 +26,7 @@ public:
     {
         std::error_code error;
 
-        if (!std::filesystem::exists(filePath, error))
-        {
-            return ConfigError{
-                ConfigErrorCode::FileNotFound,
-                "Configuration file does not exist: " +
-                    filePath.string()
-            };
-        }
+        const bool fileExists = std::filesystem::exists(filePath, error);
 
         if (error)
         {
@@ -41,6 +34,15 @@ public:
                 ConfigErrorCode::FileReadError,
                 "Failed to inspect configuration file: " +
                     error.message()
+            };
+        }
+
+        if (!fileExists)
+        {
+            return ConfigError{
+                ConfigErrorCode::FileNotFound,
+                "Configuration file does not exist: " +
+                    filePath.string()
             };
         }
 
