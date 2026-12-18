@@ -55,6 +55,12 @@ public:
         }
 
         stream_.flush();
+
+        if (!stream_) {
+            throw std::runtime_error(
+                "NEXORA: Failed to flush log message to disk."
+            );
+        }
     }
 
     [[nodiscard]]
