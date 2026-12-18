@@ -10,6 +10,7 @@ function RibbonCanvas() {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
     let raf = 0;
     let start = 0;
