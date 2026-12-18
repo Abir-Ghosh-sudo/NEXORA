@@ -4,6 +4,7 @@
 #include <cassert>
 #include <iostream>
 #include <string>
+#include <stdexcept>
 #include <vector>
 
 using namespace nexora::configuration;
@@ -116,6 +117,23 @@ int main()
     auto invalidArray = schema.validateField("app.tags", ConfigValue("not-an-array"));
     assert(!invalidArray.hasValue());
     assert(invalidArray.error().code() == ConfigErrorCode::InvalidType);
+
+    // Custom validator exceptions are reported through ConfigResult.
+    ConfigSchema throwingSchema;
+    assert(throwingSchema.addField(
+        "app.guarded",
+        ConfigType::String,
+        false,
+        [](const ConfigValue&) -> bool {
+            throw std::runtime_error("validator failure");
+        }
+    ).hasValue());
+    auto throwingValidation = throwingSchema.validateField(
+        "app.guarded",
+        ConfigValue("value")
+    );
+    assert(!throwingValidation.hasValue());
+    assert(throwingValidation.error().code() == ConfigErrorCode::ValidationFailed);
 
     // Test 12: Validate all required fields.
     std::vector<std::string> availableFields = {
