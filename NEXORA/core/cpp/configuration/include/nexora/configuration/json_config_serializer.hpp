@@ -2,6 +2,7 @@
 #pragma once
 
 #include "config_serializer.hpp"
+#include "json_utf8.hpp"
 
 #include <charconv>
 #include <cmath>
@@ -69,6 +70,13 @@ public:
 
         if (const auto* string = std::get_if<std::string>(&storage))
         {
+            if (!isValidJsonUtf8(*string))
+            {
+                return ConfigError{
+                    ConfigErrorCode::SerializationError,
+                    "String value is not valid UTF-8."
+                };
+            }
             return serializeString(*string);
         }
 
