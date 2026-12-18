@@ -14,6 +14,20 @@ from nexora.configuration import (
 
 
 class ConfigSchemaTests(unittest.TestCase):
+    def test_direct_config_field_construction_validates_rules(self):
+        invalid_values = (
+            {"expected_type": 42},
+            {"expected_type": ()},
+            {"expected_type": (int, 42)},
+            {"required": "yes"},
+            {"validator": "not-callable"},
+            {"description": 1},
+        )
+        for arguments in invalid_values:
+            with self.subTest(arguments=arguments):
+                with self.assertRaises(TypeError):
+                    ConfigField(**arguments)
+
     def test_required_and_typed_fields(self):
         schema = ConfigSchema()
         schema.add_field("port", int, required=True, validator=lambda value: 0 < value < 65536)
@@ -40,6 +54,10 @@ class ConfigSchemaTests(unittest.TestCase):
 
 
 class ConfigManagerTests(unittest.TestCase):
+    def test_invalid_schema_argument_is_rejected(self):
+        with self.assertRaises(TypeError):
+            ConfigManager(schema=object())
+
     def test_create_read_update_and_remove(self):
         manager = ConfigManager({"name": "NEXORA", "nested": {"level": 1}})
         self.assertEqual(manager.get("name"), "NEXORA")
