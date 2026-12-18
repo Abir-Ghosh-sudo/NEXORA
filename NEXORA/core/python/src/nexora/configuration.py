@@ -40,6 +40,22 @@ class ConfigField:
     validator: Callable[[Any], bool] | None = None
     description: str = ""
 
+    def __post_init__(self) -> None:
+        if self.expected_type is not None:
+            types = (
+                self.expected_type
+                if isinstance(self.expected_type, tuple)
+                else (self.expected_type,)
+            )
+            if not types or any(not isinstance(item, type) for item in types):
+                raise TypeError("expected_type must be a type or non-empty tuple of types")
+        if not isinstance(self.required, bool):
+            raise TypeError("required must be a boolean")
+        if self.validator is not None and not callable(self.validator):
+            raise TypeError("validator must be callable")
+        if not isinstance(self.description, str):
+            raise TypeError("description must be a string")
+
     def validate(self, key: str, value: Any) -> None:
         if self.expected_type is not None:
             # bool is a subclass of int; exact bool/int distinctions matter in
@@ -180,6 +196,8 @@ class ConfigManager:
             raise TypeError("initial configuration must be a mapping")
         if defaults is not None and not isinstance(defaults, Mapping):
             raise TypeError("defaults must be a mapping")
+        if schema is not None and not isinstance(schema, ConfigSchema):
+            raise TypeError("schema must be a ConfigSchema or None")
         self._lock = RLock()
         self._schema = schema
         self._defaults = dict(defaults or {})
