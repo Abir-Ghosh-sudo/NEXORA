@@ -2,6 +2,7 @@
 #pragma once
 
 #include "config_parser.hpp"
+#include "json_utf8.hpp"
 
 #include <charconv>
 #include <cctype>
@@ -98,6 +99,12 @@ private:
             input.back() != '"')
         {
             return parseError("Invalid JSON string.");
+        }
+
+        const auto stringContents = input.substr(1, input.size() - 2U);
+        if (!isValidJsonUtf8(stringContents))
+        {
+            return parseError("JSON string is not valid UTF-8.");
         }
 
         std::string result;
