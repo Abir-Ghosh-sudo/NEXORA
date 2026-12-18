@@ -59,6 +59,28 @@ class ConfigManagerTests(unittest.TestCase):
         value["items"].append(4)
         self.assertEqual(manager.get("nested"), {"items": [1, 2]})
 
+    def test_input_mutations_do_not_change_manager_state(self):
+        initial = {"nested": {"items": [1]}}
+        defaults = {"enabled": True}
+        manager = ConfigManager(initial, defaults=defaults)
+
+        initial["nested"]["items"].append(2)
+        defaults["enabled"] = False
+        self.assertEqual(manager.snapshot(), {
+            "enabled": True,
+            "nested": {"items": [1]},
+        })
+
+        assigned = {"items": [3]}
+        manager.set("assigned", assigned)
+        assigned["items"].append(4)
+        self.assertEqual(manager.get("assigned"), {"items": [3]})
+
+        updated = {"updated": {"items": [5]}}
+        manager.update(updated)
+        updated["updated"]["items"].append(6)
+        self.assertEqual(manager.get("updated"), {"items": [5]})
+
     def test_invalid_json_values_are_rejected(self):
         manager = ConfigManager()
         with self.assertRaises(ConfigurationValidationError):
