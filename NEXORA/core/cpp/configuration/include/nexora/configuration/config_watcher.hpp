@@ -50,22 +50,20 @@ public:
     [[nodiscard]]
     bool start()
     {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard<std::mutex> lifecycleLock(lifecycleMutex_);
 
-        if (running_.load())
-        {
-            return false;
-        }
-
-        if (worker_.joinable())
+        if (joining_ || running_.load() || worker_.joinable())
         {
             return false;
         }
 
         std::error_code error;
 
-        lastWriteTime_ =
-            std::filesystem::last_write_time(filePath_, error);
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            lastWriteTime_ =
+                std::filesystem::last_write_time(filePath_, error);
+        }
 
         if (error)
         {
@@ -81,11 +79,13 @@ public:
                 &ConfigWatcher::watchLoop,
                 this
             );
+            workerId_ = worker_.get_id();
         }
         catch (...)
         {
             running_.store(false);
             stopRequested_.store(true);
+            workerId_ = std::thread::id{};
             return false;
         }
 
@@ -94,20 +94,40 @@ public:
 
     void stop()
     {
+        std::unique_lock<std::mutex> lifecycleLock(lifecycleMutex_);
         stopRequested_.store(true);
         condition_.notify_all();
 
-        if (worker_.joinable())
+        // A callback may request its own shutdown. Never join the current
+        // worker, including while another thread is already joining it.
+        if (workerId_ == std::this_thread::get_id())
         {
-            if (worker_.get_id() == std::this_thread::get_id())
-            {
-                return;
-            }
-
-            worker_.join();
+            return;
         }
 
+        if (joining_)
+        {
+            lifecycleCondition_.wait(
+                lifecycleLock,
+                [this]() { return !joining_; }
+            );
+            return;
+        }
+
+        if (!worker_.joinable())
+        {
+            running_.store(false);
+            return;
+        }
+
+        joining_ = true;
+        lifecycleLock.unlock();
+        worker_.join();
+        lifecycleLock.lock();
+        workerId_ = std::thread::id{};
+        joining_ = false;
         running_.store(false);
+        lifecycleCondition_.notify_all();
     }
 
     [[nodiscard]]
@@ -200,6 +220,12 @@ private:
 
     std::atomic<bool> running_{false};
     std::atomic<bool> stopRequested_{true};
+
+    // Serializes start/stop and protects worker_ while it is joined.
+    std::mutex lifecycleMutex_;
+    std::condition_variable lifecycleCondition_;
+    std::thread::id workerId_{};
+    bool joining_{false};
 
     std::mutex mutex_;
     std::mutex waitMutex_;
