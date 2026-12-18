@@ -110,6 +110,13 @@ int main()
         ConfigErrorCode::SerializationError
     );
 
+    std::string invalidUtf8;
+    invalidUtf8.push_back(static_cast<char>(0xC0));
+    invalidUtf8.push_back(static_cast<char>(0xAF));
+    auto invalidUtf8Result = serializer.serialize(ConfigValue(invalidUtf8));
+    assert(!invalidUtf8Result.hasValue());
+    assert(invalidUtf8Result.error().code() == ConfigErrorCode::SerializationError);
+
     std::cout << "[PASS] JsonConfigSerializer tests\n";
 
     return 0;
