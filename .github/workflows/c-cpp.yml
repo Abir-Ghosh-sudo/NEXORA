@@ -34,7 +34,7 @@ jobs:
           ctest --version
 
       - name: Configure
-        run: cmake -S NEXORA -B NEXORA/build -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S NEXORA -B NEXORA/build -DCMAKE_BUILD_TYPE=Debug -DNEXORA_BUILD_PYTHON=OFF
 
       - name: Build
         run: cmake --build NEXORA/build --config Debug --parallel
@@ -53,6 +53,7 @@ jobs:
           cmake -S NEXORA -B NEXORA/build-sanitized
           -DCMAKE_BUILD_TYPE=Debug
           -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_BUILD_PYTHON=OFF
           -DNEXORA_ENABLE_SANITIZERS=ON
 
       - name: Build sanitizer targets
