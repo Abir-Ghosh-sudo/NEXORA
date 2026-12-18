@@ -113,6 +113,11 @@ private:
                 );
             }
 
+            if (ch == '"')
+            {
+                return parseError("Unescaped quotation mark in JSON string.");
+            }
+
             if (static_cast<unsigned char>(ch) < 0x20)
             {
                 return parseError(
