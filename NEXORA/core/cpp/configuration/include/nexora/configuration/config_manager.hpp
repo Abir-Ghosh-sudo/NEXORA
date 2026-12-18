@@ -87,6 +87,13 @@ public:
             };
         }
 
+        auto validation = validator_.validate(key, value);
+
+        if (!validation)
+        {
+            return validation.error();
+        }
+
         defaults_.set(key, value);
 
         return true;
