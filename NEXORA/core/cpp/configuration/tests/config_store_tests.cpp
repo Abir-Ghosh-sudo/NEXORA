@@ -15,6 +15,12 @@ int main()
     assert(store.empty());
     assert(store.size() == 0);
 
+    // Reject default-constructed entries with an empty key.
+    auto emptyKeyResult = store.insert(ConfigEntry{});
+    assert(!emptyKeyResult.hasValue());
+    assert(emptyKeyResult.error().code() == ConfigErrorCode::InvalidValue);
+    assert(store.empty());
+
     // 2. Insert an entry
     auto insertResult = store.insert(
         ConfigEntry(

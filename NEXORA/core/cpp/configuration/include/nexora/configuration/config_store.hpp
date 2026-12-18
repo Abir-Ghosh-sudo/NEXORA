@@ -78,6 +78,14 @@ public:
 
         const std::string key = entry.key();
 
+        if (key.empty())
+        {
+            return ConfigError{
+                ConfigErrorCode::InvalidValue,
+                "Configuration key cannot be empty."
+            };
+        }
+
         if (entries_.find(key) != entries_.end())
         {
             return ConfigError{
