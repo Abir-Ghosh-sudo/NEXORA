@@ -24,7 +24,7 @@ inline bool isValidJsonUtf8(std::string_view value) noexcept
 
         if (first >= 0xC2U && first <= 0xDFU)
         {
-            if (offset + 1U >= value.size() ||
+            if (value.size() - offset < 2U ||
                 !isContinuation(static_cast<unsigned char>(value[offset + 1U])))
                 return false;
             offset += 2U;
@@ -33,7 +33,7 @@ inline bool isValidJsonUtf8(std::string_view value) noexcept
 
         if (first >= 0xE0U && first <= 0xEFU)
         {
-            if (offset + 2U >= value.size())
+            if (value.size() - offset < 3U)
                 return false;
             const auto second = static_cast<unsigned char>(value[offset + 1U]);
             const auto third = static_cast<unsigned char>(value[offset + 2U]);
@@ -47,7 +47,7 @@ inline bool isValidJsonUtf8(std::string_view value) noexcept
 
         if (first >= 0xF0U && first <= 0xF4U)
         {
-            if (offset + 3U >= value.size())
+            if (value.size() - offset < 4U)
                 return false;
             const auto second = static_cast<unsigned char>(value[offset + 1U]);
             const auto third = static_cast<unsigned char>(value[offset + 2U]);
