@@ -50,6 +50,14 @@ public:
             };
         }
 
+        if (expectedType < ConfigType::Null || expectedType > ConfigType::Object)
+        {
+            return ConfigError{
+                ConfigErrorCode::InvalidType,
+                "Schema field has an invalid configuration type."
+            };
+        }
+
         if (fields_.find(key) != fields_.end())
         {
             return ConfigError{
