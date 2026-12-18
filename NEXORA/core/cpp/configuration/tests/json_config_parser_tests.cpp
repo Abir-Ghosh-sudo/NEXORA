@@ -83,6 +83,14 @@ int main()
         ConfigErrorCode::ParseError
     );
 
+    for (const std::string_view invalidNumber : {
+             "01", "+1", "-", "1.", ".5", "1e", "1e+", "NaN", "Infinity", "--1"})
+    {
+        auto invalidNumberResult = parser.parse(invalidNumber);
+        assert(!invalidNumberResult.hasValue());
+        assert(invalidNumberResult.error().code() == ConfigErrorCode::ParseError);
+    }
+
     std::cout << "[PASS] JsonConfigParser tests\n";
 
     return 0;
