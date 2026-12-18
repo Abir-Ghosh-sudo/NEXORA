@@ -94,10 +94,9 @@ public:
 
     void stop()
     {
+        std::unique_lock<std::mutex> lifecycleLock(lifecycleMutex_);
         stopRequested_.store(true);
         condition_.notify_all();
-
-        std::unique_lock<std::mutex> lifecycleLock(lifecycleMutex_);
 
         // A callback may request its own shutdown. Never join the current
         // worker, including while another thread is already joining it.
