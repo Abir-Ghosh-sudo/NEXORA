@@ -115,6 +115,12 @@ nexora_status_t nexora_byte_buffer_reserve(
         return NEXORA_STATUS_INVALID_ARGUMENT;
     }
 
+    if (buffer->size > buffer->capacity ||
+        (buffer->capacity == 0U && buffer->data != NULL) ||
+        (buffer->capacity != 0U && buffer->data == NULL)) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
     if (minimum_capacity <= buffer->capacity) {
         return NEXORA_STATUS_OK;
     }
