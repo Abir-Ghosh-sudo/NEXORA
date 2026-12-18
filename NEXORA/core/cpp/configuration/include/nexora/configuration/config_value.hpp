@@ -58,8 +58,16 @@ public:
     }
 
     ConfigValue(const char* value)
-        : value_(std::string(value))
     {
+        // Match the nullptr_t overload's null semantics for nullable C APIs.
+        if (value == nullptr)
+        {
+            value_ = std::monostate{};
+        }
+        else
+        {
+            value_ = std::string(value);
+        }
     }
 
     ConfigValue(std::string value)
