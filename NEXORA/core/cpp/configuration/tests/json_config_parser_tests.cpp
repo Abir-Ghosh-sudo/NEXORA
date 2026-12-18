@@ -83,6 +83,14 @@ int main()
         ConfigErrorCode::ParseError
     );
 
+    std::string invalidUtf8 = "\"";
+    invalidUtf8.push_back(static_cast<char>(0xC0));
+    invalidUtf8.push_back(static_cast<char>(0xAF));
+    invalidUtf8.push_back('"');
+    auto invalidUtf8Result = parser.parse(invalidUtf8);
+    assert(!invalidUtf8Result.hasValue());
+    assert(invalidUtf8Result.error().code() == ConfigErrorCode::ParseError);
+
     std::cout << "[PASS] JsonConfigParser tests\n";
 
     return 0;
