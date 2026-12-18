@@ -127,10 +127,69 @@ private:
     }
 
     [[nodiscard]]
+    static bool isValidJsonNumber(std::string_view input) noexcept
+    {
+        std::size_t position = 0;
+        if (position < input.size() && input[position] == '-')
+            ++position;
+        if (position == input.size())
+            return false;
+
+        if (input[position] == '0')
+        {
+            ++position;
+            if (position < input.size() &&
+                input[position] >= '0' && input[position] <= '9')
+                return false;
+        }
+        else if (input[position] >= '1' && input[position] <= '9')
+        {
+            while (position < input.size() &&
+                   input[position] >= '0' && input[position] <= '9')
+                ++position;
+        }
+        else
+            return false;
+
+        if (position < input.size() && input[position] == '.')
+        {
+            ++position;
+            const std::size_t fractionStart = position;
+            while (position < input.size() &&
+                   input[position] >= '0' && input[position] <= '9')
+                ++position;
+            if (position == fractionStart)
+                return false;
+        }
+
+        if (position < input.size() &&
+            (input[position] == 'e' || input[position] == 'E'))
+        {
+            ++position;
+            if (position < input.size() &&
+                (input[position] == '+' || input[position] == '-'))
+                ++position;
+            const std::size_t exponentStart = position;
+            while (position < input.size() &&
+                   input[position] >= '0' && input[position] <= '9')
+                ++position;
+            if (position == exponentStart)
+                return false;
+        }
+
+        return position == input.size();
+    }
+
+    [[nodiscard]]
     static ConfigResult<ConfigValue> parseNumber(
         std::string_view input
     )
     {
+        if (!isValidJsonNumber(input))
+        {
+            return parseError("Invalid JSON number.");
+        }
+
         std::int64_t integerValue{};
 
         const auto integerResult = std::from_chars(
