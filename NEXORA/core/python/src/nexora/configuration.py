@@ -187,6 +187,9 @@ class ConfigManager:
         if initial:
             self._values.update(initial)
         _validate_json_value(self._values)
+        # Isolate manager state from mutable objects supplied by the caller.
+        self._defaults = self._copy(self._defaults)
+        self._values = self._copy(self._values)
         self.validate()
 
     @staticmethod
@@ -202,9 +205,10 @@ class ConfigManager:
         if not isinstance(key, str) or not key:
             raise ValueError("configuration key must be a non-empty string")
         _validate_json_value(value, path=f"$.{key}")
+        copied_value = self._copy(value)
         with self._lock:
             candidate = dict(self._values)
-            candidate[key] = value
+            candidate[key] = copied_value
             if self._schema is not None:
                 self._schema.validate(candidate)
             self._values = candidate
