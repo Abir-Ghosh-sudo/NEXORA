@@ -157,6 +157,30 @@ void testInvalidFilePath() {
     std::filesystem::remove_all(invalid_path);
 }
 
+
+#ifndef _WIN32
+// Test 6: Surface delayed write errors reported only when the stream flushes.
+void testFlushFailureIsReported() {
+    const std::filesystem::path fullDevice{"/dev/full"};
+    if (!std::filesystem::exists(fullDevice)) {
+        return;
+    }
+
+    bool exception_thrown = false;
+    try {
+        FileSink sink(fullDevice);
+        sink.write("NEXORA flush failure probe");
+    } catch (const std::runtime_error&) {
+        exception_thrown = true;
+    }
+
+    expect(
+        exception_thrown,
+        "FileSink should report errors raised while flushing buffered output"
+    );
+}
+#endif
+
 } // namespace
 
 int main() {
@@ -165,6 +189,9 @@ int main() {
     testMultipleMessageAppend();
     testNestedDirectoryCreation();
     testInvalidFilePath();
+#ifndef _WIN32
+    testFlushFailureIsReported();
+#endif
 
     std::cout << "\n================================\n";
     std::cout << "FileSink Tests Summary\n";
