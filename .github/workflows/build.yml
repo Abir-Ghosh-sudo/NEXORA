@@ -25,6 +25,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up CPython
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: Install Linux build tools
         if: runner.os == 'Linux'
         run: |
@@ -32,10 +37,10 @@ jobs:
           sudo apt-get install -y cmake g++ python3-dev
 
       - name: Configure NEXORA
-        run: |
-          cmake -S NEXORA -B NEXORA/build \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DNEXORA_BUILD_TESTS=ON
+        run: >-
+          cmake -S NEXORA -B NEXORA/build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DNEXORA_BUILD_TESTS=ON
 
       - name: Build NEXORA
         run: cmake --build NEXORA/build --config ${{ matrix.build_type }} --parallel
