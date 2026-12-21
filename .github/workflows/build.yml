@@ -32,10 +32,10 @@ jobs:
           sudo apt-get install -y cmake g++ python3-dev
 
       - name: Configure NEXORA
-        run: |
-          cmake -S NEXORA -B NEXORA/build \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DNEXORA_BUILD_TESTS=ON
+        run: >-
+          cmake -S NEXORA -B NEXORA/build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DNEXORA_BUILD_TESTS=ON
 
       - name: Build NEXORA
         run: cmake --build NEXORA/build --config ${{ matrix.build_type }} --parallel
@@ -105,7 +105,12 @@ jobs:
           sudo apt-get install -y cmake g++ python3-dev
 
       - name: Configure ThreadSanitizer build
-        run: cmake -S NEXORA -B NEXORA/build-tsan -DCMAKE_BUILD_TYPE=Debug -DNEXORA_BUILD_TESTS=ON -DNEXORA_ENABLE_THREAD_SANITIZER=ON
+        run: >-
+          cmake -S NEXORA -B NEXORA/build-tsan
+          -DCMAKE_BUILD_TYPE=Debug
+          -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_BUILD_PYTHON=OFF
+          -DNEXORA_ENABLE_THREAD_SANITIZER=ON
 
       - name: Build ThreadSanitizer targets
         run: cmake --build NEXORA/build-tsan --parallel
@@ -127,11 +132,12 @@ jobs:
           sudo apt-get install -y cmake g++ python3-dev
 
       - name: Configure sanitized build
-        run: |
-          cmake -S NEXORA -B NEXORA/build-sanitized \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DNEXORA_BUILD_TESTS=ON \
-            -DNEXORA_ENABLE_SANITIZERS=ON
+        run: >-
+          cmake -S NEXORA -B NEXORA/build-sanitized
+          -DCMAKE_BUILD_TYPE=Debug
+          -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_BUILD_PYTHON=OFF
+          -DNEXORA_ENABLE_SANITIZERS=ON
 
       - name: Build sanitized targets
         run: cmake --build NEXORA/build-sanitized --parallel
