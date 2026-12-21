@@ -32,10 +32,10 @@ jobs:
           sudo apt-get install -y cmake g++ python3-dev
 
       - name: Configure NEXORA
-        run: |
-          cmake -S NEXORA -B NEXORA/build \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DNEXORA_BUILD_TESTS=ON
+        run: >-
+          cmake -S NEXORA -B NEXORA/build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DNEXORA_BUILD_TESTS=ON
 
       - name: Build NEXORA
         run: cmake --build NEXORA/build --config ${{ matrix.build_type }} --parallel
