@@ -29,19 +29,56 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ python3-dev
+          sudo apt-get install -y cmake g++
 
       - name: Configure NEXORA
         run: >-
           cmake -S NEXORA -B NEXORA/build
           -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
           -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_BUILD_PYTHON=OFF
 
       - name: Build NEXORA
         run: cmake --build NEXORA/build --config ${{ matrix.build_type }} --parallel
 
       - name: Run Tests
         run: ctest --test-dir NEXORA/build -C ${{ matrix.build_type }} --output-on-failure
+
+  python-bindings:
+    name: CPython 3.13 bindings / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up supported CPython
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Linux build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+
+      - name: Configure Python-enabled build
+        run: >-
+          cmake -S NEXORA -B NEXORA/build-python
+          -DCMAKE_BUILD_TYPE=Release
+          -DNEXORA_BUILD_TESTS=ON
+          -DNEXORA_BUILD_PYTHON=ON
+
+      - name: Build native Python extension
+        run: cmake --build NEXORA/build-python --config Release --parallel
+
+      - name: Run Python binding tests
+        run: ctest --test-dir NEXORA/build-python -C Release -R "^NEXORA\\.Python\\." --output-on-failure
 
   minimum-cmake:
     name: Ubuntu / Minimum CMake 3.25
