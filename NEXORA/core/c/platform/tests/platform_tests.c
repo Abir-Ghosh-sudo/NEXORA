@@ -23,8 +23,11 @@ static void test_environment(void)
     assert(nexora_environment_get("PATH", value, required, &required) == NEXORA_STATUS_OK);
     assert(value[0] != '\0' && strlen(value) + 1U == required);
     free(value);
-    assert(nexora_environment_get("", value, sizeof(value), &required) == NEXORA_STATUS_INVALID_ARGUMENT);
-    assert(nexora_environment_get("NEXORA_TEST_MISSING_ENV_7F21", value, sizeof(value), &required) == NEXORA_STATUS_NOT_FOUND);
+    {
+        char small[32];
+        assert(nexora_environment_get("", small, sizeof(small), &required) == NEXORA_STATUS_INVALID_ARGUMENT);
+        assert(nexora_environment_get("NEXORA_TEST_MISSING_ENV_7F21", small, sizeof(small), &required) == NEXORA_STATUS_NOT_FOUND);
+    }
     {
         char tiny[1] = {'x'};
         assert(nexora_environment_get("PATH", tiny, sizeof(tiny), &required) == NEXORA_STATUS_BUFFER_TOO_SMALL);
