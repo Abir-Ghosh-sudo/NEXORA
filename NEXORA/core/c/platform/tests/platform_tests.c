@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 static void test_system_info(void)
 {
     nexora_system_info_t info;
@@ -14,13 +15,19 @@ static void test_system_info(void)
 static void test_environment(void)
 {
     size_t required = 0U;
-    char value[4096];
+    char *value;
     assert(nexora_environment_get("PATH", NULL, 0U, &required) == NEXORA_STATUS_BUFFER_TOO_SMALL);
     assert(required > 1U);
-    assert(nexora_environment_get("PATH", value, sizeof(value), &required) == NEXORA_STATUS_OK);
+    value = (char *)malloc(required);
+    assert(value != NULL);
+    assert(nexora_environment_get("PATH", value, required, &required) == NEXORA_STATUS_OK);
     assert(value[0] != '\0' && strlen(value) + 1U == required);
-    assert(nexora_environment_get("", value, sizeof(value), &required) == NEXORA_STATUS_INVALID_ARGUMENT);
-    assert(nexora_environment_get("NEXORA_TEST_MISSING_ENV_7F21", value, sizeof(value), &required) == NEXORA_STATUS_NOT_FOUND);
+    free(value);
+    {
+        char small[32];
+        assert(nexora_environment_get("", small, sizeof(small), &required) == NEXORA_STATUS_INVALID_ARGUMENT);
+        assert(nexora_environment_get("NEXORA_TEST_MISSING_ENV_7F21", small, sizeof(small), &required) == NEXORA_STATUS_NOT_FOUND);
+    }
     {
         char tiny[1] = {'x'};
         assert(nexora_environment_get("PATH", tiny, sizeof(tiny), &required) == NEXORA_STATUS_BUFFER_TOO_SMALL);
