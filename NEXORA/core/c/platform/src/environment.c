@@ -38,8 +38,13 @@ nexora_status_t nexora_environment_unset(const char *name)
         return NEXORA_STATUS_INVALID_ARGUMENT;
     }
 #ifdef _WIN32
-    return SetEnvironmentVariableA(name, NULL) != 0
-        ? NEXORA_STATUS_OK : NEXORA_STATUS_SYSTEM_ERROR;
+    if (SetEnvironmentVariableA(name, NULL) != 0) {
+        return NEXORA_STATUS_OK;
+    }
+    if (GetLastError() == ERROR_ENVVAR_NOT_FOUND) {
+        return NEXORA_STATUS_OK;
+    }
+    return NEXORA_STATUS_SYSTEM_ERROR;
 #else
     if (unsetenv(name) == 0 || errno == ENOENT) {
         return NEXORA_STATUS_OK;
