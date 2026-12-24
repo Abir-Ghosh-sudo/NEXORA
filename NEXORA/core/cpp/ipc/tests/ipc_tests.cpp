@@ -155,9 +155,13 @@ void testServerRejectsExistingEndpoint() {
 }
 
 int main() {
+    std::cerr << "[RUN] IPC frame codec\n";
     testFrameCodec();
+    std::cerr << "[RUN] IPC local transport round trip\n";
     testLocalTransportRoundTrip();
+    std::cerr << "[RUN] IPC payload limit and connection state\n";
     testTransportPayloadLimitAndState();
+    std::cerr << "[RUN] IPC existing endpoint protection\n";
     testServerRejectsExistingEndpoint();
     std::cout << "[PASS] NEXORA IPC codec and local transport tests completed.\n";
     return 0;
