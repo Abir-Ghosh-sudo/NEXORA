@@ -17,7 +17,7 @@ namespace nexora::logging {
 class Logger final {
 public:
     explicit Logger(LogLevel minimum_level = LogLevel::Info) noexcept
-        : minimum_level_(minimum_level) {}
+        : minimum_level_(isValidLogLevel(minimum_level) ? minimum_level : LogLevel::Off) {}
 
     Logger(const Logger&) = delete;
     Logger& operator=(const Logger&) = delete;
@@ -33,7 +33,7 @@ public:
 
     void setMinimumLevel(LogLevel level) noexcept {
         std::lock_guard<std::mutex> lock(mutex_);
-        minimum_level_ = level;
+        minimum_level_ = isValidLogLevel(level) ? level : LogLevel::Off;
     }
 
     [[nodiscard]]
@@ -43,7 +43,7 @@ public:
     }
 
     void log(LogLevel level, std::string message) {
-        if (level == LogLevel::Off) {
+        if (!isValidLogLevel(level) || level == LogLevel::Off) {
             return;
         }
 
