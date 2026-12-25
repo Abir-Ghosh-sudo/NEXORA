@@ -23,6 +23,9 @@ int main(void)
     if (strcmp(nexora_path_extension("dir/.profile"), "") != 0) return 10;
     if (strcmp(nexora_path_extension("dir/file."), "") != 0) return 11;
     if (nexora_path_basename(NULL) != NULL) return 12;
+    if (strcmp(nexora_path_basename("workspace/src/"), "src") != 0) return 13;
+    if (strcmp(nexora_path_basename("workspace\\\\src\\\\"),
+        "src") != 0) return 14;
     puts("NEXORA C path tests passed.");
     return 0;
 }
