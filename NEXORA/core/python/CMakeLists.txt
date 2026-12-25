@@ -31,8 +31,11 @@ Python3_add_library(
 set_target_properties(nexora_python_native PROPERTIES
     PREFIX ""
     OUTPUT_NAME "_native"
-    LIBRARY_OUTPUT_DIRECTORY "${NEXORA_PYTHON_PACKAGE_DIR}"
-    RUNTIME_OUTPUT_DIRECTORY "${NEXORA_PYTHON_PACKAGE_DIR}"
+    # A generator expression prevents Visual Studio and other multi-config
+    # generators from appending a configuration subdirectory (for example,
+    # Release/) that is not included in the test PYTHONPATH.
+    LIBRARY_OUTPUT_DIRECTORY "$<1:${NEXORA_PYTHON_PACKAGE_DIR}>"
+    RUNTIME_OUTPUT_DIRECTORY "$<1:${NEXORA_PYTHON_PACKAGE_DIR}>"
 )
 
 target_compile_features(nexora_python_native PRIVATE c_std_17)
