@@ -39,7 +39,7 @@ target_compile_features(nexora_python_native PRIVATE c_std_17)
 target_link_libraries(nexora_python_native PRIVATE NEXORA::CFoundation NEXORA::CFilesystem NEXORA::Runtime)
 
 if(NEXORA_BUILD_TESTS)
-    foreach(test_name IN ITEMS native paths configuration events threading runtime)
+    foreach(test_name IN ITEMS native paths configuration events threading runtime import_without_native)
         add_test(
             NAME NEXORA.Python.${test_name}
             COMMAND
