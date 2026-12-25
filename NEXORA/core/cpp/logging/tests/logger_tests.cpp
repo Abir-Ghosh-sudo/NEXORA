@@ -150,6 +150,28 @@ void testSetMinimumLevel() {
     );
 }
 
+void testInvalidLogLevelsFailClosed() {
+    const auto invalid = static_cast<LogLevel>(255);
+    Logger invalidMinimum(invalid);
+    auto sink = std::make_shared<MemorySink>();
+    invalidMinimum.addSink(sink);
+    expect(invalidMinimum.minimumLevel() == LogLevel::Off,
+           "Invalid constructor level fails closed to OFF");
+    invalidMinimum.log(LogLevel::Info, "must remain filtered");
+    invalidMinimum.log(invalid, "invalid message level");
+    expect(sink->messages.empty(),
+           "Logger ignores messages with invalid levels");
+
+    Logger logger(LogLevel::Trace);
+    logger.addSink(sink);
+    logger.setMinimumLevel(invalid);
+    expect(logger.minimumLevel() == LogLevel::Off,
+           "Invalid setter level fails closed to OFF");
+    logger.critical("must remain filtered");
+    expect(sink->messages.empty(),
+           "Invalid minimum level cannot enable arbitrary messages");
+}
+
 void testLogConvenienceMethods() {
     Logger logger(LogLevel::Trace);
 
@@ -179,6 +201,7 @@ int main() {
     testMultipleSinks();
     testNullSink();
     testSetMinimumLevel();
+    testInvalidLogLevelsFailClosed();
     testLogConvenienceMethods();
 
     std::cout << "\n================================\n";
