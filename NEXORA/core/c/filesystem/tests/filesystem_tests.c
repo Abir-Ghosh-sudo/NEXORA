@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #ifdef _WIN32
 #define TEST_DIRECTORY "nexora_fs_test_tmp"
@@ -101,12 +104,38 @@ static void test_missing_paths(void)
         NEXORA_STATUS_NOT_FOUND);
 }
 
+#ifndef _WIN32
+static void test_remove_directory_symlink(void)
+{
+    const char *target = "nexora_fs_symlink_target";
+    const char *link = "nexora_fs_directory_link";
+    FILE *file;
+
+    assert(nexora_fs_directory_create(target) == NEXORA_STATUS_OK);
+    file = fopen("nexora_fs_symlink_target/keep.txt", "wb");
+    assert(file != NULL);
+    assert(fputs("keep", file) >= 0);
+    assert(fclose(file) == 0);
+
+    (void)unlink(link);
+    assert(symlink(target, link) == 0);
+    assert(nexora_fs_file_remove(link) == NEXORA_STATUS_OK);
+    assert(nexora_fs_metadata_get("nexora_fs_symlink_target/keep.txt",
+        &(nexora_fs_metadata_t){0}) == NEXORA_STATUS_OK);
+    assert(nexora_fs_file_remove("nexora_fs_symlink_target/keep.txt") == NEXORA_STATUS_OK);
+    assert(nexora_fs_directory_remove(target) == NEXORA_STATUS_OK);
+}
+#endif
+
 int main(void)
 {
     test_invalid_arguments();
     test_file_lifecycle();
     test_empty_file();
     test_missing_paths();
+#ifndef _WIN32
+    test_remove_directory_symlink();
+#endif
 
     puts("NEXORA C Filesystem tests passed.");
     return 0;
