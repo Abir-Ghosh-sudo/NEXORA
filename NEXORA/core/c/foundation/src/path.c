@@ -56,13 +56,19 @@ nexora_status_t nexora_path_join(
 
 const char *nexora_path_basename(const char *path)
 {
+    const char *end;
     const char *base;
-    const char *cursor;
 
     if (path == NULL) return NULL;
-    base = path;
-    for (cursor = path; *cursor != '\0'; ++cursor) {
-        if (nexora_path_separator(*cursor)) base = cursor + 1;
+
+    end = path + strlen(path);
+    while (end > path && nexora_path_separator(end[-1])) {
+        --end;
+    }
+
+    base = end;
+    while (base > path && !nexora_path_separator(base[-1])) {
+        --base;
     }
     return base;
 }
