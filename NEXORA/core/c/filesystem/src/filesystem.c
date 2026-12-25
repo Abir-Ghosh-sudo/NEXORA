@@ -250,21 +250,36 @@ nexora_status_t nexora_fs_directory_remove(const char *path)
 
 nexora_status_t nexora_fs_file_remove(const char *path)
 {
-    nexora_fs_metadata_t metadata;
-    nexora_status_t status;
-
     if (!nexora_fs_path_is_valid(path)) {
         return NEXORA_STATUS_INVALID_ARGUMENT;
     }
 
-    status = nexora_fs_metadata_get(path, &metadata);
-    if (status != NEXORA_STATUS_OK) {
-        return status;
-    }
+#ifndef _WIN32
+    {
+        struct stat info;
+        if (lstat(path, &info) != 0) {
+            return errno == ENOENT
+                ? NEXORA_STATUS_NOT_FOUND
+                : NEXORA_STATUS_SYSTEM_ERROR;
+        }
 
-    if (metadata.type == NEXORA_FS_ENTRY_DIRECTORY) {
-        return NEXORA_STATUS_SYSTEM_ERROR;
+        /* lstat classifies the link itself, not the directory it targets. */
+        if (S_ISDIR(info.st_mode)) {
+            return NEXORA_STATUS_SYSTEM_ERROR;
+        }
     }
+#else
+    {
+        nexora_fs_metadata_t metadata;
+        const nexora_status_t status = nexora_fs_metadata_get(path, &metadata);
+        if (status != NEXORA_STATUS_OK) {
+            return status;
+        }
+        if (metadata.type == NEXORA_FS_ENTRY_DIRECTORY) {
+            return NEXORA_STATUS_SYSTEM_ERROR;
+        }
+    }
+#endif
 
     if (remove(path) == 0) {
         return NEXORA_STATUS_OK;
