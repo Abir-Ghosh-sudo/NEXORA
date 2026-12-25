@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <stdexcept>
 #include <thread>
 namespace {
 using namespace nexora::security::cryptography;
@@ -165,6 +166,18 @@ int main() {
  assert(failingManager.create(second,{1,2,3}).hasError());
  assert(std::find(failedRotationEvents.begin(),failedRotationEvents.end(),
   KeyAuditEvent::RotationRolledBack)!=failedRotationEvents.end());
+
+ // Audit callbacks are observers: exceptions must not interrupt key transactions.
+ FakeStore throwingAuditStore;
+ KeyLifecycleManager throwingAuditManager(throwingAuditStore,
+  [](KeyAuditEvent, std::string_view) { throw std::runtime_error("audit sink failed"); });
+ assert(throwingAuditManager.create(first,{1,2,3}).hasValue());
+ assert(throwingAuditStore.entries.contains("k1"));
+ assert(throwingAuditManager.rotate(first,second,{4,5,6}).hasValue());
+ assert(!throwingAuditStore.entries.contains("k1"));
+ assert(throwingAuditStore.entries.contains("k2"));
+ assert(throwingAuditManager.revoke(second).hasValue());
+ assert(throwingAuditStore.entries.empty());
 
  // Concurrent creation of one key identifier is serialized: exactly one wins.
  FakeStore concurrentStore;
