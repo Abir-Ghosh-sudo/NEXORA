@@ -83,6 +83,11 @@ int main()
         ConfigErrorCode::ParseError
     );
 
+    // An unescaped quote cannot appear inside a JSON string token.
+    auto embeddedQuoteResult = parser.parse("\"NEXORA\"invalid\"");
+    assert(!embeddedQuoteResult.hasValue());
+    assert(embeddedQuoteResult.error().code() == ConfigErrorCode::ParseError);
+
     std::cout << "[PASS] JsonConfigParser tests\n";
 
     return 0;
