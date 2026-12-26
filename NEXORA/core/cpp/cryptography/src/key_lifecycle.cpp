@@ -17,6 +17,15 @@ bool validPurpose(KeyPurpose purpose) noexcept {
  }
  return false;
 }
+void emitAudit(const KeyAuditSink& audit, KeyAuditEvent event,
+               std::string_view keyId) noexcept {
+ if (!audit) return;
+ try {
+  audit(event, keyId);
+ } catch (...) {
+  // Audit observers must not change the result of a key-store transaction.
+ }
+}
 bool validIdentifier(std::string_view value,std::size_t maximum,
                      bool allowColon=false) noexcept {
  if(value.empty() || value.size()>maximum) return false;
@@ -50,7 +59,7 @@ runtime::Result<bool> KeyLifecycleManager::create(
  if(!stored.value())
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
    "Key store declined to persist the key."));
- if(audit_) audit_(KeyAuditEvent::Stored,metadata.id);
+ emitAudit(audit_, KeyAuditEvent::Stored,metadata.id);
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::rotate(
@@ -65,25 +74,25 @@ runtime::Result<bool> KeyLifecycleManager::rotate(
     replacement.state!=KeyState::Active || blob.empty())
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::ConfigurationInvalid,
    "Invalid key rotation metadata."));
- if(audit_) audit_(KeyAuditEvent::RotationStarted,oldKey.id);
+ emitAudit(audit_, KeyAuditEvent::RotationStarted,oldKey.id);
  auto created=create(replacement,blob);
  if(!created) return created;
  auto revoked=revoke(oldKey);
  if(!revoked) {
   auto rollback=store_.erase(replacement.id);
   if(!rollback) {
-   if(audit_) audit_(KeyAuditEvent::RotationRollbackFailed,replacement.id);
+   emitAudit(audit_, KeyAuditEvent::RotationRollbackFailed,replacement.id);
    return rollback;
   }
   if(!rollback.value()) {
-   if(audit_) audit_(KeyAuditEvent::RotationRollbackFailed,replacement.id);
+   emitAudit(audit_, KeyAuditEvent::RotationRollbackFailed,replacement.id);
    return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
     "Key rotation failed and rollback did not remove the replacement key."));
   }
-  if(audit_) audit_(KeyAuditEvent::RotationRolledBack,replacement.id);
+  emitAudit(audit_, KeyAuditEvent::RotationRolledBack,replacement.id);
   return revoked;
  }
- if(audit_) audit_(KeyAuditEvent::RotationCompleted,replacement.id);
+ emitAudit(audit_, KeyAuditEvent::RotationCompleted,replacement.id);
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
@@ -97,13 +106,13 @@ runtime::Result<bool> KeyLifecycleManager::revoke(const KeyMetadata& metadata) {
  if(!erased.value())
   return runtime::Result<bool>::failure(keyError(runtime::ErrorCode::SecurityViolation,
    "Key store declined to erase the key."));
- if(audit_) audit_(KeyAuditEvent::Revoked,metadata.id);
+ emitAudit(audit_, KeyAuditEvent::Revoked,metadata.id);
  return runtime::Result<bool>::success(true);
 }
 runtime::Result<bool> KeyLifecycleManager::destroy(const KeyMetadata& metadata) {
  std::lock_guard<std::recursive_mutex> lock(mutex_);
  auto result=revoke(metadata);
- if(result && audit_) audit_(KeyAuditEvent::Destroyed,metadata.id);
+ if(result) emitAudit(audit_, KeyAuditEvent::Destroyed,metadata.id);
  return result;
 }
 } // namespace nexora::security::cryptography
