@@ -16,6 +16,15 @@ int main()
     assert(schema.empty());
     assert(schema.fieldCount() == 0);
 
+    // Invalid enum values must not create schema entries that can never validate.
+    auto invalidType = schema.addField(
+        "app.invalid",
+        static_cast<ConfigType>(255)
+    );
+    assert(!invalidType.hasValue());
+    assert(invalidType.error().code() == ConfigErrorCode::InvalidType);
+    assert(!schema.hasField("app.invalid"));
+
     // Test 2: Add required application name field.
     schema.addField(
         "app.name",
