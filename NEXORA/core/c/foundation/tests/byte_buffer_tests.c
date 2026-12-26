@@ -68,6 +68,25 @@ static void test_invalid_arguments(void)
     nexora_byte_buffer_dispose(&buffer);
 }
 
+static void test_reserve_rejects_inconsistent_state(void)
+{
+    nexora_byte_buffer_t buffer;
+
+    nexora_byte_buffer_init(&buffer);
+    buffer.capacity = 8U;
+    assert(nexora_byte_buffer_reserve(&buffer, 4U) == NEXORA_STATUS_INVALID_ARGUMENT);
+
+    buffer.capacity = 0U;
+    buffer.data = (uint8_t *)&buffer;
+    assert(nexora_byte_buffer_reserve(&buffer, 4U) == NEXORA_STATUS_INVALID_ARGUMENT);
+
+    buffer.data = NULL;
+    buffer.capacity = 0U;
+    buffer.size = 1U;
+    assert(nexora_byte_buffer_reserve(&buffer, 4U) == NEXORA_STATUS_INVALID_ARGUMENT);
+    nexora_byte_buffer_init(&buffer);
+}
+
 static void test_repeated_growth(void)
 {
     nexora_byte_buffer_t buffer;
@@ -202,6 +221,7 @@ int main(void)
     test_reserve_and_clear();
     test_invalid_arguments();
     test_repeated_growth();
+    test_reserve_rejects_inconsistent_state();
     test_self_append_with_growth();
     test_self_append_from_offset();
     test_self_append_rejects_uninitialized_capacity();
