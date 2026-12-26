@@ -15,6 +15,11 @@ int main()
     assert(nullValue.isNull());
     assert(nullValue.type() == ConfigType::Null);
 
+    // A nullable C string must not be passed to std::string(nullptr).
+    const char* nullCString = nullptr;
+    ConfigValue nullCStringValue(nullCString);
+    assert(nullCStringValue.isNull());
+
     // Boolean
     ConfigValue boolValue(true);
     assert(boolValue.isBoolean());
