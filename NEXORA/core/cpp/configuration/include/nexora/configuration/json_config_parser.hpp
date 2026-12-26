@@ -61,8 +61,8 @@ private:
     [[nodiscard]]
     static constexpr bool isJsonWhitespace(char value) noexcept
     {
-        return value == ' ' || value == '\\t' ||
-               value == '\\n' || value == '\\r';
+        return value == ' ' || value == '\t' ||
+               value == '\n' || value == '\r';
     }
 
     [[nodiscard]]
