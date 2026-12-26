@@ -4,6 +4,12 @@ add_library(nexora_c_filesystem
 
 add_library(NEXORA::CFilesystem ALIAS nexora_c_filesystem)
 
+# This static library is linked into the optional CPython shared extension.
+# Keep its objects position-independent in sanitizer and extension builds.
+set_target_properties(nexora_c_filesystem PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
 target_include_directories(nexora_c_filesystem
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
