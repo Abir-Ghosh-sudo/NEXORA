@@ -106,6 +106,20 @@ int main()
     assert(!missingStart);
     assert(!missingWatcher.isRunning());
 
+    // Concurrent stop requests must serialize around the std::thread join.
+    ConfigWatcher concurrentStopWatcher(testFile, 10ms);
+    assert(concurrentStopWatcher.start());
+    std::thread firstStop([&] { concurrentStopWatcher.stop(); });
+    std::thread secondStop([&] { concurrentStopWatcher.stop(); });
+    std::thread thirdStop([&] { concurrentStopWatcher.stop(); });
+    firstStop.join();
+    secondStop.join();
+    thirdStop.join();
+    assert(!concurrentStopWatcher.isRunning());
+    assert(concurrentStopWatcher.start());
+    concurrentStopWatcher.stop();
+    assert(!concurrentStopWatcher.isRunning());
+
     // Cleanup.
     fs::remove_all(testDirectory);
 
