@@ -82,6 +82,24 @@ int main()
     assert(!formFeedResult.hasValue());
     assert(formFeedResult.error().code() == ConfigErrorCode::ParseError);
 
+    // JSON permits exactly space, horizontal tab, line feed, and carriage return.
+    auto tabWhitespaceResult = parser.parse("\ttrue\t");
+    assert(tabWhitespaceResult.hasValue());
+    assert(tabWhitespaceResult.value().isBoolean());
+    assert(*tabWhitespaceResult.value().asBoolean());
+
+    auto newlineWhitespaceResult = parser.parse("\n42\r");
+    assert(newlineWhitespaceResult.hasValue());
+    assert(*newlineWhitespaceResult.value().asInteger() == 42);
+
+    const std::string verticalTab{"\vtrue"};
+    auto actualVerticalTabResult = parser.parse(verticalTab);
+    assert(!actualVerticalTabResult.hasValue());
+
+    const std::string formFeed{"\ftrue"};
+    auto actualFormFeedResult = parser.parse(formFeed);
+    assert(!actualFormFeedResult.hasValue());
+
     // Test 10: Unsupported array input in the current parser.
     auto arrayResult = parser.parse("[1, 2, 3]");
 
