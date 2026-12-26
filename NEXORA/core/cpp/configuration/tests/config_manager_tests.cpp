@@ -97,6 +97,20 @@ int main()
     assert(theme.value().isString());
     assert(*theme.value().asString() == "dark");
 
+    manager.validator().addRule(
+        "app.theme",
+        ConfigValidator::Rule{ConfigType::String, false, {}, "theme must be text"}
+    );
+    auto invalidThemeDefault = manager.setDefault(
+        "app.theme",
+        ConfigValue(42)
+    );
+    assert(!invalidThemeDefault.hasValue());
+    assert(invalidThemeDefault.error().code() == ConfigErrorCode::InvalidType);
+    auto unchangedTheme = manager.get("app.theme");
+    assert(unchangedTheme.hasValue());
+    assert(*unchangedTheme.value().asString() == "dark");
+
     // Test 7: Stored value should take priority over default.
     auto overrideDefault = manager.set(
         "app.theme",
