@@ -8,7 +8,11 @@
 extern "C" {
 #endif
 
-/* Join two non-empty path components with '/' when needed. */
+/*
+ * Join two non-empty path components with '/' when needed.
+ * output must not overlap either input string; overlapping buffers are
+ * rejected with NEXORA_STATUS_INVALID_ARGUMENT.
+ */
 nexora_status_t nexora_path_join(
     const char *left, const char *right,
     char *output, size_t output_capacity, size_t *required_size);

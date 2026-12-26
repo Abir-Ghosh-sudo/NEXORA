@@ -1,6 +1,23 @@
 #include "nexora/foundation/path.h"
 
+#include <stdint.h>
 #include <string.h>
+
+static int nexora_ranges_overlap(
+    const void *left, size_t left_size,
+    const void *right, size_t right_size)
+{
+    const uintptr_t left_begin = (uintptr_t)left;
+    const uintptr_t right_begin = (uintptr_t)right;
+
+    if (left_size > (size_t)(UINTPTR_MAX - left_begin) ||
+        right_size > (size_t)(UINTPTR_MAX - right_begin)) {
+        return 1;
+    }
+
+    return left_begin < right_begin + (uintptr_t)right_size &&
+           right_begin < left_begin + (uintptr_t)left_size;
+}
 
 static int nexora_path_separator(char value)
 {
@@ -25,6 +42,14 @@ nexora_status_t nexora_path_join(
     }
 
     left_length = strlen(left);
+    right_length = strlen(right);
+
+    if (output != NULL && output_capacity != 0U &&
+        (nexora_ranges_overlap(output, output_capacity, left, left_length + 1U) ||
+         nexora_ranges_overlap(output, output_capacity, right, right_length + 1U))) {
+        return NEXORA_STATUS_INVALID_ARGUMENT;
+    }
+
     while (nexora_path_separator(right[right_offset])) {
         right_offset++;
     }
