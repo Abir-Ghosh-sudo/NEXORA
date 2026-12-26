@@ -7,9 +7,12 @@ import { LightRays } from "@/components/light-rays";
 
 function RibbonCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const fallbackRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
+    const fallbackCanvas = fallbackRef.current;
+    if (!canvas || !fallbackCanvas) return;
+    const fallbackContext = fallbackCanvas.getContext("2d");
     const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
     let raf = 0;
     let start = 0;
@@ -22,16 +25,43 @@ function RibbonCanvas() {
       const fragment = "precision mediump float; uniform vec2 r; uniform float t; void main(){vec2 uv=gl_FragCoord.xy/r; float x=uv.x; float y=uv.y; float a=0.0; vec3 c=vec3(0.0); for(int i=0;i<3;i++){float k=float(i); float wave=0.5+0.12*sin(x*5.0+t*(0.24+k*0.07)+k*2.1)+0.035*sin(x*13.0-t*.22+k); float d=abs(y-wave); float band=1.0-smoothstep(.008,.055,d); float glow=exp(-d*18.0)*.22; vec3 col=i==0?vec3(.38,.40,.95):(i==1?vec3(.48,.25,.82):vec3(.10,.62,.72)); c+=col*(band*.65+glow); a+=band*.45+glow;} float vignette=smoothstep(0.0,.2,x)*smoothstep(0.0,.2,1.0-x); gl_FragColor=vec4(c*vignette,clamp(a,0.0,.88));}";
       const compile = (type:number, source:string) => { const shader=gl.createShader(type); if(!shader) return null; gl.shaderSource(shader,source); gl.compileShader(shader); if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);return null;} return shader; };
       const vs=compile(gl.VERTEX_SHADER,vertex), fs=compile(gl.FRAGMENT_SHADER,fragment);
-      if(vs&&fs){program=gl.createProgram(); if(program){gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program); if(!gl.getProgramParameter(program,gl.LINK_STATUS)) program=null;}}
-      if(program){buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.useProgram(program);const loc=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);resize=()=>{const d=Math.min(window.devicePixelRatio||1,1.7);canvas.width=Math.floor(canvas.clientWidth*d);canvas.height=Math.floor(canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height);};}
-      else fallback=true;
+      if(vs&&fs){
+        program=gl.createProgram();
+        if(program){
+          gl.attachShader(program,vs);
+          gl.attachShader(program,fs);
+          gl.linkProgram(program);
+          if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+            gl.deleteProgram(program);
+            program=null;
+          }
+        }
+      }
+      if(vs)gl.deleteShader(vs);
+      if(fs)gl.deleteShader(fs);
+      if(program){
+        buffer=gl.createBuffer();
+        if(buffer){
+          gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+          gl.useProgram(program);
+          const loc=gl.getAttribLocation(program,"p");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+          resize=()=>{const d=Math.min(window.devicePixelRatio||1,1.7);canvas.width=Math.floor(canvas.clientWidth*d);canvas.height=Math.floor(canvas.clientHeight*d);gl.viewport(0,0,canvas.width,canvas.height);};
+        } else {
+          gl.deleteProgram(program);
+          program=null;
+          fallback=true;
+        }
+      } else fallback=true;
     } else fallback=true;
-    const drawFallback=(time:number)=>{const ctx=canvas.getContext("2d");if(!ctx)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const colors=["#6366f1","#8b5cf6","#06b6d4"];colors.forEach((color,i)=>{ctx.beginPath();for(let x=0;x<=w;x+=3){const y=h*(.5+.12*Math.sin(x/w*5+time*.00024+i*2.1)+.035*Math.sin(x/w*13-time*.00022+i));if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=color;ctx.globalAlpha=.48;ctx.lineWidth=Math.max(9,w*.012);ctx.lineCap="round";ctx.shadowBlur=24;ctx.shadowColor=color;ctx.stroke();});ctx.globalAlpha=1;ctx.shadowBlur=0;};
-    const draw=(now:number)=>{if(!start)start=now;const time=(now-start)/1000;if(fallback){const d=Math.min(window.devicePixelRatio||1,1.5);const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d);}drawFallback(now);}else if(gl&&program){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(gl.getUniformLocation(program,"r"),canvas.width,canvas.height);gl.uniform1f(gl.getUniformLocation(program,"t"),time);gl.drawArrays(gl.TRIANGLES,0,6);}raf=requestAnimationFrame(draw);};
-    resize(); const observer=new ResizeObserver(resize);observer.observe(canvas);raf=requestAnimationFrame(draw);
+    const drawFallback=(time:number)=>{const ctx=fallbackContext;if(!ctx)return;const d=Math.min(window.devicePixelRatio||1,1.5);const w=fallbackCanvas.clientWidth,h=fallbackCanvas.clientHeight;if(fallbackCanvas.width!==Math.floor(w*d)||fallbackCanvas.height!==Math.floor(h*d)){fallbackCanvas.width=Math.floor(w*d);fallbackCanvas.height=Math.floor(h*d);}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const colors=["#6366f1","#8b5cf6","#06b6d4"];colors.forEach((color,i)=>{ctx.beginPath();for(let x=0;x<=w;x+=3){const y=h*(.5+.12*Math.sin(x/w*5+time*.00024+i*2.1)+.035*Math.sin(x/w*13-time*.00022+i));if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=color;ctx.globalAlpha=.48;ctx.lineWidth=Math.max(9,w*.012);ctx.lineCap="round";ctx.shadowBlur=24;ctx.shadowColor=color;ctx.stroke();});ctx.globalAlpha=1;ctx.shadowBlur=0;};
+    const draw=(now:number)=>{if(!start)start=now;const time=(now-start)/1000;if(fallback){drawFallback(now);}else if(gl&&program){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(gl.getUniformLocation(program,"r"),canvas.width,canvas.height);gl.uniform1f(gl.getUniformLocation(program,"t"),time);gl.drawArrays(gl.TRIANGLES,0,6);}raf=requestAnimationFrame(draw);};
+    resize(); const observer=new ResizeObserver(()=>{resize();});observer.observe(canvas);observer.observe(fallbackCanvas);raf=requestAnimationFrame(draw);
     return()=>{cancelAnimationFrame(raf);observer.disconnect();if(gl){if(buffer)gl.deleteBuffer(buffer);if(program)gl.deleteProgram(program);}};
   },[]);
-  return <canvas ref={ref} className="ribbon-canvas" aria-hidden="true"/>;
+  return <><canvas ref={fallbackRef} className="ribbon-canvas" aria-hidden="true"/><canvas ref={ref} className="ribbon-canvas" aria-hidden="true"/></>;
 }
 
 function MiniCanvas({ kind }: { kind: number }) {
