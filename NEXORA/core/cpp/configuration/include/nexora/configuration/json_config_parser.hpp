@@ -59,18 +59,23 @@ public:
 
 private:
     [[nodiscard]]
+    static constexpr bool isJsonWhitespace(char value) noexcept
+    {
+        return value == ' ' || value == '\\t' ||
+               value == '\\n' || value == '\\r';
+    }
+
+    [[nodiscard]]
     static std::string_view trim(
         std::string_view input
     ) noexcept
     {
-        while (!input.empty() &&
-               std::isspace(static_cast<unsigned char>(input.front())))
+        while (!input.empty() && isJsonWhitespace(input.front()))
         {
             input.remove_prefix(1);
         }
 
-        while (!input.empty() &&
-               std::isspace(static_cast<unsigned char>(input.back())))
+        while (!input.empty() && isJsonWhitespace(input.back()))
         {
             input.remove_suffix(1);
         }
