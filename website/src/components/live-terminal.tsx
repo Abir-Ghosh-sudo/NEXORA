@@ -12,15 +12,21 @@ export function TypingAnimation({ children, className = "", duration = 32, delay
   const [shown, setShown] = useState("");
   useEffect(() => {
     let index = 0;
+    let interval: number | undefined;
     const start = window.setTimeout(() => {
-      const timer = window.setInterval(() => {
+      interval = window.setInterval(() => {
         index += 1;
         setShown(children.slice(0, index));
-        if (index >= children.length) window.clearInterval(timer);
+        if (index >= children.length && interval !== undefined) {
+          window.clearInterval(interval);
+          interval = undefined;
+        }
       }, duration);
-      return () => window.clearInterval(timer);
     }, delay);
-    return () => window.clearTimeout(start);
+    return () => {
+      window.clearTimeout(start);
+      if (interval !== undefined) window.clearInterval(interval);
+    };
   }, [children, delay, duration]);
   return <span className={className}>{shown}</span>;
 }
