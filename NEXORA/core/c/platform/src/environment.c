@@ -51,24 +51,68 @@ nexora_status_t nexora_environment_unset(const char *name)
 nexora_status_t nexora_environment_get(const char *name, char *output,
     size_t output_capacity, size_t *required_size)
 {
-    const char *value;
     size_t length;
     if (name == NULL || name[0] == '\0' || required_size == NULL ||
         (output == NULL && output_capacity != 0U))
         return NEXORA_STATUS_INVALID_ARGUMENT;
-    value = getenv(name);
-    if (value == NULL) {
-        *required_size = 0U;
-        if (output != NULL && output_capacity > 0U) output[0] = '\0';
-        return NEXORA_STATUS_NOT_FOUND;
+
+#ifdef _WIN32
+    {
+        DWORD needed;
+        DWORD copied;
+        DWORD win_error;
+
+        SetLastError(ERROR_SUCCESS);
+        needed = GetEnvironmentVariableA(name, NULL, 0U);
+        if (needed == 0U) {
+            win_error = GetLastError();
+            if (win_error == ERROR_ENVVAR_NOT_FOUND) {
+                *required_size = 0U;
+                if (output != NULL && output_capacity > 0U) output[0] = '\0';
+                return NEXORA_STATUS_NOT_FOUND;
+            }
+            if (win_error != ERROR_SUCCESS) {
+                return NEXORA_STATUS_SYSTEM_ERROR;
+            }
+            /* An existing environment variable may contain an empty value. */
+            *required_size = 1U;
+            if (output_capacity < 1U) return NEXORA_STATUS_BUFFER_TOO_SMALL;
+            output[0] = '\0';
+            return NEXORA_STATUS_OK;
+        }
+
+        *required_size = (size_t)needed;
+        if (output_capacity < (size_t)needed) {
+            if (output != NULL && output_capacity > 0U) output[0] = '\0';
+            return NEXORA_STATUS_BUFFER_TOO_SMALL;
+        }
+        if (output_capacity > (size_t)UINT32_MAX) {
+            output_capacity = (size_t)UINT32_MAX;
+        }
+        copied = GetEnvironmentVariableA(name, output, (DWORD)output_capacity);
+        if (copied == 0U || copied >= (DWORD)output_capacity) {
+            if (output_capacity > 0U) output[0] = '\0';
+            return NEXORA_STATUS_SYSTEM_ERROR;
+        }
+        return NEXORA_STATUS_OK;
     }
-    length = strlen(value);
-    if (length == SIZE_MAX) return NEXORA_STATUS_OVERFLOW;
-    *required_size = length + 1U;
-    if (output_capacity < *required_size) {
-        if (output != NULL && output_capacity > 0U) output[0] = '\0';
-        return NEXORA_STATUS_BUFFER_TOO_SMALL;
+#else
+    {
+        const char *value = getenv(name);
+        if (value == NULL) {
+            *required_size = 0U;
+            if (output != NULL && output_capacity > 0U) output[0] = '\0';
+            return NEXORA_STATUS_NOT_FOUND;
+        }
+        length = strlen(value);
+        if (length == SIZE_MAX) return NEXORA_STATUS_OVERFLOW;
+        *required_size = length + 1U;
+        if (output_capacity < *required_size) {
+            if (output != NULL && output_capacity > 0U) output[0] = '\0';
+            return NEXORA_STATUS_BUFFER_TOO_SMALL;
+        }
+        (void)memcpy(output, value, *required_size);
+        return NEXORA_STATUS_OK;
     }
-    (void)memcpy(output, value, *required_size);
-    return NEXORA_STATUS_OK;
+#endif
 }
