@@ -71,13 +71,25 @@ public:
             };
         }
 
-        if (rule.customValidator &&
-            !rule.customValidator(value))
+        if (rule.customValidator)
         {
-            return ConfigError{
-                ConfigErrorCode::ValidationFailed,
-                "Configuration validation failed for key: " + key
-            };
+            try
+            {
+                if (!rule.customValidator(value))
+                {
+                    return ConfigError{
+                        ConfigErrorCode::ValidationFailed,
+                        "Configuration validation failed for key: " + key
+                    };
+                }
+            }
+            catch (...)
+            {
+                return ConfigError{
+                    ConfigErrorCode::ValidationFailed,
+                    "Configuration validator threw an exception for key: " + key
+                };
+            }
         }
 
         return true;
