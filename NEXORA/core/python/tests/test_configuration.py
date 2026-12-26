@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from threading import Barrier, Thread
 from pathlib import Path
 
 from nexora.configuration import (
@@ -58,6 +59,32 @@ class ConfigManagerTests(unittest.TestCase):
         value = manager.get("nested")
         value["items"].append(4)
         self.assertEqual(manager.get("nested"), {"items": [1, 2]})
+
+    def test_concurrent_updates_do_not_overwrite_each_other(self):
+        manager = ConfigManager()
+        worker_count = 8
+        updates_per_worker = 25
+        start = Barrier(worker_count)
+
+        def apply_updates(worker_id):
+            start.wait()
+            for index in range(updates_per_worker):
+                manager.update({f"worker_{worker_id}_{index}": index})
+
+        workers = [
+            Thread(target=apply_updates, args=(worker_id,))
+            for worker_id in range(worker_count)
+        ]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=5)
+            self.assertFalse(worker.is_alive(), "configuration update worker timed out")
+
+        self.assertEqual(
+            len(manager.keys()),
+            worker_count * updates_per_worker,
+        )
 
     def test_invalid_json_values_are_rejected(self):
         manager = ConfigManager()

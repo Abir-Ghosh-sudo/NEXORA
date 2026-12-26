@@ -212,10 +212,10 @@ class ConfigManager:
     def update(self, values: Mapping[str, Any]) -> None:
         if not isinstance(values, Mapping):
             raise TypeError("update() expects a mapping")
-        candidate = dict(self._values)
-        candidate.update(values)
-        _validate_json_value(candidate)
         with self._lock:
+            candidate = dict(self._values)
+            candidate.update(values)
+            _validate_json_value(candidate)
             if self._schema is not None:
                 self._schema.validate(candidate)
             self._values = candidate
