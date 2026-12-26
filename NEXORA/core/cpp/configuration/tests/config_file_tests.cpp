@@ -69,6 +69,20 @@ int main()
         ConfigErrorCode::FileNotFound
     );
 
+#ifndef _WIN32
+    // A symlink loop is a filesystem inspection error, not a missing file.
+    const fs::path symlinkLoop = testDirectory / "symlink-loop";
+    std::error_code symlinkError;
+    fs::create_symlink(symlinkLoop, symlinkLoop, symlinkError);
+    if (!symlinkError)
+    {
+        auto loopResult = ConfigFile::read(symlinkLoop);
+        assert(!loopResult.hasValue());
+        assert(loopResult.error().code() == ConfigErrorCode::FileReadError);
+        fs::remove(symlinkLoop, symlinkError);
+    }
+#endif
+
     // Test 7: Remove existing file.
     auto removeResult = ConfigFile::remove(testFile);
 
